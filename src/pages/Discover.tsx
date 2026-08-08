@@ -136,7 +136,7 @@ export default function Discover() {
         {results.length} {tab === 'employee' ? 'professional' : 'business'}
         {results.length === 1 ? '' : 's'}
       </p>
-      <div className="mx-auto mt-2 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto mt-2 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {results.map((p: Profile) => (
           <ProfileResultCard key={p.id} profile={p} />
         ))}

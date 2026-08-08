@@ -58,52 +58,67 @@ export function Navbar() {
         </form>
 
         <nav className="ml-auto flex items-center gap-1 sm:gap-2">
-          <NavItem
-            to="/home"
-            label="Home"
-            icon={
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            }
-          />
-          <NavItem
-            to="/discover"
-            label="Discover"
-            icon={
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M21 21l-4-4" strokeLinecap="round" />
-              </svg>
-            }
-          />
-          <NavItem
-            to="/reviews"
-            label="Reviews"
-            icon={
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            }
-          />
-          <NavItem
-            to="/notifications"
-            label="Alerts"
-            icon={
-              <span className="relative">
+          {/* Desktop primary nav — on mobile these live in the bottom tab bar */}
+          <div className="hidden items-center gap-1 lg:flex">
+            <NavItem
+              to="/home"
+              label="Home"
+              icon={
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M6 8a6 6 0 1112 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21a2 2 0 004 0" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                {unread > 0 && (
-                  <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
-                    {unread}
-                  </span>
-                )}
-              </span>
-            }
-          />
+              }
+            />
+            <NavItem
+              to="/discover"
+              label="Discover"
+              icon={
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M21 21l-4-4" strokeLinecap="round" />
+                </svg>
+              }
+            />
+            <NavItem
+              to="/reviews"
+              label="Reviews"
+              icon={
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              }
+            />
+            <NavItem
+              to="/notifications"
+              label="Alerts"
+              icon={
+                <span className="relative">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M6 8a6 6 0 1112 0c0 7 3 7 3 9H3c0-2 3-2 3-9M10 21a2 2 0 004 0" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {unread > 0 && (
+                    <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white">
+                      {unread}
+                    </span>
+                  )}
+                </span>
+              }
+            />
+          </div>
 
-          <button onClick={() => setWriteOpen(true)} className="btn-primary btn-sm ml-1 hidden sm:inline-flex">
+          {/* Mobile search shortcut */}
+          <button
+            onClick={() => navigate('/discover')}
+            aria-label="Search"
+            className="grid h-10 w-10 place-items-center rounded-full text-ink-muted hover:bg-surface-sunken md:hidden"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4-4" strokeLinecap="round" />
+            </svg>
+          </button>
+
+          <button onClick={() => setWriteOpen(true)} className="btn-primary btn-sm ml-1 hidden lg:inline-flex">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M12 5v14M5 12h14" strokeLinecap="round" />
             </svg>

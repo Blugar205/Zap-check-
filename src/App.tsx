@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { Footer } from './components/Footer'
+import { MobileTabBar } from './components/MobileTabBar'
 import { useStore } from './lib/store'
 import Landing from './pages/Landing'
 import Home from './pages/Home'
@@ -30,8 +31,11 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <div className="flex-1">{children}</div>
+      <div className="flex-1 overflow-x-hidden">{children}</div>
       <Footer />
+      {/* Spacer so the fixed mobile tab bar never covers footer content */}
+      <div className="h-16 pb-safe lg:hidden" />
+      <MobileTabBar />
     </div>
   )
 }

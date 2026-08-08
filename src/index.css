@@ -65,6 +65,19 @@
   }
 }
 
+@layer utilities {
+  /* Respect iOS/Android home-indicator & notch safe areas */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .h-safe-bottom {
+    height: env(safe-area-inset-bottom);
+  }
+}
+
 /* Thin, tasteful scrollbars */
 ::-webkit-scrollbar {
   width: 10px;

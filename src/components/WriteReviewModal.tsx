@@ -67,13 +67,13 @@ export function WriteReviewModal({
       {!presetSubjectId && (
         <div className="mb-4">
           <label className="label">Who are you reviewing?</label>
-          <div className="grid max-h-44 gap-2 overflow-y-auto pr-1">
+          <div className="grid max-h-44 grid-cols-1 gap-2 overflow-y-auto pr-1">
             {candidates.map((p: Profile) => (
               <button
                 key={p.id}
                 type="button"
                 onClick={() => setSubjectId(p.id)}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${
+                className={`flex min-w-0 items-center gap-3 rounded-xl border px-3 py-2 text-left transition ${
                   subjectId === p.id
                     ? 'border-brand-400 bg-brand-50'
                     : 'border-slate-200 hover:border-slate-300'
@@ -104,18 +104,20 @@ export function WriteReviewModal({
       {/* Category ratings */}
       <div className="mb-4 rounded-xl border border-slate-200 p-4">
         <p className="mb-2 text-sm font-bold text-ink-soft">Rate each area</p>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {categories.map((c) => (
-            <div key={c.key} className="flex items-center justify-between gap-3 rounded-lg px-1 py-1.5">
+            <div key={c.key} className="flex items-center justify-between gap-2 rounded-lg px-1 py-1.5">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-ink">{c.label}</p>
                 <p className="truncate text-xs text-ink-faint">{c.hint}</p>
               </div>
-              <StarInput
-                value={ratings[c.key] ?? 0}
-                onChange={(v) => setRatings((r) => ({ ...r, [c.key]: v }))}
-                size={22}
-              />
+              <div className="shrink-0">
+                <StarInput
+                  value={ratings[c.key] ?? 0}
+                  onChange={(v) => setRatings((r) => ({ ...r, [c.key]: v }))}
+                  size={20}
+                />
+              </div>
             </div>
           ))}
         </div>
