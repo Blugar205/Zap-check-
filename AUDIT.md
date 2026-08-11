@@ -99,3 +99,11 @@ Partially confirmed from theme code: the disabled `slideshow` and `gallery` sect
 **Cannot do from this environment (need you or a different setup):**
 - Fetch the live rendered HTML, live robots.txt, competitor sites, run Lighthouse, or run Google's Rich Results Test — all blocked by the network egress proxy.
 - Use Shopify CLI (`theme pull`/`push`) — not installed, and no interactive login here.
+
+---
+
+## Addendum — confirmed work target (2026-08-11)
+
+Per Brad: work in the **"Homepage cleanup draft 2026-07-24"** theme (`gid://shopify/OnlineStoreTheme/168319156532`, role UNPUBLISHED). Anything named "LOGAN" is off-limits. Verified:
+- This draft's `templates/index.json` is nearly identical to the live theme's — the homepage is **still PageFly** (`pagefly-home` active, all native sections disabled). The "cleanup" had not yet touched the homepage template. This draft is the canvas for the native rebuild.
+- Safety: the Admin API blocks theme-file writes to the live/MAIN theme and only permits them on unpublished themes. It is not technically possible for me to edit the live site from here. Nothing publishes without Brad.
