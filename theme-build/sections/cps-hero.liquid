@@ -1,6 +1,19 @@
-{%- comment -%} Classic Printing & Signs — homepage hero: single H1 + answer-first opening paragraph {%- endcomment -%}
+{%- comment -%} Classic Printing & Signs — homepage hero: image background + single H1 + answer-first paragraph {%- endcomment -%}
 <section class="cps-hero" aria-labelledby="cps-hero-h1">
-  <div class="cps-container">
+  {%- if section.settings.image != blank -%}
+    <img class="cps-hero__img"
+         src="{{ section.settings.image | image_url: width: 2200 }}"
+         srcset="{{ section.settings.image | image_url: width: 800 }} 800w,
+                 {{ section.settings.image | image_url: width: 1400 }} 1400w,
+                 {{ section.settings.image | image_url: width: 2200 }} 2200w"
+         sizes="100vw"
+         alt="{{ section.settings.image_alt | escape }}"
+         width="{{ section.settings.image.width }}" height="{{ section.settings.image.height }}"
+         loading="eager" fetchpriority="high" decoding="async">
+  {%- endif -%}
+  <div class="cps-hero__overlay"></div>
+  <div class="cps-container cps-hero__inner">
+    <p class="cps-hero__eyebrow">{{ section.settings.eyebrow }}</p>
     <h1 id="cps-hero-h1" class="cps-hero__h1">{{ section.settings.h1 }}</h1>
     <p class="cps-hero__lede">{{ section.settings.lede }}</p>
     <div class="cps-hero__cta">
@@ -15,21 +28,30 @@
 </section>
 
 {% style %}
-  .cps-container{max-width:1140px;margin:0 auto;padding:0 20px;}
-  .cps-hero{padding:56px 0 32px;}
-  .cps-hero__h1{font-size:2.15rem;line-height:1.15;margin:0 0 16px;font-weight:700;letter-spacing:-.01em;}
-  .cps-hero__lede{font-size:1.15rem;line-height:1.6;max-width:820px;margin:0 0 24px;}
-  .cps-hero__cta{display:flex;flex-wrap:wrap;gap:12px;}
-  .cps-btn{display:inline-block;padding:13px 22px;border-radius:4px;font-weight:600;text-decoration:none;font-size:1rem;line-height:1;}
-  .cps-btn--primary{background:{{ section.settings.button_bg }};color:{{ section.settings.button_text }};}
-  .cps-btn--ghost{background:transparent;color:{{ section.settings.button_bg }};border:2px solid {{ section.settings.button_bg }};}
-  @media (max-width:600px){.cps-hero{padding:36px 0 24px;}.cps-hero__h1{font-size:1.7rem;}.cps-hero__lede{font-size:1.05rem;}.cps-btn{width:100%;text-align:center;}}
+  .cps-container{max-width:1160px;margin:0 auto;padding:0 22px;}
+  .cps-hero{position:relative;display:flex;align-items:center;min-height:clamp(420px,64vh,640px);overflow:hidden;background:{{ section.settings.fallback_bg }};}
+  .cps-hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+  .cps-hero__overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(12,14,18,.55) 0%,rgba(12,14,18,.78) 100%);}
+  .cps-hero__inner{position:relative;z-index:2;padding:64px 22px;color:#fff;}
+  .cps-hero__eyebrow{margin:0 0 14px;font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:{{ section.settings.accent }};}
+  .cps-hero__h1{font-size:clamp(2rem,4.4vw,3.25rem);line-height:1.08;margin:0 0 18px;font-weight:800;letter-spacing:-.015em;max-width:16ch;color:#fff;}
+  .cps-hero__lede{font-size:clamp(1.02rem,1.5vw,1.22rem);line-height:1.6;max-width:60ch;margin:0 0 30px;color:rgba(255,255,255,.92);}
+  .cps-hero__cta{display:flex;flex-wrap:wrap;gap:14px;}
+  .cps-btn{display:inline-block;padding:15px 26px;border-radius:6px;font-weight:700;text-decoration:none;font-size:1rem;line-height:1;transition:transform .12s ease,box-shadow .12s ease,background .12s ease;}
+  .cps-btn--primary{background:{{ section.settings.accent }};color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);}
+  .cps-btn--primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.34);}
+  .cps-btn--ghost{background:rgba(255,255,255,.08);color:#fff;border:2px solid rgba(255,255,255,.7);backdrop-filter:blur(2px);}
+  .cps-btn--ghost:hover{background:rgba(255,255,255,.16);}
+  @media (max-width:600px){.cps-hero{min-height:440px;}.cps-hero__inner{padding:44px 22px;}.cps-btn{width:100%;text-align:center;}}
 {% endstyle %}
 
 {% schema %}
 {
   "name": "CPS Hero",
   "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "image_alt", "label": "Background image alt text", "default": "Wide-format commercial printing press at Classic Printing and Signs in Birmingham, Alabama" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Family owned in Birmingham since 1996" },
     { "type": "text", "id": "h1", "label": "H1 heading", "default": "Commercial Printing and Custom Signs in Birmingham, AL" },
     { "type": "textarea", "id": "lede", "label": "Opening paragraph (answer-first, 40-60 words)", "default": "Classic Printing and Signs is a family-owned commercial print and sign shop in downtown Birmingham, Alabama, at 924 6th Ave N. In business since 1996, we produce vehicle wraps, banners, yard signs, screen-printed apparel, and channel-letter signage for businesses across the Birmingham metro and the state of Alabama." },
     { "type": "header", "content": "Call to action" },
@@ -38,8 +60,8 @@
     { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "Get a quote" },
     { "type": "text", "id": "secondary_link", "label": "Secondary button link", "default": "mailto:info@classicprintingandsigns.com" },
     { "type": "header", "content": "Colors" },
-    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#111111" },
-    { "type": "color", "id": "button_text", "label": "Button text", "default": "#ffffff" }
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#e4572e" },
+    { "type": "color", "id": "fallback_bg", "label": "Fallback background (no image)", "default": "#14171c" }
   ],
   "presets": [{ "name": "CPS Hero" }]
 }

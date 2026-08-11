@@ -3,30 +3,33 @@
     "cps_hero": {
       "type": "cps-hero",
       "settings": {
+        "image": "shopify://shop_images/commercial_digital_printer2-01.jpg",
+        "image_alt": "Wide-format commercial printing press at Classic Printing and Signs in Birmingham, Alabama",
+        "eyebrow": "Family owned in Birmingham since 1996",
         "h1": "Commercial Printing and Custom Signs in Birmingham, AL",
         "lede": "Classic Printing and Signs is a family-owned commercial print and sign shop in downtown Birmingham, Alabama, at 924 6th Ave N. In business since 1996, we produce vehicle wraps, banners, yard signs, screen-printed apparel, and channel-letter signage for businesses across the Birmingham metro and the state of Alabama.",
         "primary_label": "Call (205) 326-6540",
         "primary_link": "tel:+12053266540",
         "secondary_label": "Get a quote",
         "secondary_link": "mailto:info@classicprintingandsigns.com",
-        "button_bg": "#111111",
-        "button_text": "#ffffff"
+        "accent": "#e4572e",
+        "fallback_bg": "#14171c"
       }
     },
     "cps_services": {
       "type": "cps-services",
       "blocks": {
-        "s1": { "type": "service", "settings": { "title": "Custom Vehicle Wraps and Vehicle Graphics", "body": "Full wraps, partial wraps, and spot graphics for cars, trucks, vans, and fleets, printed on cast vinyl with a laminate rated to hold color for years outdoors. Common jobs: box trucks, work vans, and owner-operators putting branding on the road. Standard lead time is 1 to 2 weeks; same-day rush is available before 11am. We install through a preferred, vetted crew.", "link_label": "See vehicle wraps", "link_url": "/collections/vehicle-wraps", "include_in_schema": true } },
-        "s2": { "type": "service", "settings": { "title": "Large Format Digital Printing", "body": "Full-color wide-format printing for banners, posters, wall and window graphics, and trade-show displays, on substrates from paper and vinyl to rigid board. Built for anything that needs to be big, sharp, and full color. Standard lead time is 1 to 2 weeks.", "link_label": "See large format printing", "link_url": "/collections/large-format-printing", "include_in_schema": true } },
-        "s3": { "type": "service", "settings": { "title": "Screen Printing", "body": "Multi-color screen printing for apparel and flat stock, economical at quantity and durable through repeated washing. Best for team shirts, uniforms, event runs, and any job that needs many of the same design. Minimum order is $125. Standard lead time is 1 to 2 weeks.", "link_label": "See screen printing", "link_url": "/collections/screen-printing", "include_in_schema": true } },
-        "s4": { "type": "service", "settings": { "title": "Banners", "body": "Heavy vinyl banners for storefronts, events, job sites, and grand openings, printed full color with hemmed edges and grommets for hanging. Standard and custom sizes, indoor and outdoor rated. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See banners", "link_url": "/collections/banners", "include_in_schema": true } },
-        "s5": { "type": "service", "settings": { "title": "Yard Signs and Coroplast Signs", "body": "Corrugated plastic (coroplast) yard signs with H-stakes for real estate, campaigns, events, and directional use. Single or double sided, weatherproof, sold individually or in bulk. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See yard signs", "link_url": "/collections/yard-signs", "include_in_schema": true } },
-        "s6": { "type": "service", "settings": { "title": "LED and Channel-Letter Signage", "body": "Dimensional channel letters and LED-lit signs for storefronts and building fronts, built to spec and installed through our preferred crew. Standard lead time is 1 to 2 weeks; permitted exterior signage may take longer.", "link_label": "See signage", "link_url": "/collections/signage", "include_in_schema": false } },
-        "s7": { "type": "service", "settings": { "title": "Pad Printing and UV Printing", "body": "Pad printing for curved and irregular products like promotional items, tools, and housings, and flatbed UV printing for rigid materials and short-run specialty jobs. Good for logos on objects a screen or roll press cannot handle. Standard lead time is 1 to 2 weeks.", "link_label": "See specialty printing", "link_url": "/collections/all", "include_in_schema": false } },
-        "s8": { "type": "service", "settings": { "title": "Roll Labels, Business Cards, Promo, and Graphic Design", "body": "Custom roll labels for product packaging; business cards and print collateral; branded promotional products; fence wind screens; and in-house graphic design if you do not have print-ready art. Standard lead time is 1 to 2 weeks.", "link_label": "See all products", "link_url": "/collections/all", "include_in_schema": false } }
+        "s1": { "type": "service", "settings": { "image": "shopify://shop_images/vehicle-wraps.webp", "image_alt": "Custom vinyl vehicle wrap on a vehicle", "title": "Custom Vehicle Wraps and Vehicle Graphics", "body": "Full wraps, partial wraps, and spot graphics for cars, trucks, vans, and fleets, printed on cast vinyl with a laminate rated to hold color for years outdoors. Common jobs: box trucks, work vans, and owner-operators putting branding on the road. Standard lead time is 1 to 2 weeks; same-day rush is available before 11am. We install through a preferred, vetted crew.", "link_label": "See vehicle wraps", "link_url": "/collections/vehicle-wraps", "include_in_schema": true } },
+        "s2": { "type": "service", "settings": { "image": "shopify://shop_images/commercial-large-format-printing.webp", "image_alt": "Large format commercial printing", "title": "Large Format Digital Printing", "body": "Full-color wide-format printing for banners, posters, wall and window graphics, and trade-show displays, on substrates from paper and vinyl to rigid board. Built for anything that needs to be big, sharp, and full color. Standard lead time is 1 to 2 weeks.", "link_label": "See large format printing", "link_url": "/collections/large-format-printing", "include_in_schema": true } },
+        "s3": { "type": "service", "settings": { "image": "shopify://shop_images/commercial_screen_printer.jpg", "image_alt": "Commercial screen printing press for signs and promotional products", "title": "Screen Printing", "body": "Multi-color screen printing for apparel and flat stock, economical at quantity and durable through repeated washing. Best for team shirts, uniforms, event runs, and any job that needs many of the same design. Minimum order is $125. Standard lead time is 1 to 2 weeks.", "link_label": "See screen printing", "link_url": "/collections/screen-printing", "include_in_schema": true } },
+        "s4": { "type": "service", "settings": { "image": "shopify://shop_images/commercial-wide-format-printing.webp", "image_alt": "Wide format banner printing", "title": "Banners", "body": "Heavy vinyl banners for storefronts, events, job sites, and grand openings, printed full color with hemmed edges and grommets for hanging. Standard and custom sizes, indoor and outdoor rated. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See banners", "link_url": "/collections/banners", "include_in_schema": true } },
+        "s5": { "type": "service", "settings": { "image": "shopify://shop_images/flag.gen_.md.png", "image_alt": "Custom printed outdoor feather flag", "title": "Yard Signs and Coroplast Signs", "body": "Corrugated plastic (coroplast) yard signs with H-stakes for real estate, campaigns, events, and directional use. Single or double sided, weatherproof, sold individually or in bulk. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See yard signs", "link_url": "/collections/yard-signs", "include_in_schema": true } },
+        "s6": { "type": "service", "settings": { "image": "shopify://shop_images/five-key-industries-that-rely-on-commercial-printing.webp", "image_alt": "Commercial signage and printing", "title": "LED and Channel-Letter Signage", "body": "Dimensional channel letters and LED-lit signs for storefronts and building fronts, built to spec and installed through our preferred crew. Standard lead time is 1 to 2 weeks; permitted exterior signage may take longer.", "link_label": "See signage", "link_url": "/collections/signage", "include_in_schema": false } },
+        "s7": { "type": "service", "settings": { "image": "shopify://shop_images/printingprocessimages-03.jpg", "image_alt": "Custom printed promotional products", "title": "Pad Printing and UV Printing", "body": "Pad printing for curved and irregular products like promotional items, tools, and housings, and flatbed UV printing for rigid materials and short-run specialty jobs. Good for logos on objects a screen or roll press cannot handle. Standard lead time is 1 to 2 weeks.", "link_label": "See specialty printing", "link_url": "/collections/all", "include_in_schema": false } },
+        "s8": { "type": "service", "settings": { "image": "shopify://shop_images/printingprocessimages-05.jpg", "image_alt": "Graphic design and print collateral", "title": "Roll Labels, Business Cards, Promo, and Graphic Design", "body": "Custom roll labels for product packaging; business cards and print collateral; branded promotional products; fence wind screens; and in-house graphic design if you do not have print-ready art. Standard lead time is 1 to 2 weeks.", "link_label": "See all products", "link_url": "/collections/all", "include_in_schema": false } }
       },
       "block_order": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"],
-      "settings": { "heading": "Our Printing and Sign Services", "accent": "#111111" }
+      "settings": { "heading": "Our Printing and Sign Services", "subheading": "In-house printing, signage, and design for Birmingham businesses. Standard turnaround is 1 to 2 weeks, with same-day rush available.", "accent": "#e4572e" }
     },
     "cps_area": {
       "type": "cps-service-area",
@@ -41,7 +44,7 @@
         "phone_tel": "+12053266540",
         "hours": "Monday to Friday, 8am to 5pm",
         "bg": "#f6f6f6",
-        "accent": "#111111"
+        "accent": "#e4572e"
       }
     },
     "cps_facts": {
