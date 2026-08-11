@@ -1,0 +1,55 @@
+{%- comment -%} Classic Printing & Signs — service area + NAP (crawlable text, real <address>) {%- endcomment -%}
+<section class="cps-area" aria-labelledby="cps-area-h">
+  <div class="cps-container cps-area__grid">
+    <div class="cps-area__copy">
+      <h2 id="cps-area-h" class="cps-section-title">{{ section.settings.heading }}</h2>
+      <p class="cps-area__lede">{{ section.settings.intro }}</p>
+      <ul class="cps-area__cities">
+        {%- assign cities = section.settings.cities | split: ',' -%}
+        {%- for c in cities -%}<li>{{ c | strip }}</li>{%- endfor -%}
+      </ul>
+    </div>
+    <address class="cps-nap">
+      <span class="cps-nap__name">{{ section.settings.biz_name }}</span>
+      <span class="cps-nap__line">{{ section.settings.street }}</span>
+      <span class="cps-nap__line">{{ section.settings.city_state_zip }}</span>
+      <span class="cps-nap__line">Phone: <a href="tel:{{ section.settings.phone_tel }}">{{ section.settings.phone_display }}</a></span>
+      <span class="cps-nap__line">Hours: {{ section.settings.hours }}</span>
+    </address>
+  </div>
+</section>
+
+{% style %}
+  .cps-area{padding:34px 0;background:{{ section.settings.bg }};}
+  .cps-area__grid{display:grid;grid-template-columns:1.4fr 1fr;gap:34px;align-items:start;}
+  .cps-area__lede{line-height:1.6;margin:0 0 16px;max-width:640px;}
+  .cps-area__cities{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 10px;}
+  .cps-area__cities li{background:rgba(0,0,0,.06);border-radius:3px;padding:5px 11px;font-size:.95rem;font-weight:600;}
+  .cps-nap{font-style:normal;line-height:1.7;border-left:3px solid {{ section.settings.accent }};padding-left:16px;}
+  .cps-nap__name{display:block;font-weight:700;font-size:1.1rem;}
+  .cps-nap__line{display:block;}
+  .cps-nap a{text-decoration:underline;color:inherit;}
+  @media (max-width:760px){.cps-area__grid{grid-template-columns:1fr;gap:22px;}}
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "CPS Service Area",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Serving Birmingham and Surrounding Areas" },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Classic Printing and Signs serves the Birmingham metro and the entire state of Alabama, including these communities:" },
+    { "type": "text", "id": "cities", "label": "Cities (comma separated)", "default": "Vestavia Hills, Hoover, Homewood, Mountain Brook, Trussville, Bessemer, Pelham, Gardendale, Alabaster" },
+    { "type": "header", "content": "Name, address, phone (match footer)" },
+    { "type": "text", "id": "biz_name", "label": "Business name", "default": "Classic Printing & Signs" },
+    { "type": "text", "id": "street", "label": "Street", "default": "924 6th Ave N" },
+    { "type": "text", "id": "city_state_zip", "label": "City, State ZIP", "default": "Birmingham, AL 35203" },
+    { "type": "text", "id": "phone_display", "label": "Phone (display)", "default": "(205) 326-6540" },
+    { "type": "text", "id": "phone_tel", "label": "Phone (tel: link)", "default": "+12053266540" },
+    { "type": "text", "id": "hours", "label": "Hours", "default": "Monday to Friday, 8am to 5pm" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg", "label": "Background", "default": "#f6f6f6" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#111111" }
+  ],
+  "presets": [{ "name": "CPS Service Area" }]
+}
+{% endschema %}

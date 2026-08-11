@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js" lang="{{ request.locale.iso_code }}">
+<head>
+  
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+ 
+  <!-- Establish early connection to external domains -->
+  <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.shopify.com" crossorigin>
+  <link rel="preconnect" href="https://monorail-edge.shopifysvc.com">
+  <link rel="preconnect" href="//ajax.googleapis.com" crossorigin />
+
+  {%- assign main_font = settings.main_font -%}
+  {%- assign heading_font = settings.heading_font -%}
+  {%- assign nav_font = settings.nav_font -%}
+  {%- assign main_font_bold = main_font | font_modify: 'weight', 'bolder' -%}
+  {%- assign main_font_italic = main_font | font_modify: 'style', 'italic' -%}
+  {%- assign main_font_bold_italic = main_font_bold | font_modify: 'style', 'italic' -%}
+
+    <!-- Preload onDomain stylesheets and script libraries -->
+  <link rel="preload" href="{{ 'stylesheet.css' | asset_url }}" as="style">
+  <link rel="preload" as="font" href="{{ main_font | font_url }}" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="{{ nav_font | font_url }}" type="font/woff2" crossorigin>
+  <link rel="preload" as="font" href="{{ heading_font | font_url }}" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ 'eventemitter3.min.js' | asset_url }}" as="script">
+  <link rel="preload" href="{{ 'theme.js' | asset_url }}" as="script">
+
+  {% if settings.favicon %}<link rel="shortcut icon" href="{{ settings.favicon | image_url: width: 32, height: 32 }}" type="image/png" />{% endif %}
+  <link rel="canonical" href="{{ canonical_url }}" />
+
+  <title>{% if template == 'index' %}{% if page_title contains 'Welcome' %}{{ shop.name }} &ndash; Welcome{% else %}{{ page_title }}{% endif %}{% elsif template == '404' %}Page Not Found{% elsif page_title contains shop.name %}{{ page_title }}{% else %}{{ page_title }} &ndash; {{ shop.name }}{% endif %}</title>
+  {% if page_description %}<meta name="description" content="{{ page_description }}" />{% endif %}
+
+  {% render 'social-meta-tags' %}
+  {% render 'structured-data' %}
+  {% render 'css-variables' %}
+
+  <link rel="stylesheet" href="{{ 'stylesheet.css' | asset_url }}" type="text/css">
+
+  <style>
+  {{ main_font | font_face: font_display: 'swap' }}
+  {{ nav_font | font_face: font_display: 'swap' }}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {{ main_font_bold | font_face: font_display: 'swap' }}
+  {{ main_font_italic | font_face: font_display: 'swap' }}
+  {{ main_font_bold_italic | font_face: font_display: 'swap' }}
+  </style>
+
+  {{ content_for_header }}
+
+{% include 'pagefly-app-header' %}</head>
+
+<body class="gridlock {% if settings.ultra_wide %}ultra_wide {% endif %}template-{{ template | handleize }} {% if template contains 'product' %}product{% elsif template contains 'collection' %}collection{% else %}{{ template | handleize }}{% endif %} {% render 'body-classes' %} js-slideout-toggle-wrapper js-modal-toggle-wrapper">
+
+
+<!-- Product custom Liquid block -->
+
+
+
+  <div class="js-slideout-overlay site-overlay"></div>
+  <div class="js-modal-overlay site-overlay"></div>
+
+  <aside class="slideout slideout__drawer-left" data-wau-slideout="mobile-navigation" id="slideout-mobile-navigation">
+   {% section 'mobile-navigation' %}
+  </aside>
+
+  <main class="site-wrap" role="main">
+
+    {% section 'announcement-bar' %}
+    {% section 'header' %}
+    {% section 'store-messages' %}
+
+    <div class="main__content-wrapper">
+      
+  {% capture pagefly_content_for_layout %}
+    {{ content_for_layout }}
+  {% endcapture %}
+  {% render 'pagefly-render-section', pagefly_content_for_layout: pagefly_content_for_layout %}
+  
+    </div>
+
+    {% section 'footer' %}
+  </main>
+
+  {%- if settings.cart_type == 'drawer' -%}
+  <aside class="slideout slideout__drawer-right mini-cart" data-wau-slideout="ajax-cart" id="slideout-ajax-cart">
+    {% render 'cart-mini' %}
+  </aside>
+  {% elsif settings.cart_type == 'modal_cart' %}
+  <div class="modal__container" data-wau-modal="ajax-cart" id="modal-ajax-cart">
+    <div class="modal__inner-wrapper">
+      {% render 'cart-mini' %}
+    </div>
+  </div>
+  {%- endif -%}
+  {%- if settings.quickview -%}
+  <div class="modal__container" data-wau-modal="quickview" id="modal-quickview-cart">
+    <div class="modal__inner-wrapper">
+      {%- render 'product-quickview' -%}
+    </div>
+  </div>
+  {%- endif -%}
+
+  {% render 'cart-config' %}
+  <script src="{{ 'eventemitter3.min.js' | asset_url }}"></script>
+  <script src="{{ 'jquery.min.js' | asset_url }}"></script>
+  <script src="{{ 'card-pdf.js' | asset_url }}"></script>
+  <script src="{{ 'theme.js' | asset_url }}"></script>
+
+  {% section 'popup' %}
+
+  {%- if request.page_type contains 'customers/' or template == 'cart' -%}
+    <script src="{{ 'shopify_common.js' | shopify_asset_url }}" defer></script>
+  {%- endif -%}
+  {%- if request.page_type contains 'customers/' -%}
+  <script src="{{ 'customer_area.js' | shopify_asset_url }}" defer></script>
+  {%- endif -%}
+
+    <!-- JS Variable Helpers -->
+  <script type="text/javascript">
+    document.documentElement.className = document.documentElement.className.replace("no-js","js");
+
+    var template = {{ template | json }};
+
+    {%- if settings.scroll_animation != 'none' -%}
+      var aosActive = true;
+    {%- else -%}
+      var aosActive = false;
+    {%- endif -%}
+  </script>
+
+  <!-- Root element of PhotoSwipe. Must have class pswp. -->
+  <div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+    <!-- Background of PhotoSwipe.
+         It's a separate element as animating opacity is faster than rgba(). -->
+    <div class="pswp__bg"></div>
+    <!-- Slides wrapper with overflow:hidden. -->
+    <div class="pswp__scroll-wrap">
+      <!-- Container that holds slides.
+          PhotoSwipe keeps only 3 of them in the DOM to save memory.
+          Don't modify these 3 pswp__item elements, data is added later on. -->
+      <div class="pswp__container">
+          <div class="pswp__item"></div>
+          <div class="pswp__item"></div>
+          <div class="pswp__item"></div>
+      </div>
+      <!-- Default (PhotoSwipeUI_Default) interface on top of sliding area. Can be changed. -->
+      <div class="pswp__ui pswp__ui--hidden">
+          <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            {% render 'snip-icons',
+             wrapper: '.pswp__button',
+             type: 'apollo',
+             icon: 'left-carrot',
+             classes: 'pswp__button--icon',
+             size: '14px',
+             fill: 'var(--direction-color)',
+             hover: 'var(--direction-color)' %}
+          </button>
+          <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            {% render 'snip-icons',
+             wrapper: '.pswp__button',
+             type: 'apollo',
+             icon: 'right-carrot',
+             classes: 'pswp__button--icon',
+             size: '14px',
+             fill: 'var(--direction-color)',
+             hover: 'var(--direction-color)' %}
+          </button>
+          <button class="pswp__button pswp__button--close" title="Close (Esc)">
+            {% render 'snip-icons',
+             wrapper: '.pswp__button',
+             type: 'apollo',
+             icon: 'close',
+             classes: 'pswp__button--icon',
+             size: '15px',
+             fill: 'var(--direction-color)',
+             hover: 'var(--direction-color)' %}
+          </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ( aosActive ) AOS.init();
+  </script>
+  <script
+  src="https://code.jquery.com/jquery-3.7.1.slim.js"
+  integrity="sha256-UgvvN8vBkgO0luPSUl2s8TIlOSYRoGFAX4jlCIm9Adc="
+  crossorigin="anonymous"></script>
+     <script type="text/javascript">
+       jQuery(document).ready(function() {
+
+
+			if ($("body").hasClass("template-product-product-options")) {
+				// 
+				jQuery(document).on("click", '.horizontal-carousel #thumb-slider-wrapper .product-single__thumbnails-item', function() {
+					var productSlideImageSrc = $(this).find("img").attr('src');
+					newImageUrl = productSlideImageSrc.replace("width=200", "width=2400");
+					// Main Slider
+					var mainSliderImage = $("#slider").find('.image-slide.is-selected .product-media-container.active-slide img');
+                  console.log('Main Slider Src', mainSliderImage.attr('src'))
+					mainSliderImage.attr('src', newImageUrl);
+                  mainSliderImage.attr('srcset', newImageUrl);
+                    console.log('Main Slider Src', mainSliderImage.attr('src'))
+				})
+
+				// Feature enhancement - Update quantity with dropdown
+				jQuery(document).on("change", '.quantityField .mw-option__control--type-select', function() {
+					var productQty = $(this).find("option:selected").text();
+					$('.qty-selection input[name="quantity"], input.formQty').val(productQty).change().blur().keypress().keydown().keyup();
+					var el = document.getElementById('quantity-8795367866676');
+					el.dispatchEvent(new Event('change'));
+				});
+			}
+			// Feature Enhancement - Hide's price text if we don't want it. 
+			window.addEventListener('load', function(event) {
+				$('.hiddenPrice option').each(function() {
+					var optionText = $(this).text();
+					var modifiedText = optionText.replace(/\((.*?)\)/g, '');
+					console.log('this text');
+					console.log(modifiedText);
+					$(this).text(modifiedText);
+				});
+			})
+
+
+       });
+
+    </script>
+<
+  <!-- Start of HubSpot Embed Code -->
+  <script type="text/javascript" id="hs-script-loader" async defer src="//js-na1.hs-scripts.com/14553924.js"></script>
+
+  <script>
+      window.shopUrl = '{{ request.origin }}';
+  </script>
+  <!-- <script>
+   let canvas, ctx;
+    let uploadedImage = null;
+    let uploadedImageLoaded = false;
+    let backgroundImage = new Image();
+    let backgroundImageLoaded = false;
+    
+    // Initialize once
+    function initCanvas() {
+      const span = document.createElement("span");
+      span.className = "pplr_preview_wrapper";
+      span.style.cssText = `
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        left: 0px;
+        margin-left: 0px;
+        margin-top: 0px;
+        top: 0px;
+      `;
+    
+      canvas = document.createElement("canvas");
+      canvas.id = "pplr_canvas";
+      canvas.width = 600;
+      canvas.height = 600;
+      span.appendChild(canvas);
+      document.querySelector(".product-media-container").appendChild(span);
+    
+      ctx = canvas.getContext("2d");
+    
+      // Load background image only once
+      backgroundImage.onload = function () {
+        backgroundImageLoaded = true;
+        drawCanvas();
+      };
+      backgroundImage.src  = jQuery(".product-image-container .image-slide.is-selected").find(".product-media-container img").attr("src");
+    }
+    
+    function drawCanvas() {
+      if (!backgroundImageLoaded || !ctx) return;
+    
+      const inputTextValue = document.getElementById("name-input").value;
+    
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+    
+      if (uploadedImage && uploadedImageLoaded) {
+        ctx.drawImage(uploadedImage, 400, 400, 100, 100);
+      }
+    
+      if (inputTextValue.trim()) {
+        ctx.font = "bold 40px Arial";
+        ctx.fillStyle = "#26b34d";
+        ctx.textAlign = "center";
+        ctx.fillText(inputTextValue, canvas.width / 2, canvas.height / 2);
+      }
+
+      
+    }
+    
+    jQuery(document).ready(function () {
+      initCanvas(); // Only once on load
+    
+      document.getElementById("name-input").addEventListener("input", function () {
+        drawCanvas(); // Just redraw, no reloading canvas or image
+      });
+    
+      document.getElementById("qr-input").addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (file && file.type.startsWith("image/")) {
+          const reader = new FileReader();
+      
+          reader.onload = function (event) {
+            uploadedImage = new Image();
+            uploadedImage.onload = function () {
+              uploadedImageLoaded = true;
+              drawCanvas();
+      
+              // ✅ Generate image only after draw is complete
+              const imageDataUrl = canvas.toDataURL("image/png");
+              const link = document.createElement('a');
+              link.className = "mycustomurl";
+              link.href = imageDataUrl;
+              link.download = 'canvas-image.png';
+              document.body.appendChild(link);
+              //link.click();
+             // document.body.removeChild(link);
+              var CdnURL = "https://www.classicprintingandsigns.com/cdn/files/"+link.download;
+              console.log("image path", link.download);
+              console.log("image path", CdnURL);
+              ShopifyFileUpload();
+            };
+            uploadedImage.src = event.target.result;
+          };
+      
+          reader.readAsDataURL(file);
+        }
+      });
+ 
+      
+    });
+
+    
+
+  async function ShopifyFileUpload() {
+    const SHOPIFY_STORE = 'www.classicprintingandsigns.com'; // no https:// here for fetch URL below
+    const ACCESS_TOKEN = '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-9';
+  
+    // GraphQL mutation
+    const mutation = `
+      mutation fileCreate($files: [FileCreateInput!]!) {
+        fileCreate(files: $files) {
+          files {
+            url
+            alt
+            id
+          }
+          userErrors {
+            field
+            message
+          }
+        }
+      }
+    `;
+  
+    if (!canvas) {
+      console.error('Canvas not initialized');
+      return;
+    }
+  
+    // Get base64 data URL of the canvas
+    const dataUrl = canvas.toDataURL("image/png");
+    console.log('Canvas Data URL length:', dataUrl.length);
+  
+    // Prepare variables with your file info for Shopify
+    const variables = {
+      files: [
+        {
+          filename: 'canvas-image.png',
+          contentType: 'image/png',
+          originalSource: dataUrl,
+        }
+      ]
+    };
+  
+    try {
+      const response = await fetch(`https://classic-printing-signs.myshopify.com/admin/api/2025-01/graphql.json`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Shopify-Access-Token': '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-9',
+        },
+        body: JSON.stringify({
+          query: mutation,
+          variables: variables,
+        }),
+      });
+  
+      const json = await response.json();
+  
+      if (json.errors) {
+        console.error('GraphQL errors:', json.errors);
+        return;
+      }
+  
+      const userErrors = json.data.fileCreate.userErrors;
+      if (userErrors.length > 0) {
+        console.error('User errors:', userErrors);
+        return;
+      }
+  
+      const uploadedFile = json.data.fileCreate.files[0];
+      console.log('File uploaded successfully:', uploadedFile);
+      alert('File uploaded! URL:\n' + uploadedFile.url);
+  
+    } catch (error) {
+      console.error('Fetch error:', error);
+    }
+  }
+
+  </script> -->
+
+ <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Check repeatedly since Zepto loads content dynamically
+    const interval = setInterval(() => {
+      const previewLink = document.querySelector(".product-preview a"); // Adjust if needed
+
+      if (previewLink) {
+        clearInterval(interval);
+
+        previewLink.addEventListener("click", function (e) {
+          e.preventDefault(); // Stop default modal behavior if needed
+
+          // Wait a moment for Zepto to render the preview canvas
+          setTimeout(() => {
+            const canvas = document.getElementById("pplr_canvas"); // Zepto's canvas ID
+            if (!canvas) {
+              alert("Preview not available. Please customize your product.");
+              return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF("p", "mm", "a4");
+            const imgData = canvas.toDataURL("image/jpeg", 1.0);
+
+            const imgProps = pdf.getImageProperties(imgData);
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+            pdf.save("preview.pdf");
+          }, 1000);
+        });
+      }
+    }, 500);
+  });
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const observer = new MutationObserver(() => {
+    const previewLink = document.querySelector("a[href$='.webp'], a[href$='.png']");
+
+    if (previewLink && !previewLink.classList.contains("pdf-bound")) {
+      previewLink.classList.add("pdf-bound");
+
+      previewLink.addEventListener("click", async function (e) {
+        e.preventDefault();
+
+        const resp = await fetch(previewLink.href);
+        if (!resp.ok) return;
+
+        const blob = await resp.blob();
+        const reader = new FileReader();
+        reader.onload = function () {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF("p", "pt", "a4");
+
+          const img = reader.result;
+          pdf.addImage(img, "PNG", 0, 0, pdf.internal.pageSize.getWidth(), pdf.internal.pageSize.getHeight());
+          pdf.save("preview.pdf");
+        };
+        reader.readAsDataURL(blob);
+      });
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true });
+});
+</script>
+
+
+{% comment %} 
+
+<!-- Popup hubspot form start Wrapper -->
+<!-- HubSpot Quote Popup -->
+<div id="quote-popup-wrapper" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); z-index:9999; background:#fff; box-shadow:0 0 10px rgba(0,0,0,0.3); max-width:600px; width:90%; border-radius:8px;">
+<!-- Padding wrapper -->
+<div id="form-padding-wrapper" style="padding:40px;">
+   <h2 class="col-anki">Get a Quote <span>Aluminum Embossed Circle Signs No. CS18 18”</span></h2>
+<div id="hbspt-request-quote"
+         data-productURL="{{ product.url | escape }}"
+         data-productTITLE="{{ product.title | escape }}">
+        
+</div>
+</div>
+ 
+  <button onclick="document.getElementById('quote-popup-wrapper').style.display='none'" 
+          style="position:absolute; top:5px; right:10px; background:none; border:none; font-size:20px; cursor:pointer;">×</button>
+</div>
+ 
+<!-- HubSpot embed loader -->
+<script src="https://js.hsforms.net/forms/embed/v2.js"></script>
+ 
+<script>
+  function escapeValue(s) {
+    return ('' + s)
+      .replace(/\\/g, '\\\\')
+      .replace(/\t/g, '\\t')
+      .replace(/\n/g, '\\n')
+      .replace(/\u00A0/g, '\\u00A0')
+      .replace(/&/g, '\\x26')
+      .replace(/'/g, '\\x27')
+      .replace(/"/g, '\"')
+      .replace(/</g, '\\x3C')
+      .replace(/>/g, '\\x3E');
+  }
+ 
+  document.addEventListener('DOMContentLoaded', function () {
+    // Load HubSpot form
+    hbspt.forms.create({
+      region: "na1", // ⚠️ replace with correct region (check your HubSpot embed)
+      portalId: "14553924", // ⚠️ replace with your portalId
+      formId: "318ab29a-84ef-4109-b72d-c8addbad2e54", // ⚠️ replace with your formId
+      target: "#hbspt-request-quote",
+      cssClass: 'hbspot-form-product-quote',
+      onFormReady: function($form) {
+        let container = document.querySelector('#hbspt-request-quote');
+        let product_url = container.getAttribute('data-productURL');
+        let product_title = container.getAttribute('data-productTITLE');
+        $form.find('input[name="product_name"]').val(escapeValue(product_title)).trigger('change');
+        $form.find('input[name="product_page_url"]').val(product_url).trigger('change');
+      },
+      onFormSubmit: function($form) {
+        let container = document.querySelector('#hbspt-request-quote');
+        let product_url = container.getAttribute('data-productURL');
+        let product_title = container.getAttribute('data-productTITLE');
+        $form.find('input[name="product_name"]').val(escapeValue(product_title)).trigger('change');
+        $form.find('input[name="product_page_url"]').val(product_url).trigger('change');
+        if (typeof gtag === "function") {
+          gtag("event", "hubspot_product_form_submit", {
+            'product_name': product_title,
+            'product_url': product_url
+          });
+        }
+      }
+    });
+ 
+    // Open popup on trigger click
+    document.body.addEventListener('click', function(e) {
+      if (e.target.closest('[data-popup-trigger="quote"]')) {
+        e.preventDefault();
+        const popup = document.getElementById('quote-popup-wrapper');
+        if (popup) {
+          popup.style.display = 'block';
+        }
+      }
+    });
+  });
+</script>
+
+
+
+<!-- Popup hubspot form end Wrapper -->
+
+
+<!-- Include jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const addToCartBtn = document.querySelector('[name="add"]');
+  if (!addToCartBtn) return;
+
+  addToCartBtn.addEventListener("click", async function (event) {
+    event.preventDefault(); // stop default submit
+
+    const previewImg = document.querySelector('.zepto-preview-image'); // Adjust selector
+    if (!previewImg || !previewImg.src) return alert("Preview image not found");
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF();
+    const img = new Image();
+    img.crossOrigin = "Anonymous";
+    img.src = previewImg.src;
+
+    img.onload = async function () {
+      pdf.addImage(img, "PNG", 10, 10, 180, 120);
+      const blob = pdf.output("blob");
+
+      // ✅ Upload PDF to Shopify Files (requires App Proxy or API)
+      const formData = new FormData();
+      formData.append("file", blob, "design-preview.pdf");
+
+      // You need a backend endpoint here that uploads the file using Shopify Admin API
+      const uploadUrl = "/apps/upload-file"; // Your App Proxy or API Gateway
+
+      const response = await fetch(uploadUrl, {
+        method: "POST",
+        body: formData
+      });
+
+      const result = await response.json();
+      const pdfUrl = result?.url;
+
+      if (!pdfUrl) return alert("Failed to upload PDF");
+
+      // ✅ Now add to cart with PDF URL in properties
+      const form = document.querySelector('form[action="/cart/add"]');
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = "properties[Design PDF]";
+      input.value = pdfUrl;
+      form.appendChild(input);
+      form.submit();
+    };
+  });
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+
+<script>
+  (function () {
+    function waitForElements(selector, timeout = 10000) {
+      return new Promise((resolve, reject) => {
+        const interval = setInterval(() => {
+          const elems = document.querySelectorAll(selector);
+          if (elems.length) {
+            clearInterval(interval);
+            resolve(elems);
+          }
+        }, 300);
+        setTimeout(() => {
+          clearInterval(interval);
+          reject(new Error('Timeout waiting for elements: ' + selector));
+        }, timeout);
+      });
+    }
+
+    async function loadPDFButtons() {
+      if (!window.jspdf) {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+        document.head.appendChild(script);
+        await new Promise(resolve => script.onload = resolve);
+      }
+
+      const { jsPDF } = window.jspdf;
+
+      try {
+        const links = await waitForElements('.bcpo-cart-file a[href$=".png"]');
+
+        links.forEach((link) => {
+          if (link.nextElementSibling?.classList.contains('pdf-gen-added')) return;
+
+          const btn = document.createElement('button');
+          btn.innerText = 'Preview PDF';
+          btn.className = 'pdf-gen-added';
+          btn.style.marginLeft = '10px';
+          btn.style.padding = '4px 4px';
+          btn.style.lineHeight = '34px';
+          btn.style.fontSize = '12px';
+          btn.style.setProperty('line-height', '34px', 'important');
+
+          btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            const imgUrl = link.href;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.src = imgUrl;
+
+            img.onload = () => {
+              const pdf = new jsPDF({
+                orientation: img.naturalWidth > img.naturalHeight ? 'landscape' : 'portrait',
+                unit: 'pt',
+                format: 'a4'
+              });
+
+              const pageWidth = pdf.internal.pageSize.getWidth();
+              const pageHeight = pdf.internal.pageSize.getHeight();
+
+              const imgWidthPt = img.naturalWidth * 0.75;
+              const imgHeightPt = img.naturalHeight * 0.75;
+
+              const x = (pageWidth - imgWidthPt) / 2;
+              const y = (pageHeight - imgHeightPt) / 2;
+
+              pdf.addImage(img, 'PNG', x, y, imgWidthPt, imgHeightPt);
+              window.open(pdf.output('bloburl'), '_blank');
+            };
+
+            img.onerror = () => {
+              alert('❌ Could not load image: ' + imgUrl);
+            };
+          });
+
+          link.parentNode.appendChild(btn);
+        });
+      } catch (err) {
+        console.error(err.message);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPDFButtons);
+  })();
+
+
+
+
+</script> {% endcomment %}
+ 
+
+
+<!-- Popup hubspot form start Wrapper -->
+<!-- HubSpot Quote Popup -->
+<div id="quote-popup-wrapper" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); z-index:9999; background:#fff; box-shadow:0 0 10px rgba(0,0,0,0.3); max-width:600px; width:90%; border-radius:8px;">
+<!-- Padding wrapper -->
+<div id="form-padding-wrapper" style="padding:40px;">
+   <h2 class="col-anki">Get a Quote <span>Aluminum Embossed Circle Signs No. CS18 18”</span></h2>
+<div id="hbspt-request-quote"
+         data-productURL="{{ product.url | escape }}"
+         data-productTITLE="{{ product.title | escape }}">
+        
+</div>
+</div>
+ 
+  <button onclick="document.getElementById('quote-popup-wrapper').style.display='none'" 
+          style="position:absolute; top:5px; right:10px; background:none; border:none; font-size:20px; cursor:pointer;">×</button>
+</div>
+ 
+<!-- HubSpot embed loader -->
+<script src="https://js.hsforms.net/forms/embed/v2.js"></script>
+ 
+<script>
+  function escapeValue(s) {
+    return ('' + s)
+      .replace(/\\/g, '\\\\')
+      .replace(/\t/g, '\\t')
+      .replace(/\n/g, '\\n')
+      .replace(/\u00A0/g, '\\u00A0')
+      .replace(/&/g, '\\x26')
+      .replace(/'/g, '\\x27')
+      .replace(/"/g, '\"')
+      .replace(/</g, '\\x3C')
+      .replace(/>/g, '\\x3E');
+  }
+ 
+  document.addEventListener('DOMContentLoaded', function () {
+    // Load HubSpot form
+    hbspt.forms.create({
+      region: "na1", // ⚠️ replace with correct region (check your HubSpot embed)
+      portalId: "14553924", // ⚠️ replace with your portalId
+      formId: "318ab29a-84ef-4109-b72d-c8addbad2e54", // ⚠️ replace with your formId
+      target: "#hbspt-request-quote",
+      cssClass: 'hbspot-form-product-quote',
+      onFormReady: function($form) {
+        let container = document.querySelector('#hbspt-request-quote');
+        let product_url = container.getAttribute('data-productURL');
+        let product_title = container.getAttribute('data-productTITLE');
+        $form.find('input[name="product_name"]').val(escapeValue(product_title)).trigger('change');
+        $form.find('input[name="product_page_url"]').val(product_url).trigger('change');
+      },
+      onFormSubmit: function($form) {
+        let container = document.querySelector('#hbspt-request-quote');
+        let product_url = container.getAttribute('data-productURL');
+        let product_title = container.getAttribute('data-productTITLE');
+        $form.find('input[name="product_name"]').val(escapeValue(product_title)).trigger('change');
+        $form.find('input[name="product_page_url"]').val(product_url).trigger('change');
+        if (typeof gtag === "function") {
+          gtag("event", "hubspot_product_form_submit", {
+            'product_name': product_title,
+            'product_url': product_url
+          });
+        }
+      }
+    });
+ 
+    // Open popup on trigger click
+    document.body.addEventListener('click', function(e) {
+      if (e.target.closest('[data-popup-trigger="quote"]')) {
+        e.preventDefault();
+        const popup = document.getElementById('quote-popup-wrapper');
+        if (popup) {
+          popup.style.display = 'block';
+        }
+      }
+    });
+  });
+</script>
+
+
+
+<!-- Popup hubspot form end Wrapper -->
+
+
+<!-- View as grid and list toggle by ankit -->
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+<script>
+(function () {
+  const grid = document.querySelector('#main-collection-product-grid');
+  if (!grid) { console.warn('Product grid not found'); return; }
+
+  // Remove old style block if any
+  const old = document.getElementById('cps-view-toggle-style');
+  if (old) old.remove();
+
+  // ---------- Styles ----------
+  const style = document.createElement('style');
+  style.id = 'cps-view-toggle-style';
+  style.textContent = `
+    /* List mode rows */
+    #main-collection-product-grid.cps-list .product-index,
+    #main-collection-product-grid.cps-list .grid__item {
+      display: grid !important;
+      grid-template-columns: 260px 1fr;
+      gap: 2px;
+      align-items: flex-start;
+      width: 100%;
+    }
+    #main-collection-product-grid.cps-list .reveal,
+    #main-collection-product-grid.cps-list .card__media {
+      width: 100% !important;
+      max-height: 180px;
+      overflow: hidden;
+    }
+    #main-collection-product-grid.cps-list img {
+      width: 100% !important;
+      height: auto !important;
+      object-fit: contain !important;
+      display: block;
+    }
+    #main-collection-product-grid.cps-list .product-info,
+    #main-collection-product-grid.cps-list .card__content {
+      text-align: left !important;
+    }
+    #main-collection-product-grid.cps-list [class*="text-right"] {
+      text-align: left !important;
+    }
+
+    /* Toggle icons */
+    #cps-view-toggle {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+      margin-left: auto; /* push to right */
+    }
+    #cps-view-toggle button {
+      background: none;
+      border: none;
+      padding: 5PX !IMPORTANT;
+      margin: 0;
+      cursor: pointer;
+      font-size: 25px; /* icon size */
+      color: black; /* normal state */
+    }
+    #cps-view-toggle button.active {
+      color: #0054a4; /* active state */
+    }
+    .cps-label{
+    Padding-right:20px;
+  font-weight: 600;}
+  `;
+  document.head.appendChild(style);
+
+  // ---------- Insert toolbar ----------
+  let toolbar = document.getElementById('cps-view-toggle');
+  if (!toolbar) {
+    toolbar = document.createElement('div');
+    toolbar.id = 'cps-view-toggle';
+
+    // Insert into the control bar (at the far right)
+    const controlBar = document.querySelector('.collection__control-bar');
+    if (controlBar) {
+      controlBar.style.display = 'flex';
+      controlBar.style.justifyContent = 'space-between';
+      controlBar.appendChild(toolbar);
+    } else {
+      grid.parentNode.insertBefore(toolbar, grid); // fallback
+    }
+       // Label
+    const label = document.createElement('span');
+    label.className = 'cps-label';
+    label.textContent = 'View As';
+    toolbar.appendChild(label);
+
+    // ---------- Buttons with Font Awesome ----------
+    const mkBtn = (iconClass, mode) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<i class="fa ${iconClass}"></i>`;
+      b.type = 'button';
+      b.addEventListener('click', () => window.cpsSetView(mode));
+      return b;
+    };
+    const btnGrid = mkBtn('fa-th', 'grid');
+    const btnList = mkBtn('fa-list', 'list');
+    toolbar.append(btnGrid, btnList);
+
+    const setActive = (mode) => {
+      [btnGrid, btnList].forEach(b => b.classList.remove('active'));
+      if (mode === 'grid') btnGrid.classList.add('active');
+      if (mode === 'list') btnList.classList.add('active');
+    };
+
+    // Save original classes for clean revert
+    const saveOriginal = () => {
+      grid.querySelectorAll('.product-index, .grid__item').forEach(card => {
+        if (!card.dataset.origClass) card.dataset.origClass = card.className;
+      });
+    };
+    saveOriginal();
+
+    // ---------- Toggle function ----------
+    window.cpsSetView = function (mode) {
+      if (mode === 'list') {
+        grid.classList.add('cps-list');
+        grid.querySelectorAll('.product-index, .grid__item').forEach(card => {
+          if (!card.dataset.origClass) card.dataset.origClass = card.className;
+          card.className = card.dataset.origClass.replace(/\b(span|sm-span|md-span|lg-span)-\d+\b/g, '$1-12');
+        });
+        setActive('list');
+        localStorage.setItem('cps_view', 'list');
+      } else {
+        grid.classList.remove('cps-list');
+        grid.querySelectorAll('.product-index, .grid__item').forEach(card => {
+          if (card.dataset.origClass) card.className = card.dataset.origClass;
+        });
+        setActive('grid');
+        localStorage.setItem('cps_view', 'grid');
+      }
+    };
+
+    // Restore last mode
+    window.cpsSetView(localStorage.getItem('cps_view') || 'grid');
+  }
+})();
+</script>
+
+<!-- View as grid and list toggle by kunal -->
+
+
+
+
+</body>
+</html>

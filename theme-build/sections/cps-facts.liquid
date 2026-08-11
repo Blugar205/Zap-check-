@@ -1,0 +1,59 @@
+{%- comment -%} Classic Printing & Signs — stated facts as a real comparison table {%- endcomment -%}
+<section class="cps-facts" aria-labelledby="cps-facts-h">
+  <div class="cps-container">
+    <h2 id="cps-facts-h" class="cps-section-title">{{ section.settings.heading }}</h2>
+    <table class="cps-facts__table">
+      <tbody>
+        {%- for block in section.blocks -%}
+          <tr {{ block.shopify_attributes }}>
+            <th scope="row">{{ block.settings.label }}</th>
+            <td>{{ block.settings.value }}</td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% style %}
+  .cps-facts{padding:34px 0;}
+  .cps-facts__table{width:100%;border-collapse:collapse;}
+  .cps-facts__table th,.cps-facts__table td{text-align:left;vertical-align:top;padding:13px 16px;border-bottom:1px solid rgba(0,0,0,.12);line-height:1.55;}
+  .cps-facts__table th{width:30%;font-weight:700;background:rgba(0,0,0,.03);}
+  @media (max-width:600px){.cps-facts__table th{width:42%;}.cps-facts__table th,.cps-facts__table td{padding:11px 10px;font-size:.95rem;}}
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "CPS Stated Facts",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "The Facts" }
+  ],
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact row",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label" },
+        { "type": "textarea", "id": "value", "label": "Value" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "CPS Stated Facts",
+      "blocks": [
+        { "type": "fact", "settings": { "label": "In business since", "value": "1996, family owned and Birmingham based" } },
+        { "type": "fact", "settings": { "label": "Location", "value": "924 6th Ave N, Birmingham, AL 35203" } },
+        { "type": "fact", "settings": { "label": "Hours", "value": "Monday to Friday, 8am to 5pm" } },
+        { "type": "fact", "settings": { "label": "Standard turnaround", "value": "1 to 2 weeks on most jobs" } },
+        { "type": "fact", "settings": { "label": "Rush / same-day", "value": "Same-day available with an 11am cutoff. Rush is 40% of the order or a $125 minimum, whichever is greater, and only applies when the job has to move ahead of other customers." } },
+        { "type": "fact", "settings": { "label": "Minimum order", "value": "$125" } },
+        { "type": "fact", "settings": { "label": "Installation", "value": "Yes, through a preferred, vetted install crew" } },
+        { "type": "fact", "settings": { "label": "Shipping", "value": "We ship orders and offer local pickup. Local delivery is a $40 flat fee." } },
+        { "type": "fact", "settings": { "label": "Quotes", "value": "By phone at (205) 326-6540 or email info@classicprintingandsigns.com" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

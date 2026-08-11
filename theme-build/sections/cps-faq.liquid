@@ -1,0 +1,77 @@
+{%- comment -%} Classic Printing & Signs — FAQ. Emits FAQPage JSON-LD built from the SAME blocks
+  shown on the page, so schema and visible content always match. {%- endcomment -%}
+<section class="cps-faq" aria-labelledby="cps-faq-h">
+  <div class="cps-container">
+    <h2 id="cps-faq-h" class="cps-section-title">{{ section.settings.heading }}</h2>
+    <div class="cps-faq__list">
+      {%- for block in section.blocks -%}
+        <article class="cps-faq__item" {{ block.shopify_attributes }}>
+          <h3 class="cps-faq__q">{{ block.settings.question }}</h3>
+          <div class="cps-faq__a"><p>{{ block.settings.answer }}</p></div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- if section.blocks.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for block in section.blocks -%}
+    {
+      "@type": "Question",
+      "name": {{ block.settings.question | strip_html | json }},
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": {{ block.settings.answer | strip_html | json }}
+      }
+    }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{% style %}
+  .cps-faq{padding:34px 0;}
+  .cps-faq__item{padding:16px 0;border-bottom:1px solid rgba(0,0,0,.12);}
+  .cps-faq__q{font-size:1.12rem;margin:0 0 8px;font-weight:700;}
+  .cps-faq__a p{margin:0;line-height:1.6;max-width:820px;}
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "CPS FAQ",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Frequently Asked Questions" }
+  ],
+  "blocks": [
+    {
+      "type": "qa",
+      "name": "Question & answer",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question (H3)" },
+        { "type": "textarea", "id": "answer", "label": "Answer (40-80 words, answer-first)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "CPS FAQ",
+      "blocks": [
+        { "type": "qa", "settings": { "question": "How much does a vehicle wrap cost in Birmingham?", "answer": "Vehicle wrap pricing is quote based, because it depends on the vehicle size, whether it is a full or partial wrap, and the complexity of the design. A partial wrap or spot graphics on a work van costs less than a full wrap on a box truck. Call (205) 326-6540 with your vehicle and we will give you a firm number." } },
+        { "type": "qa", "settings": { "question": "How long does a custom banner take?", "answer": "Most banners are ready within a standard lead time of 1 to 2 weeks. Simple, standard-size vinyl banners move fastest; large orders and custom sizes take longer. If you are on a deadline, we offer same-day rush with an 11am cutoff. Send print-ready art or let our team set it up, and we will confirm your date when you order." } },
+        { "type": "qa", "settings": { "question": "Do you do same-day or rush printing?", "answer": "Yes. We offer same-day rush with an 11am cutoff on many jobs. Rush pricing is 40% of the order or a $125 minimum, whichever is greater, and it only applies when your job has to move ahead of other customers already in the queue. Call (205) 326-6540 before you order and we will confirm whether your deadline is doable." } },
+        { "type": "qa", "settings": { "question": "What is the difference between screen printing and pad printing?", "answer": "Screen printing pushes ink through a mesh screen onto flat surfaces like shirts and posters, and it is economical for large quantities of the same design. Pad printing transfers ink from a plate onto curved or irregular objects such as pens, tools, and molded products, where a flat screen cannot reach. We do both in Birmingham." } },
+        { "type": "qa", "settings": { "question": "Do you install the signs you make?", "answer": "Yes. We install channel letters, storefront signage, and vehicle wraps through a preferred, vetted install crew across the Birmingham metro. Tell us the location and the type of sign and we will confirm the install scope, any permitting, and timing along with your quote." } },
+        { "type": "qa", "settings": { "question": "What areas do you serve?", "answer": "Classic Printing and Signs serves the Birmingham metro and the state of Alabama, including Vestavia Hills, Hoover, Homewood, Mountain Brook, Trussville, Bessemer, Pelham, Gardendale, and Alabaster. Our shop is at 924 6th Ave N in downtown Birmingham. We also ship orders and offer local pickup, with local delivery available for a $40 flat fee." } },
+        { "type": "qa", "settings": { "question": "Is there a minimum order?", "answer": "Yes. Our minimum order is $125, which applies across printing, signs, and apparel. There is no per-piece quantity minimum on most products, so you can order a single banner or yard sign as long as the order meets the $125 minimum. Call (205) 326-6540 and we will confirm pricing for your job." } },
+        { "type": "qa", "settings": { "question": "Can you design my artwork if I do not have a print-ready file?", "answer": "Yes. We have in-house graphic design and can build your artwork from scratch or clean up files that are not print ready. That covers logos, layouts for signs and banners, and setup for vehicle wraps. Bring an idea or a rough file and our designers will get it press ready before we print." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

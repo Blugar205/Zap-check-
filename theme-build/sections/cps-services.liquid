@@ -1,0 +1,93 @@
+{%- comment -%} Classic Printing & Signs — services. Each block is one service (H2). Blocks flagged
+  "Include in structured data" also emit a schema.org Service linked to the LocalBusiness. {%- endcomment -%}
+<section class="cps-services" aria-labelledby="cps-services-h">
+  <div class="cps-container">
+    <h2 id="cps-services-h" class="cps-section-title">{{ section.settings.heading }}</h2>
+    <div class="cps-services__grid">
+      {%- for block in section.blocks -%}
+        <article class="cps-service" {{ block.shopify_attributes }}>
+          <h3 class="cps-service__title">{{ block.settings.title }}</h3>
+          <p class="cps-service__body">{{ block.settings.body }}</p>
+          {%- if block.settings.link_label != blank and block.settings.link_url != blank -%}
+            <a class="cps-service__link" href="{{ block.settings.link_url }}">{{ block.settings.link_label }}</a>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{%- comment -%} Service structured data — matches the visible service blocks {%- endcomment -%}
+{%- assign svc_blocks = section.blocks | where: 'settings.include_in_schema', true -%}
+{%- if svc_blocks.size > 0 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {%- for block in svc_blocks -%}
+    {
+      "@type": "Service",
+      "name": {{ block.settings.title | json }},
+      "description": {{ block.settings.body | strip_html | json }},
+      "serviceType": {{ block.settings.title | json }},
+      {% if block.settings.link_url != blank %}"url": {{ block.settings.link_url | prepend: shop.url | json }},{% endif %}
+      "provider": { "@id": "{{ shop.url }}/#business" },
+      "areaServed": [
+        { "@type": "City", "name": "Birmingham" },
+        { "@type": "State", "name": "Alabama" }
+      ]
+    }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{% style %}
+  .cps-services{padding:28px 0;}
+  .cps-section-title{font-size:1.6rem;margin:0 0 22px;font-weight:700;}
+  .cps-services__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 34px;}
+  .cps-service{border-top:3px solid {{ section.settings.accent }};padding-top:14px;}
+  .cps-service__title{font-size:1.2rem;margin:0 0 8px;font-weight:700;}
+  .cps-service__body{margin:0 0 10px;line-height:1.6;}
+  .cps-service__link{font-weight:600;text-decoration:underline;color:{{ section.settings.accent }};}
+  @media (max-width:760px){.cps-services__grid{grid-template-columns:1fr;gap:22px;}}
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "CPS Services",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Section heading", "default": "Our Printing and Sign Services" },
+    { "type": "color", "id": "accent", "label": "Accent color", "default": "#111111" }
+  ],
+  "blocks": [
+    {
+      "type": "service",
+      "name": "Service",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Service name (H3)" },
+        { "type": "textarea", "id": "body", "label": "Description (2-4 sentences)" },
+        { "type": "text", "id": "link_label", "label": "Link text (descriptive, no 'click here')" },
+        { "type": "url", "id": "link_url", "label": "Link to collection/page" },
+        { "type": "checkbox", "id": "include_in_schema", "label": "Include in structured data (Service)", "default": true }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "CPS Services",
+      "blocks": [
+        { "type": "service", "settings": { "title": "Custom Vehicle Wraps and Vehicle Graphics", "body": "Full wraps, partial wraps, and spot graphics for cars, trucks, vans, and fleets, printed on cast vinyl with a laminate rated to hold color for years outdoors. Common jobs: box trucks, work vans, and owner-operators putting branding on the road. Standard lead time is 1 to 2 weeks; same-day rush is available before 11am. We install through a preferred, vetted crew.", "link_label": "See vehicle wraps", "link_url": "/collections/vehicle-wraps" } },
+        { "type": "service", "settings": { "title": "Large Format Digital Printing", "body": "Full-color wide-format printing for banners, posters, wall and window graphics, and trade-show displays, on substrates from paper and vinyl to rigid board. Built for anything that needs to be big, sharp, and full color. Standard lead time is 1 to 2 weeks.", "link_label": "See large format printing", "link_url": "/collections/large-format-printing" } },
+        { "type": "service", "settings": { "title": "Screen Printing", "body": "Multi-color screen printing for apparel and flat stock, economical at quantity and durable through repeated washing. Best for team shirts, uniforms, event runs, and any job that needs many of the same design. Minimum order is $125. Standard lead time is 1 to 2 weeks.", "link_label": "See screen printing", "link_url": "/collections/screen-printing" } },
+        { "type": "service", "settings": { "title": "Banners", "body": "Heavy vinyl banners for storefronts, events, job sites, and grand openings, printed full color with hemmed edges and grommets for hanging. Standard and custom sizes, indoor and outdoor rated. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See banners", "link_url": "/collections/banners" } },
+        { "type": "service", "settings": { "title": "Yard Signs and Coroplast Signs", "body": "Corrugated plastic (coroplast) yard signs with H-stakes for real estate, campaigns, events, and directional use. Single or double sided, weatherproof, sold individually or in bulk. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See yard signs", "link_url": "/collections/yard-signs" } },
+        { "type": "service", "settings": { "title": "LED and Channel-Letter Signage", "body": "Dimensional channel letters and LED-lit signs for storefronts and building fronts, built to spec and installed through our preferred crew. Standard lead time is 1 to 2 weeks; permitted exterior signage may take longer.", "link_label": "See signage", "link_url": "/collections/signage", "include_in_schema": false } },
+        { "type": "service", "settings": { "title": "Pad Printing and UV Printing", "body": "Pad printing for curved and irregular products like promotional items, tools, and housings, and flatbed UV printing for rigid materials and short-run specialty jobs. Good for logos on objects a screen or roll press cannot handle. Standard lead time is 1 to 2 weeks.", "link_label": "See specialty printing", "link_url": "/collections/all", "include_in_schema": false } },
+        { "type": "service", "settings": { "title": "Roll Labels, Business Cards, Promo, and Graphic Design", "body": "Custom roll labels for product packaging; business cards and print collateral; branded promotional products; fence wind screens; and in-house graphic design if you do not have print-ready art. Standard lead time is 1 to 2 weeks.", "link_label": "See all products", "link_url": "/collections/all", "include_in_schema": false } }
+      ]
+    }
+  ]
+}
+{% endschema %}

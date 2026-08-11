@@ -1,4 +1,31 @@
-# Open Questions — facts I need and will NOT invent
+# Open Questions
+
+## RESOLVED by Brad on 2026-08-11 (now live in the preview theme)
+- Turnaround: 1-2 weeks standard on all products.
+- Rush: same-day, 11am cutoff; 40% surcharge or $125 minimum, whichever is greater; only when it bumps other customers.
+- Pricing: quote only (no published prices).
+- Minimum order: $125.
+- Hours: Mon-Fri 8am-5pm (Saturday not specified — see #A below).
+- Install: yes, via a preferred/vetted contract crew.
+- Shipping: ships + local pickup; local delivery $40.
+- Socials: Facebook https://www.facebook.com/ClassicPrintingandSigns , Instagram https://www.instagram.com/classicprintingsign/ , Google Business Profile (search link).
+- Founded: 1996.
+- Title tag: approved.
+- Sister companies: mentioned on homepage with links to steelcitytap.com and prestoembroidery.com.
+
+## STILL OPEN (small; the preview works without these, but they make it stronger)
+- **#A Saturday hours** — are you open Saturdays? Schema currently says Mon-Fri 8-5. If you're open Saturday, tell me the hours and I'll add them.
+- **#B Homepage title + meta** — these live in Online Store → Preferences (store-level), so I did not set them in the preview. Paste-ready values are in CHANGES.md. Set them when you're ready to go live.
+- **#C Logo image** — upload/select a logo in the "CPS Structured Data" section so schema carries a `logo`/`image`. Also optional: a homepage OG/social-share image.
+- **#D Google Business Profile URL** — you gave a Google search link; if you have the direct Google Business Profile / Maps URL it's a stronger `sameAs`. Optional.
+- **#E Map pin** — confirm the geo coordinates (default 33.5207, -86.8125). Editable in the CPS Structured Data section.
+- **#F Footer social icons** — the theme footer still shows Shopify demo links. Fix in Theme settings → Social media (I left settings_data untouched to keep the push low-risk). The schema already uses your real URLs.
+- **#G Collection URLs** — service links point to /collections/vehicle-wraps, /screen-printing, /banners, /yard-signs, /large-format-printing, /signage. If any of those collection handles differ on your store, tell me and I'll correct the links.
+- **#H In-house vs outsourced** — if you want the "in-house capabilities" spelled out precisely (which processes are in-house vs jobbed out), send the breakdown and I'll add it.
+
+---
+
+## Original list (for reference)
 
 These drive the "stated-facts" block, the FAQ answers, and the JSON-LD. Everywhere one of these appears in the draft copy it is marked `[NEEDS #x]`. I left them as blanks, not guesses. Fill in what you can; anything you leave blank, I either omit or phrase without a number.
 

@@ -1,0 +1,51 @@
+{%- comment -%}
+  Custom robots.txt for Classic Printing & Signs.
+  Keeps Shopify's default rules, then explicitly allows AI search + answer-engine crawlers
+  so the store can be indexed and cited by ChatGPT, Perplexity, Google AI, Claude, Bing, Apple.
+{%- endcomment -%}
+{% for group in robots.default_groups %}
+  {{- group.user_agent }}
+  {% for rule in group.rules -%}
+    {{ rule }}
+  {% endfor -%}
+  {%- if group.sitemap != empty -%}
+    {{ group.sitemap }}
+  {% endif -%}
+{% endfor %}
+
+# Explicitly allow AI search and answer-engine crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /

@@ -1,0 +1,125 @@
+{%- comment -%}
+  cps-schema — homepage structured data (LocalBusiness + Organization + WebSite).
+  JSON-LD is valid anywhere in the document, so this lives in a section: the business facts
+  below are editable in the theme editor (section settings) without touching code.
+  FAQPage and Service JSON-LD are emitted by cps-faq and cps-services respectively.
+{%- endcomment -%}
+{%- assign biz_id = shop.url | append: '/#business' -%}
+{%- assign org_id = shop.url | append: '/#organization' -%}
+{%- assign web_id = shop.url | append: '/#website' -%}
+
+{%- capture same_as -%}
+{%- if section.settings.facebook_url != blank -%}"{{ section.settings.facebook_url }}"{%- endif -%}
+{%- if section.settings.instagram_url != blank -%},"{{ section.settings.instagram_url }}"{%- endif -%}
+{%- if section.settings.google_profile != blank -%},"{{ section.settings.google_profile }}"{%- endif -%}
+{%- if section.settings.linkedin_url != blank -%},"{{ section.settings.linkedin_url }}"{%- endif -%}
+{%- if section.settings.youtube_url != blank -%},"{{ section.settings.youtube_url }}"{%- endif -%}
+{%- endcapture -%}
+{%- assign same_as = same_as | strip | replace_first: ',', '' -%}
+
+{%- assign logo_url = '' -%}
+{%- if section.settings.logo != blank -%}
+  {%- assign logo_url = section.settings.logo | image_url: width: 600 | prepend: 'https:' -%}
+{%- endif -%}
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["ProfessionalService", "Store"],
+      "@id": {{ biz_id | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }},
+      {% if logo_url != blank %}"image": {{ logo_url | json }},
+      "logo": {{ logo_url | json }},{% endif %}
+      "telephone": "+1-205-326-6540",
+      "email": "info@classicprintingandsigns.com",
+      "priceRange": {{ section.settings.price_range | default: '$$' | json }},
+      {% if section.settings.founding_year != blank %}"foundingDate": {{ section.settings.founding_year | json }},{% endif %}
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "924 6th Ave N",
+        "addressLocality": "Birmingham",
+        "addressRegion": "AL",
+        "postalCode": "35203",
+        "addressCountry": "US"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": {{ section.settings.geo_lat | default: '33.5207' | json }},
+        "longitude": {{ section.settings.geo_lng | default: '-86.8125' | json }}
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          "opens": "08:00",
+          "closes": "17:00"
+        }
+      ],
+      "areaServed": [
+        { "@type": "City", "name": "Birmingham" },
+        { "@type": "City", "name": "Vestavia Hills" },
+        { "@type": "City", "name": "Hoover" },
+        { "@type": "City", "name": "Homewood" },
+        { "@type": "City", "name": "Mountain Brook" },
+        { "@type": "City", "name": "Trussville" },
+        { "@type": "City", "name": "Bessemer" },
+        { "@type": "City", "name": "Pelham" },
+        { "@type": "City", "name": "Gardendale" },
+        { "@type": "City", "name": "Alabaster" },
+        { "@type": "State", "name": "Alabama" }
+      ],
+      {% if same_as != blank %}"sameAs": [{{ same_as }}],{% endif %}
+      "parentOrganization": { "@id": {{ org_id | json }} }
+    },
+    {
+      "@type": "Organization",
+      "@id": {{ org_id | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ shop.url | json }},
+      {% if logo_url != blank %}"logo": {{ logo_url | json }},{% endif %}
+      "sameAs": [{{ same_as }}]
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ web_id | json }},
+      "url": {{ shop.url | json }},
+      "name": {{ shop.name | json }},
+      "publisher": { "@id": {{ org_id | json }} },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {
+          "@type": "EntryPoint",
+          "urlTemplate": "{{ shop.url }}/search?q={search_term_string}"
+        },
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
+}
+</script>
+
+{% schema %}
+{
+  "name": "CPS Structured Data",
+  "settings": [
+    { "type": "paragraph", "content": "Emits LocalBusiness, Organization, and WebSite structured data for the homepage. No visible output." },
+    { "type": "text", "id": "price_range", "label": "Price range indicator", "default": "$$" },
+    { "type": "text", "id": "founding_year", "label": "Founding year", "default": "1996" },
+    { "type": "header", "content": "Map coordinates (confirm the pin)" },
+    { "type": "text", "id": "geo_lat", "label": "Latitude", "default": "33.5207" },
+    { "type": "text", "id": "geo_lng", "label": "Longitude", "default": "-86.8125" },
+    { "type": "header", "content": "Social profiles (used in sameAs)" },
+    { "type": "text", "id": "facebook_url", "label": "Facebook URL", "default": "https://www.facebook.com/ClassicPrintingandSigns" },
+    { "type": "text", "id": "instagram_url", "label": "Instagram URL", "default": "https://www.instagram.com/classicprintingsign/" },
+    { "type": "text", "id": "google_profile", "label": "Google Business Profile URL", "default": "https://www.google.com/search?q=Classic+Printing+%26+Signs" },
+    { "type": "text", "id": "linkedin_url", "label": "LinkedIn URL" },
+    { "type": "text", "id": "youtube_url", "label": "YouTube URL" },
+    { "type": "header", "content": "Logo (used for schema image/logo)" },
+    { "type": "image_picker", "id": "logo", "label": "Logo image" }
+  ],
+  "presets": [{ "name": "CPS Structured Data" }]
+}
+{% endschema %}

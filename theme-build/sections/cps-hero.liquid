@@ -1,0 +1,46 @@
+{%- comment -%} Classic Printing & Signs — homepage hero: single H1 + answer-first opening paragraph {%- endcomment -%}
+<section class="cps-hero" aria-labelledby="cps-hero-h1">
+  <div class="cps-container">
+    <h1 id="cps-hero-h1" class="cps-hero__h1">{{ section.settings.h1 }}</h1>
+    <p class="cps-hero__lede">{{ section.settings.lede }}</p>
+    <div class="cps-hero__cta">
+      {%- if section.settings.primary_label != blank -%}
+        <a class="cps-btn cps-btn--primary" href="{{ section.settings.primary_link }}">{{ section.settings.primary_label }}</a>
+      {%- endif -%}
+      {%- if section.settings.secondary_label != blank -%}
+        <a class="cps-btn cps-btn--ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% style %}
+  .cps-container{max-width:1140px;margin:0 auto;padding:0 20px;}
+  .cps-hero{padding:56px 0 32px;}
+  .cps-hero__h1{font-size:2.15rem;line-height:1.15;margin:0 0 16px;font-weight:700;letter-spacing:-.01em;}
+  .cps-hero__lede{font-size:1.15rem;line-height:1.6;max-width:820px;margin:0 0 24px;}
+  .cps-hero__cta{display:flex;flex-wrap:wrap;gap:12px;}
+  .cps-btn{display:inline-block;padding:13px 22px;border-radius:4px;font-weight:600;text-decoration:none;font-size:1rem;line-height:1;}
+  .cps-btn--primary{background:{{ section.settings.button_bg }};color:{{ section.settings.button_text }};}
+  .cps-btn--ghost{background:transparent;color:{{ section.settings.button_bg }};border:2px solid {{ section.settings.button_bg }};}
+  @media (max-width:600px){.cps-hero{padding:36px 0 24px;}.cps-hero__h1{font-size:1.7rem;}.cps-hero__lede{font-size:1.05rem;}.cps-btn{width:100%;text-align:center;}}
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "CPS Hero",
+  "settings": [
+    { "type": "text", "id": "h1", "label": "H1 heading", "default": "Commercial Printing and Custom Signs in Birmingham, AL" },
+    { "type": "textarea", "id": "lede", "label": "Opening paragraph (answer-first, 40-60 words)", "default": "Classic Printing and Signs is a family-owned commercial print and sign shop in downtown Birmingham, Alabama, at 924 6th Ave N. In business since 1996, we produce vehicle wraps, banners, yard signs, screen-printed apparel, and channel-letter signage for businesses across the Birmingham metro and the state of Alabama." },
+    { "type": "header", "content": "Call to action" },
+    { "type": "text", "id": "primary_label", "label": "Primary button label", "default": "Call (205) 326-6540" },
+    { "type": "text", "id": "primary_link", "label": "Primary button link", "default": "tel:+12053266540" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label", "default": "Get a quote" },
+    { "type": "text", "id": "secondary_link", "label": "Secondary button link", "default": "mailto:info@classicprintingandsigns.com" },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "button_bg", "label": "Button background", "default": "#111111" },
+    { "type": "color", "id": "button_text", "label": "Button text", "default": "#ffffff" }
+  ],
+  "presets": [{ "name": "CPS Hero" }]
+}
+{% endschema %}

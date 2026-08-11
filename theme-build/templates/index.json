@@ -1,0 +1,101 @@
+{
+  "sections": {
+    "cps_hero": {
+      "type": "cps-hero",
+      "settings": {
+        "h1": "Commercial Printing and Custom Signs in Birmingham, AL",
+        "lede": "Classic Printing and Signs is a family-owned commercial print and sign shop in downtown Birmingham, Alabama, at 924 6th Ave N. In business since 1996, we produce vehicle wraps, banners, yard signs, screen-printed apparel, and channel-letter signage for businesses across the Birmingham metro and the state of Alabama.",
+        "primary_label": "Call (205) 326-6540",
+        "primary_link": "tel:+12053266540",
+        "secondary_label": "Get a quote",
+        "secondary_link": "mailto:info@classicprintingandsigns.com",
+        "button_bg": "#111111",
+        "button_text": "#ffffff"
+      }
+    },
+    "cps_services": {
+      "type": "cps-services",
+      "blocks": {
+        "s1": { "type": "service", "settings": { "title": "Custom Vehicle Wraps and Vehicle Graphics", "body": "Full wraps, partial wraps, and spot graphics for cars, trucks, vans, and fleets, printed on cast vinyl with a laminate rated to hold color for years outdoors. Common jobs: box trucks, work vans, and owner-operators putting branding on the road. Standard lead time is 1 to 2 weeks; same-day rush is available before 11am. We install through a preferred, vetted crew.", "link_label": "See vehicle wraps", "link_url": "/collections/vehicle-wraps", "include_in_schema": true } },
+        "s2": { "type": "service", "settings": { "title": "Large Format Digital Printing", "body": "Full-color wide-format printing for banners, posters, wall and window graphics, and trade-show displays, on substrates from paper and vinyl to rigid board. Built for anything that needs to be big, sharp, and full color. Standard lead time is 1 to 2 weeks.", "link_label": "See large format printing", "link_url": "/collections/large-format-printing", "include_in_schema": true } },
+        "s3": { "type": "service", "settings": { "title": "Screen Printing", "body": "Multi-color screen printing for apparel and flat stock, economical at quantity and durable through repeated washing. Best for team shirts, uniforms, event runs, and any job that needs many of the same design. Minimum order is $125. Standard lead time is 1 to 2 weeks.", "link_label": "See screen printing", "link_url": "/collections/screen-printing", "include_in_schema": true } },
+        "s4": { "type": "service", "settings": { "title": "Banners", "body": "Heavy vinyl banners for storefronts, events, job sites, and grand openings, printed full color with hemmed edges and grommets for hanging. Standard and custom sizes, indoor and outdoor rated. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See banners", "link_url": "/collections/banners", "include_in_schema": true } },
+        "s5": { "type": "service", "settings": { "title": "Yard Signs and Coroplast Signs", "body": "Corrugated plastic (coroplast) yard signs with H-stakes for real estate, campaigns, events, and directional use. Single or double sided, weatherproof, sold individually or in bulk. Standard lead time is 1 to 2 weeks; same-day rush available before 11am.", "link_label": "See yard signs", "link_url": "/collections/yard-signs", "include_in_schema": true } },
+        "s6": { "type": "service", "settings": { "title": "LED and Channel-Letter Signage", "body": "Dimensional channel letters and LED-lit signs for storefronts and building fronts, built to spec and installed through our preferred crew. Standard lead time is 1 to 2 weeks; permitted exterior signage may take longer.", "link_label": "See signage", "link_url": "/collections/signage", "include_in_schema": false } },
+        "s7": { "type": "service", "settings": { "title": "Pad Printing and UV Printing", "body": "Pad printing for curved and irregular products like promotional items, tools, and housings, and flatbed UV printing for rigid materials and short-run specialty jobs. Good for logos on objects a screen or roll press cannot handle. Standard lead time is 1 to 2 weeks.", "link_label": "See specialty printing", "link_url": "/collections/all", "include_in_schema": false } },
+        "s8": { "type": "service", "settings": { "title": "Roll Labels, Business Cards, Promo, and Graphic Design", "body": "Custom roll labels for product packaging; business cards and print collateral; branded promotional products; fence wind screens; and in-house graphic design if you do not have print-ready art. Standard lead time is 1 to 2 weeks.", "link_label": "See all products", "link_url": "/collections/all", "include_in_schema": false } }
+      },
+      "block_order": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"],
+      "settings": { "heading": "Our Printing and Sign Services", "accent": "#111111" }
+    },
+    "cps_area": {
+      "type": "cps-service-area",
+      "settings": {
+        "heading": "Serving Birmingham and Surrounding Areas",
+        "intro": "Classic Printing and Signs serves the Birmingham metro and the entire state of Alabama, including these communities:",
+        "cities": "Vestavia Hills, Hoover, Homewood, Mountain Brook, Trussville, Bessemer, Pelham, Gardendale, Alabaster",
+        "biz_name": "Classic Printing & Signs",
+        "street": "924 6th Ave N",
+        "city_state_zip": "Birmingham, AL 35203",
+        "phone_display": "(205) 326-6540",
+        "phone_tel": "+12053266540",
+        "hours": "Monday to Friday, 8am to 5pm",
+        "bg": "#f6f6f6",
+        "accent": "#111111"
+      }
+    },
+    "cps_facts": {
+      "type": "cps-facts",
+      "blocks": {
+        "f1": { "type": "fact", "settings": { "label": "In business since", "value": "1996, family owned and Birmingham based" } },
+        "f2": { "type": "fact", "settings": { "label": "Location", "value": "924 6th Ave N, Birmingham, AL 35203" } },
+        "f3": { "type": "fact", "settings": { "label": "Hours", "value": "Monday to Friday, 8am to 5pm" } },
+        "f4": { "type": "fact", "settings": { "label": "Standard turnaround", "value": "1 to 2 weeks on most jobs" } },
+        "f5": { "type": "fact", "settings": { "label": "Rush / same-day", "value": "Same-day available with an 11am cutoff. Rush is 40% of the order or a $125 minimum, whichever is greater, and only applies when the job has to move ahead of other customers." } },
+        "f6": { "type": "fact", "settings": { "label": "Minimum order", "value": "$125" } },
+        "f7": { "type": "fact", "settings": { "label": "Installation", "value": "Yes, through a preferred, vetted install crew" } },
+        "f8": { "type": "fact", "settings": { "label": "Shipping", "value": "We ship orders and offer local pickup. Local delivery is a $40 flat fee." } },
+        "f9": { "type": "fact", "settings": { "label": "Quotes", "value": "By phone at (205) 326-6540 or email info@classicprintingandsigns.com" } }
+      },
+      "block_order": ["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9"],
+      "settings": { "heading": "The Facts" }
+    },
+    "cps_faq": {
+      "type": "cps-faq",
+      "blocks": {
+        "q1": { "type": "qa", "settings": { "question": "How much does a vehicle wrap cost in Birmingham?", "answer": "Vehicle wrap pricing is quote based, because it depends on the vehicle size, whether it is a full or partial wrap, and the complexity of the design. A partial wrap or spot graphics on a work van costs less than a full wrap on a box truck. Call (205) 326-6540 with your vehicle and we will give you a firm number." } },
+        "q2": { "type": "qa", "settings": { "question": "How long does a custom banner take?", "answer": "Most banners are ready within a standard lead time of 1 to 2 weeks. Simple, standard-size vinyl banners move fastest; large orders and custom sizes take longer. If you are on a deadline, we offer same-day rush with an 11am cutoff. Send print-ready art or let our team set it up, and we will confirm your date when you order." } },
+        "q3": { "type": "qa", "settings": { "question": "Do you do same-day or rush printing?", "answer": "Yes. We offer same-day rush with an 11am cutoff on many jobs. Rush pricing is 40% of the order or a $125 minimum, whichever is greater, and it only applies when your job has to move ahead of other customers already in the queue. Call (205) 326-6540 before you order and we will confirm whether your deadline is doable." } },
+        "q4": { "type": "qa", "settings": { "question": "What is the difference between screen printing and pad printing?", "answer": "Screen printing pushes ink through a mesh screen onto flat surfaces like shirts and posters, and it is economical for large quantities of the same design. Pad printing transfers ink from a plate onto curved or irregular objects such as pens, tools, and molded products, where a flat screen cannot reach. We do both in Birmingham." } },
+        "q5": { "type": "qa", "settings": { "question": "Do you install the signs you make?", "answer": "Yes. We install channel letters, storefront signage, and vehicle wraps through a preferred, vetted install crew across the Birmingham metro. Tell us the location and the type of sign and we will confirm the install scope, any permitting, and timing along with your quote." } },
+        "q6": { "type": "qa", "settings": { "question": "What areas do you serve?", "answer": "Classic Printing and Signs serves the Birmingham metro and the state of Alabama, including Vestavia Hills, Hoover, Homewood, Mountain Brook, Trussville, Bessemer, Pelham, Gardendale, and Alabaster. Our shop is at 924 6th Ave N in downtown Birmingham. We also ship orders and offer local pickup, with local delivery available for a $40 flat fee." } },
+        "q7": { "type": "qa", "settings": { "question": "Is there a minimum order?", "answer": "Yes. Our minimum order is $125, which applies across printing, signs, and apparel. There is no per-piece quantity minimum on most products, so you can order a single banner or yard sign as long as the order meets the $125 minimum. Call (205) 326-6540 and we will confirm pricing for your job." } },
+        "q8": { "type": "qa", "settings": { "question": "Can you design my artwork if I do not have a print-ready file?", "answer": "Yes. We have in-house graphic design and can build your artwork from scratch or clean up files that are not print ready. That covers logos, layouts for signs and banners, and setup for vehicle wraps. Bring an idea or a rough file and our designers will get it press ready before we print." } }
+      },
+      "block_order": ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"],
+      "settings": { "heading": "Frequently Asked Questions" }
+    },
+    "cps_family": {
+      "type": "cps-family",
+      "blocks": {
+        "c1": { "type": "company", "settings": { "name": "Steel City Tap Co.", "url": "https://steelcitytap.com", "note": "steelcitytap.com", "external": true } },
+        "c2": { "type": "company", "settings": { "name": "Presto Embroidery", "url": "https://prestoembroidery.com", "note": "prestoembroidery.com", "external": true } }
+      },
+      "block_order": ["c1", "c2"],
+      "settings": { "heading": "Our Family of Companies", "intro": "Classic Printing and Signs is part of a family of Birmingham companies." }
+    },
+    "cps_schema": {
+      "type": "cps-schema",
+      "settings": {
+        "price_range": "$$",
+        "founding_year": "1996",
+        "geo_lat": "33.5207",
+        "geo_lng": "-86.8125",
+        "facebook_url": "https://www.facebook.com/ClassicPrintingandSigns",
+        "instagram_url": "https://www.instagram.com/classicprintingsign/",
+        "google_profile": "https://www.google.com/search?q=Classic+Printing+%26+Signs"
+      }
+    }
+  },
+  "order": ["cps_hero", "cps_services", "cps_area", "cps_facts", "cps_faq", "cps_family", "cps_schema"]
+}
