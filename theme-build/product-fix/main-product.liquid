@@ -1,0 +1,1601 @@
+<div id="product-{{ product.id }}"
+  class="product__section prod-{{ section.id }} row main__section"
+  data-product-id="{{ product.id }}"
+  data-section-id="{{ section.id }}"
+  data-url="{{ product.url }}"
+  data-section-type="product-section">
+
+  {% render 'product-json', product: product %}
+
+  {%- liquid
+
+    assign current_variant = product.selected_or_first_available_variant
+
+    assign gallery_data = ''
+    assign gallery_type = ''
+
+    if section.settings.image_options == 'static'
+      assign gallery_data = 'data-static-gallery'
+      assign gallery_type = 'static'
+    else
+      assign gallery_data = 'data-scroll-gallery'
+      assign gallery_type = 'scroll'
+    endif
+
+    assign thumbnail_position = section.settings.thumbnail_position
+    assign click_to_enlarge = section.settings.click_to_enlarge
+    assign enable_video_looping = section.settings.enable_video_looping
+
+    if product.media.size <= 1
+      assign main_slider_bool = false
+    else
+      assign main_slider_bool = true
+    endif
+
+    if product.media.size >= 4
+      assign thumb_slider_bool = true
+    else
+      assign thumb_slider_bool = false
+    endif
+
+    assign tabs_active = false
+    assign popups_active = false
+    assign product_description_active = false
+    for block in section.blocks
+
+      if block.type == 'popup'
+        assign popups_active = true
+      endif
+
+      if block.type == 'tab_content'
+        assign tabs_active = true
+      endif
+
+      if block.type == 'product_description'
+        assign product_description_active = true
+      endif
+
+    endfor
+
+    assign description_rendered = false
+    assign popups_rendered = false
+
+    assign product_form_id = 'product-form-' | append: section.id
+
+    assign call_to_action = 'products.product.add_to_cart' | t
+    assign current_variant = product.selected_or_first_available_variant
+
+    unless current_variant.available
+      assign call_to_action = 'products.product.sold_out' | t
+    endunless
+
+  -%}
+
+  {% capture product_gallery_config %}
+    {
+      "thumbPosition": {{ section.settings.thumbnail_position | json }},
+      "thumbsShown": {{ section.settings.thumbs_to_show | json }},
+      "clickToEnlarge": {{ section.settings.click_to_enlarge | json }},
+      "enableVideoLooping": {{ section.settings.enable_video_looping | json }},
+      "navStyle": {{ section.settings.slide_controls | json }},
+      "mainSlider": {{ main_slider_bool }},
+      "thumbSlider": {{ thumb_slider_bool }},
+      "productId": {{ product.id | json }},
+      "isQuick": false
+    }
+  {% endcapture %}
+
+  {% capture product_form_config %}
+    {
+      "money_format": {{ shop.money_format | json }},
+       "enable_history": true,
+       "sold_out": {{ "products.product.sold_out" | t | json }},
+       "button": {{ 'products.product.add_to_cart' | t | json }},
+       "unavailable": {{ 'products.product.unavailable' | t | json }},
+       "only_left": {
+         "one": {{ 'products.product.only_left.one' | t | json }},
+         "other": {{ 'products.product.only_left.other' | t | json }}
+       },
+       "quickview": false,
+       "featured_product": false,
+       "swatches": {{ settings.product_variants | json }}
+    }
+  {% endcapture %}
+
+  <section class="product__section-container grid__wrapper">
+    <div class="product__section-images product-{{ product.id }} span-6 sm-span-12 auto js-product-gallery"
+          data-aos="{{ settings.scroll_animation }}"
+          data-product-single-media-group data-gallery-config='{{ product_gallery_config }}'
+          {{ gallery_data }}>
+
+            {% if product.featured_media and gallery_type == 'static' %}
+              {% render 'product-image-gallery',
+                 product: product,
+                 thumbnail_position: thumbnail_position,
+                 click_to_enlarge: click_to_enlarge,
+                 thumbs_to_show: section.settings.thumbs_to_show,
+                 enable_video_looping: enable_video_looping,
+                 product_gallery_config: product_gallery_config %}
+            {% elsif product.featured_media and gallery_type == 'scroll' %}
+              {% render 'product-scroll-gallery',
+                 product: product,
+                 thumbnail_position: thumbnail_position,
+                 click_to_enlarge: click_to_enlarge,
+                 enable_video_looping: enable_video_looping,
+                 product_gallery_config: product_gallery_config %}
+            {% else %}
+              {% capture current %}{% cycle 1, 2, 3, 4, 5, 6 %}{% endcapture %}
+              {{ 'product-' | append: current | placeholder_svg_tag: 'placeholder-svg' }}
+            {% endif %}
+    </div>
+
+    <div class="product__section-contentWrapper span-6 sm-span-12 auto" >
+      <div class="product__section-content is_sticky ">
+
+        {% if section.settings.show_socials %}
+          {% render 'social' with product %}
+        {% endif %}
+
+        {% capture description %}
+          {%
+            render 'product-tabs',
+            tabs_active: tabs_active,
+            product: product
+          %}
+        {% endcapture %}
+
+        {% capture popups %}
+          {%
+            render 'product-popups',
+            popups_active: popups_active,
+            product: product
+          %}
+        {% endcapture %}
+
+        {% assign show_popups = false %}
+        {% if section.blocks.size > 0 %}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+
+
+              {% when 'stock_levels' %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {%
+                    render 'product-stock-levels',
+                    block: block,
+                    current_variant: current_variant
+                  %}
+                </div>
+
+
+              {% when 'sku' %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {%
+                    render 'product-sku',
+                    product: product,
+                    current_variant: current_variant
+                  %}
+                </div>
+
+              {% when 'pickup_availability' %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {%
+                    render 'product-pickup-availability',
+                    product: product,
+                    current_variant: current_variant
+                  %}
+                </div>
+
+              {% when 'title' %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+
+                  {%
+                    render 'product-title',
+                    product: product
+                  %}
+                </div>
+
+              {% when 'vendor' %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {%
+                    render 'product-vendor',
+                    product: product,
+                    shop: shop
+                  %}
+                </div>
+
+              {%- when 'quantity' -%}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+
+                    {%
+                      form 'product',
+                      product,
+                      id: product_form_id,
+                      class: "product_form",
+                      data-product-form: product_form_config,
+                      data-product-id: product.id
+                    %}
+                    {%
+                      render 'product-quantity',
+                      product: product
+                    %}
+
+                    {% endform %}
+                </div>
+               
+              {%- when 'buttons' -%}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+
+                  {%
+                    form 'product',
+                    product,
+                    id: product_form_id,
+                    class: "product_form apo_form",
+                    data-product-form: product_form_config,
+                    data-product-id: product.id
+                  %}
+                  <!-- hidden field -->
+                  <input id="card_front" type="hidden" name="properties[Card Front]" value=""/>
+                  <input id="card_back" type="hidden" name="properties[Card Back]" value=""/>       
+                     <!-- <div class="properties-options product-personalization-option">
+                      <div class="inner-product-options-personalization">
+                        <div class="properties-options-monogram">
+                          <label class="pplrlabel">Name</label>
+                          <input required type="text" id="name-input" class="properties-options-monogram-text product-custom-fields-option" value="" placeholder="Name" name="properties[name]">
+                        </div>
+                        <div class="properties-options-monogram">
+                           <label class="pplrlabel">Qr Upload</label>
+                           <input required id="qr-input" class="properties-options-monogram-file-upload product-custom-fields-option" type="file" name="properties[upload qr code]" accept="image/jpg,image/jpeg,image/JPG,image/JPEG,image/webp,image/WEBP,image/png,.HEIC,image/PNG,image/svg+xml">
+                           <input type="hidden" name="properties[QR Upload URL]" value="">
+                           <div id="qr-preview" style="margin-top: 10px;"></div>
+                        </div>
+                      </div>
+                    </div>  -->
+                    {% if product.handle == 'chrome-car-dealer-decals' %}
+  <div class="custom-product-fields" style="margin-top:20px;">
+    <label for="line1">Line 1 Text (Optional):</label>
+    <input type="text" name="properties[Line 1 Text]" id="line1" class="input">
+
+    <label for="line2">Line 2 Text (Optional):</label>
+    <input type="text" name="properties[Line 2 Text]" id="line2" class="input">
+
+    <label for="line3">Line 3 Text (Optional):</label>
+    <input type="text" name="properties[Line 3 Text]" id="line3" class="input">
+
+    <label for="line4">Line 4 Text (Optional):</label>
+    <input type="text" name="properties[Line 4 Text]" id="line4" class="input">
+
+    <label for="instructions">Special Instructions:</label>
+    <textarea name="properties[Special Instructions]" id="instructions" class="input"></textarea>
+  </div>
+{% endif %}
+
+{% if template == 'product.quantity-discounts-tmp' %}
+  <div class="custom-fields">
+    <!-- Decal Text -->
+    <label for="decal-text">Enter Decal Text <span style="color:red">*</span></label>
+    <textarea 
+      id="decal-text" 
+      name="properties[Decal Text]" 
+      maxlength="300"
+      rows="2"
+      oninput="updateCount(this, 'decal-count')"
+      required
+    ></textarea>
+    <small><span id="decal-count">300</span> characters remaining</small>
+
+    <!-- Additional Comments -->
+    <label for="additional-comments">Enter Additional Comments</label>
+    <textarea 
+      id="additional-comments" 
+      name="properties[Additional Comments]" 
+      maxlength="300"
+      rows="2"
+      oninput="updateCount(this, 'comment-count')"
+    ></textarea>
+    <small><span id="comment-count">300</span> characters remaining</small>
+  </div>
+{% endif %}
+
+<script>
+function updateCount(el, counterId) {
+  var max = el.getAttribute("maxlength");
+  var remaining = max - el.value.length;
+  document.getElementById(counterId).innerText = remaining;
+}
+</script>
+
+ 
+
+
+ {% comment %} {% if template.name == 'product' and template.suffix == 'corrugated-plastic-signs' %}
+  <div class="custom-quantity-wrapper">
+    <label for="custom-qty" class="custom-quantity-label">
+      <span class="required">*</span> Quantity (Min: 10 Max: 250)
+    </label>
+    <input 
+      id="custom-qty"
+      type="number"
+      name="properties[Quantity]"
+      class="custom-quantity-input"
+      min="10"
+      max="250"
+      placeholder="Enter quantity"
+      required
+    >
+  </div>
+
+  <style>
+    .custom-quantity-wrapper {
+      margin-top: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .custom-quantity-label {
+      font-size: 14px;
+      color: #333;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .custom-quantity-label .required {
+      color: red;
+      margin-right: 3px;
+    }
+
+    .custom-quantity-input {
+      width: 100%;
+      max-width: 500px;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      box-shadow: none;
+    }
+
+    .custom-quantity-input:focus {
+      outline: none;
+      border-color: #999;
+    }
+  </style>
+{% endif %}  {% endcomment %}
+{% comment %} 
+{% if template.name == 'product' and template.suffix == 'corrugated-plastic-signs' %}
+  <div class="custom-quantity-wrapper">
+    <label for="custom-qty" class="custom-quantity-label">
+      <span class="required">*</span> Quantity (Min: 1 Max: 250)
+    </label>
+    <input 
+      id="custom-qty"
+      type="number"
+      name="properties[Quantity]"
+      class="custom-quantity-input"
+      min="1"
+      max="250"
+      placeholder="Enter quantity"
+      required
+    >
+
+    <!-- Price display (hidden by default) -->
+    <div id="price-display" class="price-display" style="display:none; margin-top:10px; font-size:14px; color:#333;">
+      Unit Price: <span id="unit-price">$0.00</span><br>
+      Subtotal: <span id="subtotal">$0.00</span>
+    </div>
+  </div>
+
+  <style>
+    .custom-quantity-wrapper {
+      margin-top: 20px;
+    }
+
+    .custom-quantity-label {
+      font-size: 14px;
+      color: #333;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .required {
+      color: red;
+      margin-right: 3px;
+    }
+
+    .custom-quantity-input {
+      width: 100%;
+      max-width: 500px;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .custom-quantity-input:focus {
+      outline: none;
+      border-color: #999;
+    }
+  </style>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const qtyInput = document.getElementById("custom-qty");
+      const priceDisplay = document.getElementById("price-display");
+      const unitPriceEl = document.getElementById("unit-price");
+      const subtotalEl = document.getElementById("subtotal");
+
+      function getUnitPrice(qty) {
+        if (qty >= 1 && qty <= 9) return 89.00;
+        if (qty >= 10 && qty <= 24) return 78.00;
+        if (qty >= 25 && qty <= 49) return 56.26;
+        if (qty >= 50 && qty <= 99) return 42.85;
+        if (qty >= 100 && qty <= 249) return 41.84;
+        if (qty >= 250) return 41.00;
+        return 0;
+      }
+
+      function updatePrice() {
+        const qty = parseInt(qtyInput.value) || 0;
+
+        if (qty < 1 || qty > 500) {
+          priceDisplay.style.display = "none";
+          return;
+        }
+
+        const unitPrice = getUnitPrice(qty);
+        const subtotal = (unitPrice * qty).toFixed(2);
+
+        unitPriceEl.textContent = `$${unitPrice.toFixed(2)}`;
+        subtotalEl.textContent = `$${subtotal}`;
+        priceDisplay.style.display = "block";
+      }
+
+      qtyInput.addEventListener("input", updatePrice);
+    });
+  </script>
+{% endif %} {% endcomment %}
+
+
+
+
+
+{% if template.name == 'product' and template.suffix == 'corrugated-plastic-signs' %}
+  
+  <div class="custom-upload-wrapper">
+    <!-- File Upload Field -->
+    <label for="custom-upload" class="custom-upload-label">
+      <span></span> Upload Artwork (JPG, PNG, PDF, EPS, AI)
+    </label>
+    <input 
+      id="custom-upload"  
+      type="file" 
+      name="properties[File Upload]" 
+      class="custom-upload-input" 
+      accept=".jpg,.jpeg,.png,.pdf,.eps,.ai">
+  </div>
+
+{% endif %}
+
+
+
+{% if template.name == 'product' and template.suffix == 'drive-out-tags' %}
+  
+  <div class="custom-upload-wrapper">
+    <!-- File Upload Field -->
+    <label for="custom-upload" class="custom-upload-label">
+      <span></span> Upload Artwork (JPG, PNG, PDF, EPS, AI)
+    </label>
+    <input 
+      id="custom-upload"  
+      type="file" 
+      name="properties[File Upload]" 
+      class="custom-upload-input" 
+      accept=".jpg,.jpeg,.png,.pdf,.eps,.ai">
+  </div>
+{% endif %}
+
+{% if template.name == 'product' and template.suffix == 'screen-printed-ploy-drive' %}
+  <style>
+    button#download-canvas {
+      display: none;
+    }
+    .product-add {
+      display: none;
+    }
+    span.price-item.price-item--regular {
+        display: none !important;
+    }
+    dl.price__unit {
+        font-size: 22px;
+        font-weight: 400;
+    }
+  </style>
+  <div class="custom-upload-wrapper">
+    <!-- File Upload Field -->
+    <label for="custom-upload" class="custom-upload-label">
+      <span></span> Upload Artwork (JPG, PNG, PDF, EPS, AI)
+    </label>
+    <input 
+      id="custom-upload"  
+      type="file" 
+      name="properties[File Upload]" 
+      class="custom-upload-input" 
+      accept=".jpg,.jpeg,.png,.pdf,.eps,.ai">
+  </div>
+
+{% endif %}
+
+{%- assign cps_show_upload = false -%}
+{%- if product.type == 'Coroplast Sign' -%}{%- assign cps_show_upload = true -%}{%- endif -%}
+{%- if template.name == 'product' and template.suffix == 'without-zepto-customiz' -%}{%- assign cps_show_upload = true -%}{%- endif -%}
+{% if cps_show_upload %}
+  
+  <div class="custom-upload-wrapper">
+    <!-- File Upload Field -->
+    <label for="custom-upload" class="custom-upload-label">
+      <span></span> Upload Artwork (JPG, PNG, PDF, EPS, AI)
+    </label>
+    <input 
+      id="custom-upload"  
+      type="file" 
+      name="properties[File Upload]" 
+      class="custom-upload-input" 
+      accept=".jpg,.jpeg,.png,.pdf,.eps,.ai">
+  </div>
+
+{% endif %}
+
+{% if product.id == 9282477588788 or product.id == 9282476900660 or product.id == 9282482831668 %}
+
+  <div class="custom-proof-upload-wrapper" style="margin-top: 20px; margin-bottom:25px; border: 1px solid #eee; padding: 15px; border-radius: 4px;">
+    <h4 style="font-weight:600; margin-bottom: 10px;">Add a Basic Proof & Upload Artwork</h4>
+
+    <!-- Basic Proof Checkbox -->
+    <div class="custom-proof-option" style="margin-bottom:10px;">
+      <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+        <input 
+          type="checkbox" 
+          id="add-proof-checkbox"
+          name="properties[Add Basic Proof]" 
+          value="Yes" 
+          style="width:18px; height:18px;"
+        >
+        Add Basic Proof (Digital proof before printing)
+      </label>
+    </div>
+
+    <!-- Artwork Upload Field (Hidden by default) -->
+    <div id="art-upload-field" class="custom-upload-wrapper" style="display:none;">
+      <label for="custom-upload" class="custom-upload-label" style="display:block; margin-bottom:5px;">
+        Upload Artwork (JPG, PNG, PDF, EPS, AI)
+      </label>
+      <input 
+        id="custom-upload"  
+        type="file" 
+        name="properties[File Upload]" 
+        class="custom-upload-input" 
+        accept=".jpg,.jpeg,.png,.pdf,.eps,.ai"
+        style="padding:8px; border:1px solid #ccc; border-radius:5px; width:100%;"
+      >
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const proofCheckbox = document.getElementById('add-proof-checkbox');
+      const uploadField = document.getElementById('art-upload-field');
+      if (proofCheckbox && uploadField) {
+        proofCheckbox.addEventListener('change', function() {
+          uploadField.style.display = this.checked ? 'block' : 'none';
+        });
+      }
+    });
+  </script>
+
+{% endif %}
+
+
+  {%- comment -%} CPS patch 2026-08-13: removed rogue business-card designer buttons that
+     rendered on EVERY product page (they belong to assets/card-pdf.js and were never gated).
+     Reversible: delete this comment wrapper to restore.
+  <div class="download-img">
+      <button id="download-canvas">
+  DOWNLOAD CARD
+</button>
+     </div>
+
+                     <div class="clsAddd-crt">
+      <button id="download-canvas-cart">
+  Add To Cart
+</button>
+                    </div>
+  {%- endcomment -%}
+                    
+               
+{% comment %} 
+<!-- Load jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const downloadBtn = document.getElementById("download-canvas");
+
+    if (!downloadBtn) return;
+
+    downloadBtn.addEventListener("click", function () {
+      const canvas = document.getElementById("pplr_canvas"); // Zepto canvas ID
+
+      if (!canvas) {
+        alert("Preview not ready yet. Please customize the product first.");
+        return;
+      }
+
+      const imgData = canvas.toDataURL("image/jpeg", 1.0); // Convert to image
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "mm", "a4");
+
+      const imgProps = pdf.getImageProperties(imgData);
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save("image-preview.pdf");
+    });
+  });
+</script> {% endcomment %}
+
+
+
+                    <div class="product-add">
+                      <input class="formVariantId" name="" type="hidden" value="{{ product.selected_or_first_available_variant.id }}">
+                      <input class="formQty" type="hidden" name="quantity" value="1" />
+
+                      <div class="note note-success mt3 js-added-msg" style="display: none">
+                      <b>{{ 'products.product.added' | t }}</b>&nbsp;&nbsp;&nbsp;<a class="underline" href="{{ routes.cart_url }}">{{ 'products.product.view_cart' | t }}</a> {{ 'products.product.or' | t }} <a class="underline" href="{{ routes.all_products_collection_url }}">{{ 'products.product.continue' | t }}</a>.
+                      </div>
+                      <div class="note note-error js-error-msg" style="display: none">
+                      <b>{{ 'cart.general.cart_error' | t }}</b>&nbsp;&nbsp;&nbsp;{{ 'cart.general.update_qty_error' | t }}
+                      </div>
+                      <input id="addToCart" type="submit" name="add" class=" test product__add-button add clearfix AddtoCart js-ajax-submit {% if settings.show_payment_button and product.selling_plan_groups.size == 0 %} secondary-button{% endif %}" value="{{ call_to_action }}" {% unless current_variant.available %}disabled{% endunless %} />
+
+                      {% if settings.show_payment_button %}
+                       {{ form | payment_button }}
+                      {% endif %}
+                    </div>
+                    <p class="product__add-msg add-to-cart-msg"></p>
+
+                    {% endform %}
+                </div>
+
+              {%- when 'tax_policies' -%}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+
+                  {%
+                    render 'product-tax-policies',
+                    product: product,
+                    shop: shop
+                  %}
+                </div>
+
+              {%- when 'price' -%}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+
+                  <!-- price -->
+                  {% render 'product-price', variant: current_variant, product: product %}
+
+                  <!-- SPI form -->
+                  {%- form 'product', product, id: 'product-form-installment' -%}
+                    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                    <select style="display:none;" name='id'>
+                      {% for variant in product.variants %}
+                        <option value="{{ variant.id }}" {% if variant == current_variant %}selected="selected"{% endif %}></option>
+                      {% endfor %}
+                    </select>
+                    <div class="spi-banner">
+                      {{ form | payment_terms }}
+                    </div><!-- /#spi-banner -->
+                  {%- endform -%}
+                </div>
+
+              {% when 'variant_picker' %}
+                {%- liquid
+                  assign show_size_chart = block.settings.show_size_chart
+                  assign size_chart_label = block.settings.size_chart_label
+                  assign size_chart_page = block.settings.size_chart_page
+                -%}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                {%
+                  form 'product', product,
+                  id: product_form_id,
+                  class: "product_form",
+                  data-product-form: product_form_config,
+                  data-product-id: product.id
+                %}
+                  {%- unless product.has_only_default_variant -%}
+                   {%- if settings.product_variants == 'swatches' -%}
+                     <div class="product__variants-swatches no-js-hidden" data-section="{{ section.id }}" data-url="{{ product.url }}">
+                       {% for option in product.options_with_values %}
+                         {% render "swatch",
+                           option: option,
+                           current_variant: current_variant,
+                           product: product,
+                           show_color_swatches: settings.show_color_swatches,
+                           color_swatch_shape: settings.color_swatch_shape,
+                           color_swatch_style: settings.color_swatch_style,
+                           show_size_chart: show_size_chart,
+                           size_chart_label: size_chart_label,
+                           size_chart_page: size_chart_page %}
+                       {% endfor %}
+                     </div>
+                   {%- else -%}
+                     <div class="product__variants-select no-js-hidden" data-section="{{ section.id }}" data-url="{{ product.url }}">
+                       {%- for option in product.options_with_values -%}
+
+                         {% unless template == 'product.quick' %}
+                           {% assign option_name = option.name | downcase %}
+                           {% if show_size_chart and option_name contains 'size' %}
+                               <div class="size-chart">
+                               {% render 'snip-icons',
+                                wrapper: '.size-chart_icon',
+                                type: 'mrparker',
+                                icon: 'ruler',
+                                classes: 'vib-center',
+                                size: '20px',
+                                fill: 'var(--text-color)',
+                                hover: 'var(--text-color)' %}
+                               <button
+                                 class="button-as-link js-modal-open"
+                                 type="button"
+                                 name="button"
+                                 aria-label="Open popup"
+                                 data-wau-modal-target="product-modal--{{ section.id }}--{{ forloop.index }}">
+                                 {{ size_chart_label }}
+                               </button>
+                               <!-- modal content -->
+                               <div data-wau-modal-content="product-modal--{{ section.id }}--{{ forloop.index }}" style="display: none;">
+                                 <div class="rte">
+                                   {{ size_chart_page.content }}
+                                 </div><!-- /.rte -->
+                               </div>
+                             </div>
+                           {% endif %}
+                         {% endunless %}
+
+                         <div class="product-form__input product-form__input--dropdown">
+                           <label for="Option-{{ section.id }}-{{ forloop.index0 }}">
+                             {{ option.name }}
+                           </label>
+                           <div class="select">
+                             <select id="Option-{{ section.id }}-{{ forloop.index0 }}"
+                               class="js-variant-selector"
+                               name="options[{{ option.name | escape }}]"
+                               form="product-form-{{ section.id }}"
+                             >
+                               {%- for value in option.values -%}
+                                 <option value="{{ value | escape }}" {% if option.selected_value == value %}selected="selected"{% endif %}>
+                                   {{ value }}
+                                 </option>
+                               {%- endfor -%}
+                             </select>
+                           </div>
+                         </div>
+                       {%- endfor -%}
+                     </div>
+                   {%- endif -%}
+                  {%- endunless -%}
+
+                  <noscript class="product__variants-select product-form__noscript-wrapper-{{ section.id }}">
+                    <div class="product-form__input product-form__input--dropdown{% if product.has_only_default_variant %} hidden{% endif %}">
+                      <label for="Variants-{{ section.id }}">{{ 'products.product.select_option' | t }}</label>
+                      <div>
+                        <select name="id" id="Variants-{{ section.id }}">
+                          {%- for variant in product.variants -%}
+                            <option
+                              {% if variant == product.selected_or_first_available_variant %}selected="selected"{% endif %}
+                              {% if variant.available == false %}disabled{% endif %}
+                              value="{{ variant.id }}"
+                            >
+                              {{ variant.title }}
+                              {%- if variant.available == false %} - {{ 'products.product.sold_out' | t }}{% endif %}
+                              - {{ variant.price | money | strip_html }}
+                            </option>
+                          {%- endfor -%}
+                        </select>
+                      </div>
+                    </div>
+                  </noscript>
+                  <input
+                  class="formVariantId"
+                  name=""
+                  type="hidden"
+                  value="{{ product.selected_or_first_available_variant.id }}">
+                </div>
+                {% endform %}
+
+              {% when 'text_with_icon' %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {%
+                    render 'text-with-icon',
+                    block: block
+                  %}
+                </div>
+
+              {% when 'pros_and_cons' %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {%
+                    render 'pros-and-cons',
+                    block: block
+                  %}
+                </div>
+
+              {%- when 'product_description' -%}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {% assign product_description_rendered = true %}
+                  <div class="product__section--desc rte">
+                    {{ description }}
+                  </div>
+                </div>
+
+              {%- when 'tab_content' -%}
+                {% if product_description_active == true or description_rendered == true %}
+                  {% continue %}
+                {% else %}
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                    {% assign description_rendered = true %}
+                    {{ description }}
+                </div>
+                {% endif %}
+
+              {%- when 'collection_navigation' -%}
+
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {%
+                    render 'product-collection-navigation',
+                    product: product,
+                    collection: collection
+                  %}
+                </div>
+
+              {% when 'popup' %}
+
+                {% assign popups_active = true %}
+                {% if popups_rendered == false %}
+                  {% assign popups_rendered = true %}
+                  <div class="product__section-content__block product__section-content__block--popups" {{ block.shopify_attributes }}>
+                    {{ popups }}
+                  </div>
+                {% endif %}
+
+              {% when 'complementary_products' %}
+              {%- liquid
+
+                assign limit = block.settings.limit | plus: 0
+
+                if limit <= 2
+                  assign grid = 'span-6'
+                elsif limit >= 3
+                  assign grid = 'span-4'
+                endif
+
+              -%}
+
+              
+                <div class="complementary__products product__section-content__block" {{ block.shopify_attributes }}>
+                  {%- if recommendations.performed -%}
+                    <div class="js-complementary-products"
+                      data-base-url="{{ routes.product_recommendations_url }}"
+                      data-product-id="{{ product.id }}"
+                      data-section-id="{{ section.id }}"
+                      data-intent="complementary"
+                      data-limit="{{ block.settings.limit }}"
+                      >
+                      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+                        <h4 class="span-12 auto">{{ block.settings.heading }}</h4>
+
+                        <div class="complementary__grid--loop grid__wrapper{% if limit > 3 %} scroll--grid{% endif %}">
+                          {%- for product in recommendations.products limit: limit -%}
+                            <div class="product-index {{ grid }} sm-span-6 auto"
+                              data-product-id="{{ related_product.id }}"
+                              data-alpha="{{ related_product.title }}"
+                              data-price="{{ related_product.price }}"
+                              data-aos="{{ settings.scroll_animation }}"
+                              data-aos-delay="{{ forloop.index | times: 150  }}">
+                              {% render 'product-listing', product: product, grid: 1 %}
+                            </div>
+                          {%- endfor -%}
+                        </div>
+
+                      {%- endif -%}
+                    </div>
+                  {%- else  -%}
+                    <div class="js-complementary-products"
+                    data-base-url="{{ routes.product_recommendations_url }}"
+                    data-product-id="{{ product.id }}"
+                    data-section-id="{{ section.id }}"
+                    data-intent="complementary"
+                    data-limit="{{ block.settings.limit }}"
+                    >
+                    </div>
+                  {%- endif -%}
+                </div>
+              {%- when '@app' -%}
+
+                <div class="product__section-content__block product__section-content__block--{{ block.type }}" {{ block.shopify_attributes }}>
+                  {% render block %}
+                </div>
+
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+      </div>
+    </div>
+  </section>
+
+
+  <style media="screen">
+    {% if section.settings.product_form_bg != 'rgba(0,0,0,0)' %}
+      :root {
+        --color-body: {{ section.settings.product_form_bg }};
+      }
+      .product__section-content {
+        background: {{ section.settings.product_form_bg }};
+      }
+    {% endif %}
+    /* Media Gallery */
+    {% if section.settings.thumbnail_position == 'bottom' %}
+      div#thumbnails {
+        margin-top: 10px;
+      }
+      #slider .flickity-button.flickity-prev-next-button.next {
+        top: 50%;
+        right: 10px;
+        left: unset;
+        transform: translateY(-50%);
+      }
+      #slider .flickity-prev-next-button, #scroll-slider .flickity-prev-next-button {
+        top: 50%;
+        transform: translateY(-50%);
+      }
+    {% endif %}
+    {% if section.settings.image_options == 'static' %}
+      #prod-{{ section.id }} .product__section-images .vertical-carousel .carousel-nav {
+        max-height: calc(133px * {{ section.settings.thumbs_to_show }}) !important;
+      }
+      {% case section.settings.thumbnail_position %}
+        {% when 'below' %}
+        #product-{{ product.id }} .thumb-slider-slides {
+          transition: left 0.5s ease-in-out;
+        }
+        {% else %}
+          #product-{{ product.id }} .thumb-slider-slides {
+            transition: top 0.5s ease-in-out;
+          }
+      {% endcase %}
+    {% elsif section.settings.image_options == 'scroll' %}
+      @media (min-width: 980px) {
+        .product-main-images {
+          margin-bottom: -20px! important;
+        }
+      }
+    {% endif %}
+    .product__section-content {
+      border-color: {{ section.settings.product_form_border }};
+    }
+
+
+    {% if section.settings.image_options == 'scroll' %}
+      .product__section-images,
+      .product__section-contentWrapper,
+      .product__section-lowerDescription {
+        -webkit-animation: fadein 3s; /* Safari, Chrome and Opera > 12.1 */
+         -moz-animation: fadein 3s; /* Firefox < 16 */
+          -ms-animation: fadein 3s; /* Internet Explorer */
+           -o-animation: fadein 3s; /* Opera < 12.1 */
+              animation: fadein 3s;
+      }
+      .videoWrapper iframe {
+        min-height: 400px;
+      }
+    {% else %}
+      .product-main-image {
+        width: 99% !important;
+      }
+    {% endif %}
+
+    .product .rte-tab ul.tabbed li label,
+    .product .rte-tab section div.tabbed-block {
+      border-color: var(--dotted-color);
+    }
+    @media screen and (min-width: 741px) and (max-width: 980px ) {
+      .swatch {
+          text-align: left;
+      }
+      .product-add {
+          text-align: left;
+      }
+    }
+  </style>
+</div>
+<script type="application/json" id="ModelJson-{{ section.id }}">
+  {{ product.media | where: 'media_type', 'model' | json }}
+  console.log('testing')
+</script>
+{% schema %}
+{
+  "name": "Product page",
+  "settings": [
+      {
+        "type":"header",
+        "content":"Media"
+      },
+      {
+        "type": "checkbox",
+        "id": "click_to_enlarge",
+        "label": "Enable click to enlarge",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "image_options",
+        "label": "Gallery layout",
+        "options": [
+          {
+            "value": "static",
+            "label": "Slideshow with thumbnails"
+          },
+          {
+            "value": "scroll",
+            "label": "Scroll gallery"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "thumbnail_position",
+        "label": "Thumbnails position",
+        "options": [
+          {
+            "value": "right",
+            "label": "Right"
+          },
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "bottom",
+            "label": "Bottom"
+          }
+        ],
+        "info":"When slideshow gallery layout"
+      },
+      {
+        "type": "range",
+        "id": "thumbs_to_show",
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "label": "Thumbnails visible",
+        "default": 3
+      },
+      {
+        "type": "select",
+        "id": "slide_controls",
+        "label": "Slide navigation",
+        "default": "dots",
+        "options": [
+          {
+            "value": "arrows",
+            "label": "Arrows"
+          },
+          {
+            "value": "dots",
+            "label": "Dots"
+          }
+        ]
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_video_looping",
+        "label": "Enable video looping",
+        "default": false
+      },
+      {
+        "type": "paragraph",
+        "content": "Learn more about [Media types](https:\/\/help.shopify.com/en\/manual\/products\/product-media\)"
+      },
+    {
+      "type": "header",
+      "content": "Product Form"
+    },
+    {
+      "type": "color",
+      "id": "product_form_bg",
+      "label": "Background",
+      "default": "#fff"
+    },
+    {
+      "type": "color",
+      "id": "product_form_border",
+      "label": "Border",
+      "default": "#fff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_socials",
+      "label": "Show social sharing icons",
+      "default": true
+    }
+  ],
+  "blocks":[
+    {
+      "type": "stock_levels",
+      "name": "Stock levels",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "range",
+          "id": "threshold",
+          "min": 0,
+          "max": 50,
+          "step": 1,
+          "label": "Threshold",
+          "info": "Increase buyer urgency if inventory below selected number, set to 0 to disable.",
+          "default": 4
+        },
+        {
+          "type": "color",
+          "id": "pulse_color",
+          "label": "Pulse color",
+          "default": "#ffb042"
+        }
+      ]
+    },
+    {
+      "type": "pros_and_cons",
+      "name": "Pros and cons",
+      "limit": 1,
+      "settings":
+      [
+        {
+          "type": "paragraph",
+          "content": "Check out how to set up the pros and cons list here. [Setup guide](https://github.com/weareunderground/mrparker/issues/404)"
+        },
+        {
+          "type":"header",
+          "content":"Pros"
+        },
+        {
+          "type": "text",
+          "id": "pros_heading",
+          "label": "Pros heading",
+          "default": "Pros"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_pros_icon",
+          "label": "Show pros icon",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "pros",
+          "label": "Pros",
+          "info": "Separate items with a comma.",
+          "default": "Pros"
+        },
+        {
+          "type":"header",
+          "content":"Cons"
+        },
+        {
+          "type": "text",
+          "id": "cons_heading",
+          "label": "Cons heading",
+          "default": "Cons"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_cons_icon",
+          "label": "Show cons icon",
+          "default": true
+        },
+        {
+          "type": "text",
+          "id": "cons",
+          "label": "Cons",
+          "info": "Separate items with a comma.",
+          "default": "Cons"
+        },
+        {
+          "type": "select",
+          "id": "list_style",
+          "label": "List style",
+          "options": [
+            {
+              "value": "disc",
+              "label": "Bullets"
+            },
+            {
+              "value": "decimal",
+              "label": "Numbers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "text_with_icon",
+      "name": "Text with Icon",
+      "limit": 5,
+      "settings":
+      [
+        {
+          "type": "text",
+          "id": "ac_text",
+          "label": "Text",
+          "default": "Free delivery & returns"
+        },
+        {
+          "type": "url",
+          "id": "ac_link",
+          "label": "Link"
+        },
+        {
+          "type": "select",
+          "id": "ac_icon",
+          "label": "Icon",
+          "options": [
+            {
+              "value": "bag",
+              "label": "Bag"
+            },
+            {
+              "value": "cart",
+              "label": "Cart"
+            },
+            {
+              "value": "checkmark",
+              "label": "Checkmark"
+            },
+            {
+              "value": "circle-plus",
+              "label": "Circle plus"
+            },
+            {
+              "value": "circle-plus-focus",
+              "label": "Circle plus focus"
+            },
+            {
+              "value": "circle-minus",
+              "label": "Circle minus"
+            },
+            {
+              "value": "circle-minus-focus",
+              "label": "Circle minus focus"
+            },
+            {
+              "value": "close",
+              "label": "Close"
+            },
+            {
+              "value": "error",
+              "label": "Error"
+            },
+            {
+              "value": "forward",
+              "label": "Forward"
+            },
+            {
+              "value": "menu-dots",
+              "label": "Menu dots"
+            },
+            {
+              "value": "sale-tag",
+              "label": "Sale tag"
+            },
+            {
+              "value": "search",
+              "label": "Search"
+            },
+            {
+              "value": "secure",
+              "label": "Secure"
+            },
+            {
+              "value": "share",
+              "label": "Share"
+            },
+            {
+              "value": "ship-truck",
+              "label": "Ship truck"
+            },
+            {
+              "value": "user-circle",
+              "label": "User circle"
+            },
+            {
+              "value": "user-square",
+              "label": "User square"
+            },
+            {
+              "value": "wish",
+              "label": "Wish"
+            },
+            {
+              "value": "wish-focus",
+              "label": "Wish focus"
+            }
+          ],
+          "default": "bag"
+        }
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings":
+      [
+        {
+          "type":"checkbox",
+          "id":"show_size_chart",
+          "label":"Show size chart",
+          "default":false
+        },
+        {
+          "type":"page",
+          "id":"size_chart_page",
+          "label":"Choose a size chart page"
+        },
+        {
+          "type":"text",
+          "id":"size_chart_label",
+          "label":"Label",
+          "default":"Size chart"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "sku",
+      "name": "SKU",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "quantity",
+      "name": "Quantity",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "pickup_availability",
+      "name": "Pickup availability",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "tax_policies",
+      "name": "Tax policies",
+      "limit": 1,
+      "settings": [
+        {
+          "type":"paragraph",
+          "content":"Show customers inclusion or exclusion of taxes based on [EU legislation](https:\/\/help.shopify.com\/en\/manual\/taxes\/eu)"
+        }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "product_description",
+      "name": "Product description",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "When a tab content block has been selected, the description will fix it's position within the tabbed layout."
+        }
+      ]
+    },
+    {
+      "type": "complementary_products",
+      "name": "Complementary products",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "To select complementary products, add the Search & Discovery app. [Learn more](https:\/\/shopify.dev\/themes\/product-merchandising\/recommendations)"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Pair it with"
+        },
+        {
+          "type": "range",
+          "id": "limit",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "label": "Complementary products to show",
+          "default": 2
+        }
+      ]
+    },
+    {
+      "type": "collection_navigation",
+      "name": "Collection navigation",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "Visible when a product has been opened from within a collection page or featured collection section"
+        }
+      ]
+    },
+    {
+      "type":"tab_content",
+      "name":"Tab content",
+      "settings":[
+        {
+          "type":"paragraph",
+          "content":"Add tabbed content by entering text or with [metafields](https:\/\/www.weareunderground.com\/blogs\/theme-support\/using-metafields-for-additional-product-content). The product description block will define the position of tabs on the page."
+        },
+        {
+          "type": "text",
+          "id": "tab_heading",
+          "label": "Tab Heading",
+          "default": "Tab Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "tab_content",
+          "label": "Tab Content",
+          "default": "<p>Enter the content to use inside the tab selected.</p>"
+        }
+    	]
+    },
+    {
+       "type": "popup",
+       "name": "Popup",
+       "limit": 6,
+       "settings":
+       [
+         {
+           "type": "paragraph",
+           "content": "Add popup content by entering text or with [metafields](https:\/\/www.weareunderground.com\/blogs\/theme-support\/using-metafields-for-additional-product-content). A size chart option which includes images is available in the variant picker block"
+         },
+         {
+           "type": "text",
+           "id": "popup_label",
+           "label": "Label",
+           "default": "Label"
+         },
+         {
+           "type": "richtext",
+           "id": "popup_content",
+           "label": "Content",
+           "default": "<p>Add content which will be shown in a popup across all product pages</p>"
+         },
+         {
+           "type": "header",
+           "content": "Shortcode"
+         },
+         {
+           "type": "paragraph",
+           "content": "Display shortcode content from the product description. Refer to our shortcode [guide](https:\/\/www.weareunderground.com\/blogs\/mr-parker-support\/mr-parker-product-pages). Place shortcodes at the end of the product description."
+         },
+         {
+           "type": "text",
+           "id": "popup_shortcode",
+           "label": "Shortcode",
+           "info": "Choose a single word no spaces. E.x. shortcode name of \"size\" will allow a shortcode of [#size][/size]."
+         }
+       ]
+     },
+     {
+       "type": "@app"
+     }
+  ]
+}
+{% endschema %}
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.querySelector('form[action*="/cart/add"]');
+    if (!form) return;
+
+    form.addEventListener("submit", function(e) {
+        const qtyInput = form.querySelector('input[name="quantity"]');
+        const qty = parseInt(qtyInput.value, 10);
+
+        if (qty < 100) {
+            e.preventDefault();
+            alert("Please Order Minimum 100 Products");
+            qtyInput.value = 100; // auto reset to 100
+        }z
+    });
+});
+</script>
+
+
+<!-- bcpo done -->
+
+
+
+  
+  <script>
+  const pricingData = [
+    { qty: 10, price: 23.34 },
+    { qty: 25, price: 13.44 },
+    { qty: 50, price: 8.24 },
+    { qty: 100, price: 6.06 },
+    { qty: 250, price: 4.12 },
+    { qty: 500, price: 3.66 },
+    { qty: 1000, price: 3.23 },
+    { qty: 1500, price: 3.20 },
+    { qty: 2500, price: 3.17 },
+  ];
+
+  const qtyInput = document.getElementById("calc-qty");
+  const qtyDisplay = document.getElementById("calc-qty-display");
+  const unitPriceDisplay = document.getElementById("calc-unit-price");
+  const totalDisplay = document.getElementById("calc-total");
+  const resultBox = document.getElementById("calc-result");
+
+  function getPrice(qty) {
+    let price = null;
+    for (let i = pricingData.length - 1; i >= 0; i--) {
+      if (qty >= pricingData[i].qty) {
+        price = pricingData[i].price;
+        break;
+      }
+    }
+    return price;
+  }
+
+  qtyInput.addEventListener("input", () => {
+    let qty = parseInt(qtyInput.value);
+
+    if (!isNaN(qty)) {
+      const unitPrice = getPrice(qty);
+
+      if (unitPrice) {
+        // Show the box
+        resultBox.style.display = "block";
+
+        qtyDisplay.textContent = qty;
+        unitPriceDisplay.textContent = unitPrice.toFixed(2);
+        totalDisplay.textContent = (qty * unitPrice).toFixed(2);
+      } 
+    } else {
+      resultBox.style.display = "none";
+    }
+  });
+</script>
