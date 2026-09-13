@@ -1,3 +1,12 @@
+> **This repo holds two separate apps.**
+>
+> - **`/` (root)** — *Reputable*, the work-reputation prototype documented below.
+> - **[`/dashboard`](./dashboard)** — the **multi-system operations dashboard**: ERP over
+>   typed REST calls, every other system over MCP for plain-language queries. Runs on
+>   seeded demo data with zero credentials. See [`dashboard/README.md`](./dashboard/README.md).
+
+---
+
 # Reputable
 
 **Work reputation you can trust.**

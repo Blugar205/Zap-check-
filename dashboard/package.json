@@ -1,0 +1,23 @@
+{
+  "name": "ops-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Multi-system operations dashboard — typed API calls for the ERP, MCP for plain-language queries of every other system.",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace web run build",
+    "start": "npm --workspace server run start",
+    "typecheck": "npm --workspace server run typecheck && npm --workspace web run typecheck",
+    "test": "npm --workspace server run test"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

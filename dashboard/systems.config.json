@@ -1,0 +1,162 @@
+{
+  "$comment": [
+    "Single source of truth for every system the dashboard talks to.",
+    "Two kinds of connection:",
+    "  kind: 'erp-rest' — direct, typed REST calls. Fast, deterministic, drives the KPI tiles and tables.",
+    "  kind: 'mcp'      — a remote MCP server reached through the Claude MCP connector.",
+    "                     Powers plain-language questions against systems we do NOT hand-model.",
+    "${ENV_VAR} placeholders are resolved from the environment at boot. A system whose",
+    "required placeholders are empty automatically drops to seeded demo data and is",
+    "labelled DEMO in the UI — nothing silently pretends to be live."
+  ],
+
+  "businesses": [
+    { "id": "steel-city-tap", "name": "Steel City Tap", "domain": "steelcitytap.com", "accent": "amber" },
+    { "id": "presto-embroidery", "name": "Presto Embroidery", "domain": "prestoembroidery.com", "accent": "violet" },
+    { "id": "classic-printing", "name": "Classic Printing & Signs", "domain": "classicprintingandsigns.com", "accent": "sky" }
+  ],
+
+  "systems": [
+    {
+      "id": "erp",
+      "label": "ERP",
+      "kind": "erp-rest",
+      "description": "Sales orders, inventory, AR and production WIP for all three businesses.",
+      "baseUrl": "${ERP_BASE_URL}",
+      "auth": {
+        "type": "bearer",
+        "token": "${ERP_TOKEN}",
+        "username": "${ERP_USERNAME}",
+        "password": "${ERP_PASSWORD}",
+        "apiKey": "${ERP_API_KEY}",
+        "headerName": "X-API-Key",
+        "queryParam": "api_key"
+      },
+      "timeoutMs": 12000,
+      "cacheTtlSeconds": 45,
+      "businessField": ["subsidiary", "company", "location.company", "entity"],
+      "businessMap": {
+        "Steel City Tap": "steel-city-tap",
+        "SCT": "steel-city-tap",
+        "Presto Embroidery": "presto-embroidery",
+        "PRESTO": "presto-embroidery",
+        "Classic Printing & Signs": "classic-printing",
+        "CPS": "classic-printing"
+      },
+      "resources": {
+        "orders": {
+          "path": "/salesOrders",
+          "query": { "limit": "250" },
+          "listPath": ["items", "data", "records", "value"],
+          "map": {
+            "id": ["tranId", "orderNumber", "docNumber", "id"],
+            "customer": ["entity.name", "customer.name", "customerName", "billTo"],
+            "status": ["status", "orderStatus", "state"],
+            "total": ["total", "amount", "grandTotal", "totalAmount"],
+            "currency": ["currency.symbol", "currency", "currencyCode"],
+            "orderedAt": ["tranDate", "orderDate", "createdAt", "date"],
+            "promisedAt": ["shipDate", "promiseDate", "dueDate", "requestedShipDate"],
+            "shippedAt": ["actualShipDate", "shippedDate", "fulfilledAt"],
+            "stage": ["productionStage", "workflowStage", "stage"],
+            "itemCount": ["lineCount", "itemCount", "quantity"],
+            "rush": ["isRush", "rush", "priority"]
+          }
+        },
+        "inventory": {
+          "path": "/inventoryItems",
+          "query": { "limit": "500" },
+          "listPath": ["items", "data", "records", "value"],
+          "map": {
+            "sku": ["itemId", "sku", "itemNumber", "code"],
+            "name": ["displayName", "description", "name"],
+            "onHand": ["quantityOnHand", "onHand", "qtyAvailable", "quantity"],
+            "committed": ["quantityCommitted", "committed", "qtyAllocated"],
+            "reorderPoint": ["reorderPoint", "reorderLevel", "minQty", "safetyStock"],
+            "unitCost": ["averageCost", "unitCost", "cost", "standardCost"],
+            "location": ["location.name", "warehouse", "location"],
+            "leadTimeDays": ["leadTime", "leadTimeDays", "purchaseLeadTime"]
+          }
+        },
+        "invoices": {
+          "path": "/invoices",
+          "query": { "limit": "300" },
+          "listPath": ["items", "data", "records", "value"],
+          "map": {
+            "id": ["tranId", "docNumber", "invoiceNumber", "id"],
+            "customer": ["entity.name", "customer.name", "customerName"],
+            "amount": ["total", "amount", "totalAmount"],
+            "balance": ["amountRemaining", "balance", "balanceDue", "openBalance"],
+            "issuedAt": ["tranDate", "invoiceDate", "createdAt", "date"],
+            "dueAt": ["dueDate", "dueAt", "paymentDueDate"],
+            "status": ["status", "invoiceStatus", "state"]
+          }
+        },
+        "workOrders": {
+          "path": "/workOrders",
+          "query": { "limit": "250" },
+          "listPath": ["items", "data", "records", "value"],
+          "map": {
+            "id": ["tranId", "workOrderNumber", "id"],
+            "orderId": ["createdFrom.tranId", "salesOrder", "sourceOrder"],
+            "description": ["assemblyItem.name", "description", "item.name"],
+            "stage": ["status", "stage", "operationStatus"],
+            "qty": ["quantity", "qty", "buildQuantity"],
+            "dueAt": ["endDate", "dueDate", "scheduledCompletion"],
+            "assignee": ["assignee.name", "owner", "operator"]
+          }
+        }
+      }
+    },
+
+    {
+      "id": "shopify",
+      "label": "Shopify",
+      "kind": "mcp",
+      "description": "Storefront orders, products, customers and discounts for steelcitytap.com.",
+      "url": "${SHOPIFY_MCP_URL}",
+      "authorizationToken": "${SHOPIFY_MCP_TOKEN}",
+      "businesses": ["steel-city-tap"],
+      "goodFor": "online orders, abandoned carts, product performance, discount codes, storefront inventory"
+    },
+    {
+      "id": "quickbooks",
+      "label": "QuickBooks",
+      "kind": "mcp",
+      "description": "Books of record — P&L, balance sheet, AP/AR aging, payroll.",
+      "url": "${QUICKBOOKS_MCP_URL}",
+      "authorizationToken": "${QUICKBOOKS_MCP_TOKEN}",
+      "businesses": ["steel-city-tap", "presto-embroidery", "classic-printing"],
+      "goodFor": "profit and loss, cash flow, AP aging, vendor bills, sales by customer"
+    },
+    {
+      "id": "hubspot",
+      "label": "HubSpot",
+      "kind": "mcp",
+      "description": "CRM — deals, quotes in flight, contacts, marketing attribution.",
+      "url": "${HUBSPOT_MCP_URL}",
+      "authorizationToken": "${HUBSPOT_MCP_TOKEN}",
+      "businesses": ["presto-embroidery", "classic-printing"],
+      "goodFor": "open deals, pipeline value, quote follow-ups, lead sources"
+    },
+    {
+      "id": "monday",
+      "label": "monday.com",
+      "kind": "mcp",
+      "description": "Shop floor boards — art approval, press schedule, install crews.",
+      "url": "${MONDAY_MCP_URL}",
+      "authorizationToken": "${MONDAY_MCP_TOKEN}",
+      "businesses": ["presto-embroidery", "classic-printing"],
+      "goodFor": "job boards, art proof status, crew scheduling, blocked tasks"
+    },
+    {
+      "id": "shipping",
+      "label": "Shipping",
+      "kind": "mcp",
+      "description": "Carrier rates, labels and delivery exceptions.",
+      "url": "${SHIPPING_MCP_URL}",
+      "authorizationToken": "${SHIPPING_MCP_TOKEN}",
+      "businesses": ["steel-city-tap", "presto-embroidery", "classic-printing"],
+      "goodFor": "tracking, late deliveries, carrier spend, address exceptions"
+    }
+  ]
+}
