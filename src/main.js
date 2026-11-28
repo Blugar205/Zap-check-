@@ -239,8 +239,8 @@ function frame(now) {
       game.showQuestion(question, event.arrived.name);
     }
   } else if (!riding && !still && document.visibilityState !== "hidden") {
-    game.cam += 42 * dt;
-    game.dist += 42 * dt;
+    game.cam += 18 * dt;
+    game.dist += 18 * dt;
   }
   const moving = riding ? game.ride.state === "run" && !game.ride.userStop : !still;
   if (moving && game.stack) {

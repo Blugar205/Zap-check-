@@ -139,18 +139,29 @@ function paintSun(ctx, width, rail, scale, time) {
 
 function paintClouds(ctx, width, skyTop, kS, scale, cam, time) {
   const kc = Math.min(kS, 0.95 * scale);
-  for (const cloud of LAY.cloudRun) {
+  const run = LAY.cloudRun;
+  run.forEach((cloud, index) => {
     const spec = LAY.clouds[cloud.i];
     const rec = loadImage(`layers/${spec.n}.webp`);
-    if (!imageReady(rec)) continue;
-    const k = kc * (cloud.k || 1);
-    const wCloud = spec.w * k;
-    const margin = wCloud + 80;
-    const span = width + margin * 2;
-    let travel = cloud.f * span - cam * LAY.parallax.clouds - time * (cloud.v || 0);
-    travel = ((travel % span) + span) % span;
-    ctx.drawImage(rec.img, travel - margin, skyTop + cloud.y * kS, wCloud, spec.h * k);
-  }
+    if (!imageReady(rec)) return;
+    let k = kc * (cloud.k || 1);
+    let wCloud = spec.w * k;
+    const maxW = Math.max(160, width * 0.46);
+    if (wCloud > maxW) {
+      k *= maxW / wCloud;
+      wCloud = maxW;
+    }
+    const hCloud = spec.h * k;
+    const loop = width + wCloud * 2 + 160;
+    const slot = (index + 0.45) / run.length;
+    let travel = slot * loop - cam * 0.05 - time * (cloud.v || 4) * 0.12;
+    travel = ((travel % loop) + loop) % loop;
+    const x = travel - wCloud - 80;
+    const skyH = LAY.strips.sky.h * Math.max(kS, 0.4);
+    const yFrac = [0.02, 0.18, 0.34, 0.1, 0.26, 0.14][index % 6];
+    const y = skyTop + yFrac * skyH;
+    ctx.drawImage(rec.img, x, y, wCloud, hCloud);
+  });
 }
 
 function paintMoon(ctx, width, rail, scale) {

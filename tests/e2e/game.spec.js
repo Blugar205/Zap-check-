@@ -97,7 +97,7 @@ async function rollToQuestion(page) {
     if (await page.locator("#question").isVisible()) return "question";
     if (await page.locator("#halt").isVisible()) return "halt";
     return "";
-  }, { timeout: 50000 }).not.toBe("");
+  }, { timeout: 100000 }).not.toBe("");
   for (let i = 0; i < 8; i += 1) {
     if (await page.locator("#question").isVisible()) return;
     if (await page.locator("#halt").isVisible()) await page.locator("#cGo").click();
@@ -107,7 +107,7 @@ async function rollToQuestion(page) {
 }
 
 test("a ride opens a question, a miss changes it, a hit adds power, and the ride pays out", async ({ page }) => {
-  test.setTimeout(150000);
+  test.setTimeout(240000);
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
   page.on("console", (msg) => {
@@ -135,7 +135,7 @@ test("a ride opens a question, a miss changes it, a hit adds power, and the ride
   await page.locator('#qChoices [data-ok="1"]').first().click();
   await expect(page.locator(".lamps i.on")).toHaveCount(1);
   await expect(page.locator("#question")).toBeHidden({ timeout: 4000 });
-  await expect(page.locator("#results")).toBeVisible({ timeout: 70000 });
+  await expect(page.locator("#results")).toBeVisible({ timeout: 140000 });
   await expect(page.locator("#resTickets")).toBeVisible();
   await expect(page.locator(".res-map")).toHaveAttribute("aria-label", "Back to the map");
   await expect(page.locator("#home")).toBeHidden();

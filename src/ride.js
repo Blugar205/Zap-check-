@@ -47,8 +47,8 @@ export function powerMultiplier(power) {
 }
 
 /** World pixels per second at full power and the fast notch. The ride stays gentle. */
-export const CRUISE = 92;
-export const THROTTLE = [0.55, 0.82, 1.08];
+export const CRUISE = 46;
+export const THROTTLE = [0.48, 0.7, 0.92];
 
 export function topSpeed() {
   return CRUISE * powerMultiplier(5) * THROTTLE[2];
