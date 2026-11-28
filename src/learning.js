@@ -1,4 +1,5 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
+import { noteSkill, preferWeak } from "./adapt.js";
 
 /** What each world asks. Word reading is not here. */
 export const WORLD_POOLS = [
@@ -113,8 +114,8 @@ function numeralChoices(rng, answer, lo, hi, count) {
   return shuffle(rng, [...set]);
 }
 
-function choiceQuestion({ type, text, say, visual, choices, hint, cols }) {
-  return { type, skill: SKILLS[type], text, say, visual: visual || "", choices, hint: hint || "", cols: cols || 0, textKey: text };
+function choiceQuestion({ type, text, say, visual, choices, hint, cols, focus }) {
+  return { type, skill: SKILLS[type], text, say, visual: visual || "", choices, hint: hint || "", cols: cols || 0, textKey: text, focus: focus || "" };
 }
 
 const GENERATORS = {
@@ -167,15 +168,16 @@ const GENERATORS = {
       })),
     });
   },
-  letter(world, rng) {
+  letter(world, rng, opts) {
     const pool = (world === 0 ? "ABCDEFGH" : "ABCDEFGHIJKLMNOPQRSTUVWXYZ").split("");
-    const answer = pick(rng, pool);
-    const opts = shuffle(rng, [answer, ...sample(rng, pool.filter((l) => l !== answer), 3)]);
+    const answer = preferWeak(rng, pool, opts && opts.weak);
+    const shown = shuffle(rng, [answer, ...sample(rng, pool.filter((l) => l !== answer), 3)]);
     return choiceQuestion({
       type: "letter",
       text: `Find the letter ${answer}`,
       say: `Can you find the letter ${answer}?`,
-      choices: opts.map((letter) => ({
+      focus: answer,
+      choices: shown.map((letter) => ({
         html: `<b class="let">${letter}</b>`,
         ok: letter === answer,
         say: letter === answer ? `Yes! That's the letter ${answer}!` : `That's the letter ${letter}.`,
@@ -190,6 +192,7 @@ const GENERATORS = {
       type: "lowerLetter",
       text: `Find the little ${big}`,
       say: `This is big ${big}. Find the little ${big}!`,
+      focus: big,
       visual: `<span class="bigletter">${big}</span>`,
       choices: shuffle(rng, set).map((letter) => ({
         html: `<b class="let">${letter}</b>`,
@@ -198,18 +201,20 @@ const GENERATORS = {
       })),
     });
   },
-  firstLetter(world, rng) {
-    const bank = world <= 1 ? BANKS.firstEasy : BANKS.firstAll;
-    const word = pick(rng, bank.filter((w) => PIC[w]));
+  firstLetter(world, rng, opts) {
+    const bank = (world <= 1 ? BANKS.firstEasy : BANKS.firstAll).filter((w) => PIC[w]);
+    const weakWords = bank.filter((word) => (opts && opts.weak || []).includes(letterOf(word)));
+    const word = weakWords.length && rng() < 0.72 ? pick(rng, weakWords) : pick(rng, bank);
     const answer = letterOf(word);
     const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter((l) => l !== answer);
-    const opts = shuffle(rng, [answer, ...sample(rng, pool, world <= 1 ? 2 : 3)]);
+    const shown = shuffle(rng, [answer, ...sample(rng, pool, world <= 1 ? 2 : 3)]);
     return choiceQuestion({
       type: "firstLetter",
       text: `What letter does ${word} start with?`,
       say: `Look. What letter does ${word} start with?`,
+      focus: answer,
       visual: `<span class="bigpic">${PIC[word]}</span>`,
-      choices: opts.map((letter) => ({
+      choices: shown.map((letter) => ({
         html: `<b class="let">${letter}</b>`,
         ok: letter === answer,
         say: letter === answer ? `Yes! ${answer} is for ${word}!` : `That's the letter ${letter}.`,
@@ -420,11 +425,11 @@ export function worldIndexFor(type) {
 /**
  * A fresh question. Pass avoidText to force a different prompt of the same type.
  */
-export function makeQuestion(type, worldIndex, rng, avoidText) {
+export function makeQuestion(type, worldIndex, rng, avoidText, opts) {
   const build = GENERATORS[type] || GENERATORS.color;
-  let question = build(worldIndex, rng);
+  let question = build(worldIndex, rng, opts);
   let guard = 0;
-  while (avoidText && question.textKey === avoidText && guard++ < 8) question = build(worldIndex, rng);
+  while (avoidText && question.textKey === avoidText && guard++ < 8) question = build(worldIndex, rng, opts);
   question.type = type;
   question.skill = SKILLS[type] || question.skill;
   return question;
@@ -439,10 +444,8 @@ export function letterName(letter) {
   return LETTERS[letter] || letter;
 }
 
-export function recordAnswer(save, skill, firstTry) {
-  const stats = save.stats[skill] || { firstTry: 0, attempts: 0 };
-  stats.attempts += 1;
-  if (firstTry) stats.firstTry += 1;
+export function recordAnswer(save, skill, firstTry, letter) {
+  const stats = noteSkill(save.stats[skill], firstTry, letter);
   save.stats[skill] = stats;
   return stats;
 }

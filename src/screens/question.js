@@ -126,6 +126,7 @@ export function mountQuestion(root, game) {
         busy = false;
         return;
       }
+      game.ride.save = game.save;
       const next = replaceQuestion(game.ride);
       busy = false;
       if (next) {

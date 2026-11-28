@@ -64,9 +64,14 @@ function statsOf(raw) {
     if (!st || typeof st !== "object") continue;
     const attempts = clampInt(st.attempts ?? st.a, 0, 100000, 0);
     const firstTry = clampInt(st.firstTry ?? st.c, 0, 100000, 0);
+    const weak = Array.isArray(st.weak) ? st.weak.filter((item) => typeof item === "string").slice(0, 8) : [];
     out[key] = {
       firstTry: Math.min(firstTry, Math.max(attempts, firstTry)),
       attempts: Math.max(attempts, firstTry),
+      streak: clampInt(st.streak, 0, 4, 0),
+      missStreak: clampInt(st.missStreak, 0, 2, 0),
+      band: clampInt(st.band, 0, 2, 0),
+      weak,
     };
   }
   return out;
@@ -149,6 +154,7 @@ export function loadSave(storage) {
 }
 
 export function writeSave(state, storage) {
+  if (state && state.preview) return state;
   const store = storage || globalThis.localStorage;
   const next = migrate(state);
   store.setItem(SAVE_KEY, JSON.stringify(next));

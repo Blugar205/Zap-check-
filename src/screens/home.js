@@ -1,7 +1,7 @@
 import { assetUrl } from "../assets.js";
 import { sfx } from "../audio.js";
 import { el, fitCount, fitLine } from "../dom.js";
-import { speak } from "../speech.js";
+import { speak, speakParts, ticketParts } from "../speech.js";
 
 export function mountHome(root, game) {
   const name = () => (game.save.name ? `Engineer ${game.save.name}` : "Engineer");
@@ -71,7 +71,7 @@ export function mountHome(root, game) {
         coin.classList.remove("boop");
         void coin.offsetWidth;
         coin.classList.add("boop");
-        speak(ticketSpeech(game.save.tickets), game.save);
+        speakParts(ticketParts(game.save.tickets), game.save);
       },
     },
     [el("img", { class: "face", src: assetUrl("ui/coin.webp"), alt: "" }), el("img", { class: "ticket", src: assetUrl("ui/ticket.webp"), alt: "" }), count]

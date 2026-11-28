@@ -53,8 +53,82 @@ export function cleanSpeech(text) {
     .trim();
 }
 
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+/** Break 0..9999 into short clips so each count can be recorded once. */
+export function numberParts(value) {
+  const parts = [];
+  const push = (id, text) => parts.push({ id, text });
+  const walk = (num) => {
+    if (num >= 1000) {
+      walk(Math.floor(num / 1000));
+      push("num.thousand", "thousand");
+      if (num % 1000) walk(num % 1000);
+      return;
+    }
+    if (num >= 100) {
+      push(`num.${Math.floor(num / 100)}`, ONES[Math.floor(num / 100)]);
+      push("num.hundred", "hundred");
+      if (num % 100) walk(num % 100);
+      return;
+    }
+    if (num < 20) push(`num.${num}`, ONES[num]);
+    else {
+      push(`num.${Math.floor(num / 10) * 10}`, TENS[Math.floor(num / 10)]);
+      if (num % 10) push(`num.${num % 10}`, ONES[num % 10]);
+    }
+  };
+  walk(Math.max(0, Math.min(9999, Math.round(value))));
+  return parts;
+}
+
+export function ticketParts(count) {
+  const n = Math.max(0, Math.min(9999, Math.round(count)));
+  return [
+    { id: "ticket.you-have", text: "You have" },
+    ...numberParts(n),
+    { id: n === 1 ? "ticket.one" : "ticket.many", text: n === 1 ? "ticket" : "tickets" },
+  ];
+}
+
 let chosen = null;
 let listening = false;
+const voiceHave = new Set();
+let voiceIndexLoaded = false;
+
+export function loadVoiceIndex() {
+  if (voiceIndexLoaded || typeof fetch !== "function") return Promise.resolve(voiceHave);
+  voiceIndexLoaded = true;
+  return fetch("assets/voice/index.json")
+    .then((res) => (res.ok ? res.json() : []))
+    .then((list) => {
+      if (Array.isArray(list)) for (const id of list) voiceHave.add(id);
+      return voiceHave;
+    })
+    .catch(() => voiceHave);
+}
+
+function playClip(id) {
+  return new Promise((resolve, reject) => {
+    const audio = new Audio(`assets/voice/${id}.mp3`);
+    audio.onended = () => resolve(true);
+    audio.onerror = () => reject(new Error("missing"));
+    audio.play().catch(reject);
+  });
+}
+
+async function playParts(parts) {
+  for (const part of parts) {
+    if (!voiceHave.has(part.id)) return false;
+    try {
+      await playClip(part.id);
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
 
 function choose(savedName) {
   if (!window.speechSynthesis) return;
@@ -63,8 +137,8 @@ function choose(savedName) {
   chosen = pickBestVoice(voices, savedName).voice;
 }
 
-export function speak(text, save) {
-  if (!text || (save && save.voice === false) || !window.speechSynthesis) return;
+function speakSynthesis(text, save) {
+  if (!text || !window.speechSynthesis) return;
   try {
     if (!listening) {
       listening = true;
@@ -84,4 +158,26 @@ export function speak(text, save) {
   } catch {
     /* this device has no working speech engine */
   }
+}
+
+/** Say a line. Recorded clips play when assets/voice/index.json lists their ids. */
+export function speak(text, save, id) {
+  if (!text || (save && save.voice === false)) return;
+  if (id && voiceHave.has(id)) {
+    playClip(id).catch(() => speakSynthesis(text, save));
+    return;
+  }
+  speakSynthesis(text, save);
+}
+
+export function speakParts(parts, save) {
+  if (!parts || !parts.length || (save && save.voice === false)) return;
+  const text = parts.map((part) => part.text).join(" ");
+  if (parts.every((part) => voiceHave.has(part.id))) {
+    playParts(parts).then((ok) => {
+      if (!ok) speakSynthesis(text, save);
+    });
+    return;
+  }
+  speakSynthesis(text, save);
 }

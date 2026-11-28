@@ -27,8 +27,8 @@ test("migrates a realistic v1 save", () => {
   assert.equal(next.horn, "duck");
   assert.deepEqual(next.smokes, ["plain", "rainbow", "hearts"]);
   assert.equal(next.smoke, "rainbow");
-  assert.deepEqual(next.stats.colors, { firstTry: 8, attempts: 10 });
-  assert.deepEqual(next.stats.letters, { firstTry: 3, attempts: 7 });
+  assert.deepEqual(next.stats.colors, { firstTry: 8, attempts: 10, streak: 0, missStreak: 0, band: 0, weak: [] });
+  assert.deepEqual(next.stats.letters, { firstTry: 3, attempts: 7, streak: 0, missStreak: 0, band: 0, weak: [] });
   assert.equal(next.seen, 4);
 });
 

@@ -214,6 +214,35 @@ test("cab stays round on a phone, and the world shows tunnel, bridge, crossing, 
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
+test("grown-ups opens at every size and preview does not write the save", async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  for (const [width, height, name] of viewports) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?grown=1");
+    await ready(page, { plate: false });
+    await expect(page.locator("#grown")).toBeVisible();
+    await expect(page.locator("#report")).toBeVisible();
+    if (name === "phone_portrait" || name === "tablet_landscape") {
+      await page.screenshot({ path: `tests/screenshots/grown_${name}.png` });
+    }
+  }
+  const before = await page.evaluate(() => localStorage.getItem("whistle-stop-academy-v1"));
+  await page.evaluate(() => window.__WSA.game.setPreview(true));
+  await page.evaluate(() => {
+    window.__WSA.game.save.tickets = 3;
+    window.__WSA.writeSave(window.__WSA.game.save);
+  });
+  const after = await page.evaluate(() => localStorage.getItem("whistle-stop-academy-v1"));
+  expect(after).toBe(before);
+  await expect(page.locator("#previewBanner")).toBeVisible();
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
 test("the train yard shows engines, a legendary effect, and a shined train", async ({ page }) => {
   test.setTimeout(120000);
   const errors = [];

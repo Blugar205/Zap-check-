@@ -554,7 +554,17 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .big-back:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
-.grown-sheet { height: auto; max-height: 100%; align-self: center; }
+.grown-sheet { height: auto; max-height: min(92vh, 760px); align-self: center; width: min(640px, 100%); overflow: auto; }
+.grown-body label { font-weight: 700; }
+.grown-body input[type="text"], .vsel { min-height: 48px; width: min(100%, 360px); font: 700 18px var(--read); border: 3px solid var(--ink); border-radius: 12px; padding: 6px 10px; }
+.grown-body .check { display: flex; gap: 8px; align-items: center; }
+.grown-body .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.grown-body .note { font-weight: 700; font-size: 16px; line-height: 1.35; }
+.report { display: flex; flex-direction: column; gap: 8px; }
+.rep-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; }
+.bar2 { grid-column: 1 / -1; height: 12px; background: #efe6d4; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.bar2 i { display: block; height: 100%; background: var(--go); }
+.preview-banner { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9; background: var(--brass); border: 3px solid var(--ink); border-radius: 12px; padding: 6px 12px; font-weight: 700; pointer-events: none; }
 .grown-body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
 .grown-body p { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.35; max-width: 42ch; }
 

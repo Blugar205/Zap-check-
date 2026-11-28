@@ -12,7 +12,7 @@ import { mountQuestion } from "./screens/question.js";
 import { mountResults } from "./screens/results.js";
 import { mountRide } from "./screens/ride.js";
 import { mountYard } from "./screens/yard.js";
-import { speak } from "./speech.js";
+import { loadVoiceIndex, speak } from "./speech.js";
 import { consist, wheelName } from "./train.js";
 import { sfx } from "./audio.js";
 
@@ -197,7 +197,7 @@ function frame(now) {
       const summary = finishRide(game.ride, save);
       game.showResults(summary);
     } else if (event?.arrived) {
-      const question = openQuestion(game.ride);
+      const question = openQuestion(game.ride, save);
       game.showQuestion(question, event.arrived.name);
     }
   } else if (!riding && !still && document.visibilityState !== "hidden") {
@@ -268,6 +268,8 @@ if (yardShot) {
   game.go("yard");
 }
 
+if (params.get("grown") === "1") game.go("grown");
+
 if (params.has("bench")) {
   const types = ["box", "hopper", "tank", "coach", "log", "stock", "mail", "flat", "fruit", "circus"];
   game.benchSave = {
@@ -279,5 +281,6 @@ if (params.has("bench")) {
   window.__WSA.bench = true;
 }
 
+loadVoiceIndex();
 const greeting = save.name ? `All aboard, Engineer ${save.name}!` : "All aboard, Engineer!";
 if (navigator.userActivation && navigator.userActivation.hasBeenActive) speak(greeting, save);
