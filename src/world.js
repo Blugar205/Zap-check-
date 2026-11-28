@@ -148,10 +148,12 @@ export function buildWorld(index) {
   const now = () => seasons[seasons.length - 1].season;
   const herd = (a, b) => {
     const set = manifest.animals[info.night ? "night" : now()] || manifest.animals.spring;
+    const span = Math.max(80, b - a - 40);
     for (let i = 0; i < 2; i++) {
       const animal = set[Math.floor(rand() * set.length)];
+      const xAt = a + 36 + (span * (i + 0.5)) / 2;
       animals.push({
-        x: a + 40 + rand() * Math.max(20, b - a - 80),
+        x: xAt,
         emoji: animal[0],
         name: animal[1],
         letter: animal[1].charAt(0).toUpperCase(),

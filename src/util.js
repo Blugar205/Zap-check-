@@ -28,7 +28,7 @@ export function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** Emoji pick up the current fill's transparency. Paint an opaque patch first. */
+/** Emoji on a button. The white disc is the button face. */
 export function drawEmoji(ctx, glyph, x, y, size) {
   const s = Math.max(8, size);
   ctx.save();
@@ -40,6 +40,19 @@ export function drawEmoji(ctx, glyph, x, y, size) {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#111111";
+  ctx.fillText(glyph, x, y + s * 0.06);
+  ctx.restore();
+}
+
+/** Emoji sitting in the world. Opaque ink under the glyph, no white bubble. */
+export function drawSceneEmoji(ctx, glyph, x, y, size) {
+  const s = Math.max(8, size);
+  ctx.save();
+  ctx.font = `${Math.round(s)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#1b2747";
+  ctx.fillText(glyph, x + 1, y + s * 0.06 + 1);
   ctx.fillText(glyph, x, y + s * 0.06);
   ctx.restore();
 }

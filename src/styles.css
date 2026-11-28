@@ -322,7 +322,7 @@ button { font: inherit; color: inherit; }
   position: absolute;
   top: 12px;
   left: 12px;
-  z-index: 4;
+  z-index: 8;
   width: 64px;
   height: 64px;
   min-width: 64px;
@@ -339,16 +339,19 @@ button { font: inherit; color: inherit; }
 .ride-back svg, .again svg { width: 36px; height: 36px; display: block; }
 .cab {
   position: absolute;
-  left: 4px;
-  right: 4px;
+  left: 50%;
+  right: auto;
   bottom: 0;
+  transform: translateX(-50%);
+  width: min(720px, calc(100% - 12px));
   display: grid;
-  grid-template-columns: 84px minmax(64px, 1fr) 72px auto 64px;
+  grid-template-columns: 96px 220px 72px auto 64px;
   grid-template-areas: "gauge throttle go power horn";
   align-items: end;
+  justify-content: center;
   justify-items: center;
-  gap: 8px;
-  padding: 8px 8px 10px;
+  gap: 10px;
+  padding: 8px 16px 12px;
   box-sizing: border-box;
   background: linear-gradient(180deg, #2b3350, #1c2238);
   border: 4px solid var(--ink);
@@ -358,10 +361,14 @@ button { font: inherit; color: inherit; }
   overflow: visible;
 }
 .plabel { display: block; text-align: center; color: var(--brass); font-family: var(--display); font-size: 14px; letter-spacing: 0.06em; }
-.dial { grid-area: gauge; width: 84px; min-width: 84px; overflow: visible; }
-.dial svg { width: 84px; height: 58px; display: block; overflow: visible; }
-.throttle { grid-area: throttle; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; width: 100%; min-width: 64px; min-height: 64px; }
-#cThrottle { width: 100%; height: 64px; margin: 0; accent-color: var(--brass); }
+.dial { grid-area: gauge; width: 96px; min-width: 96px; overflow: visible; padding-bottom: 2px; }
+.dial svg { width: 96px; height: 72px; display: block; overflow: visible; }
+.throttle { grid-area: throttle; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; width: 220px; min-width: 64px; min-height: 64px; }
+.throttle .ends { display: flex; justify-content: space-between; align-items: center; }
+.critter { font-size: 40px; line-height: 40px; width: 40px; height: 40px; display: block; text-align: center; }
+#cThrottle { -webkit-appearance: none; appearance: none; width: 100%; height: 64px; margin: 0; background: transparent; }
+#cThrottle::-webkit-slider-runnable-track { height: 12px; background: #f6b93b; border: 3px solid var(--ink); border-radius: 8px; }
+#cThrottle::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 64px; height: 64px; margin-top: -29px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6d0, #e0b15a 60%, #8a5a2a); border: 4px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
 .golever {
   grid-area: go;
   width: 72px;
@@ -426,7 +433,7 @@ button { font: inherit; color: inherit; }
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 8px 10px 0;
+  padding: 8px 10px 0 84px;
   pointer-events: none;
   z-index: 5;
 }
@@ -576,14 +583,17 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 520px) {
   .cab {
-    grid-template-columns: 72px minmax(0, 1fr) 64px;
+    width: calc(100% - 8px);
+    grid-template-columns: 88px minmax(0, 1fr) 64px;
     grid-template-areas:
       "gauge throttle throttle"
       "go power horn";
     gap: 6px;
-    padding: 6px 6px 8px;
+    padding: 8px 8px 10px;
   }
-  .dial, .dial svg { width: 72px; min-width: 72px; }
+  .throttle { width: 100%; }
+  .dial, .dial svg { width: 88px; min-width: 88px; }
+  .dial svg { height: 66px; }
   .golever {
     width: 64px;
     height: 64px;
@@ -599,6 +609,56 @@ button { font: inherit; color: inherit; }
   .imgbtn { height: 64px; }
   .dock-btn { font-size: 16px; padding: 8px 10px; }
 }
+
+.yard-screen { pointer-events: none; }
+.yard-sheet {
+  pointer-events: auto;
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: min(54%, 560px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(255, 250, 243, 0.96);
+  border: 4px solid var(--ink);
+  border-radius: 22px;
+  box-shadow: 0 8px 0 var(--ink);
+  overflow: hidden;
+}
+.yard-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.yard-tab, .mini, .price, .swatch, .hornbig {
+  min-width: 64px;
+  min-height: 64px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  font-family: var(--read);
+  font-weight: 700;
+  cursor: pointer;
+}
+.yard-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 8px; background: var(--paper); }
+.yard-tab.on, .ycard.cur { background: #e7f6c9; }
+.tab-ico { font-size: 22px; line-height: 1; }
+.yard-body { overflow: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.ygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; }
+.ycard { border: 3px solid var(--ink); border-radius: 16px; padding: 6px; background: #fffaf3; display: flex; flex-direction: column; gap: 4px; }
+.ycard.locked { opacity: 0.55; }
+.ycard.legend { background: #f3e8ff; }
+.yname { font-weight: 700; font-size: 16px; }
+.ynote { margin: 0; font-weight: 700; }
+.thumb { width: 100%; height: 72px; display: block; }
+.price, .mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.price img { width: 28px; height: 28px; }
+.mini.go { background: var(--go); color: white; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { width: 64px; padding: 0; }
+.swatch i { display: block; width: 36px; height: 36px; margin: 0 auto; border-radius: 50%; border: 2px solid var(--ink); }
+.swatch.on { outline: 4px solid var(--brass); }
+.hornbig { font-size: 32px; background: var(--brass); }
+.yard-sheet .big-back { align-self: flex-start; }
 
 #results.qscreen { align-items: center; background: rgba(27, 39, 71, 0.45); pointer-events: auto; }
 #results .qcard { max-height: none; }

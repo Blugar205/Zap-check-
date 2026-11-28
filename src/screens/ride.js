@@ -1,4 +1,4 @@
-import { sfx } from "../audio.js";
+import { playHorn, sfx } from "../audio.js";
 import { el } from "../dom.js";
 import { createRide, openQuestion } from "../ride.js";
 import { speak } from "../speech.js";
@@ -31,11 +31,11 @@ export function mountRide(root, game) {
   const horn = el("button", { class: "cord", type: "button", "aria-label": "Horn" }, [
     el("span", { class: "knob" }),
   ]);
-  horn.querySelector(".knob").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20h8l12-10v28L18 28h-8z" fill="#1b2747"/><path d="M34 16c5 4 5 12 0 16" fill="none" stroke="#1b2747" stroke-width="3" stroke-linecap="round"/></svg>`;
+  horn.querySelector(".knob").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8c8 2 10 10 8 16" fill="none" stroke="#8a5a2a" stroke-width="3" stroke-linecap="round"/><path d="M14 22c8 2 14 0 20-6 4 6 2 14-4 18-8 6-18 4-22-2 2-4 4-8 6-10z" fill="#e0b15a" stroke="#1b2747" stroke-width="2"/><ellipse cx="34" cy="16" rx="8" ry="6" fill="#f6d48a" stroke="#1b2747" stroke-width="2"/><circle cx="16" cy="30" r="3" fill="#8a5a2a"/></svg>`;
   const cab = el("div", { class: "cab" }, [
     el("div", { class: "dial" }, [gauge, el("span", { class: "plabel", text: "Speed" })]),
     el("label", { class: "throttle" }, [
-      el("span", { class: "plabel", text: "🐢  🐇" }),
+      el("span", { class: "ends" }, [el("span", { class: "critter", text: "🐢" }), el("span", { class: "critter", text: "🐇" })]),
       throttle,
     ]),
     go,
@@ -82,7 +82,7 @@ export function mountRide(root, game) {
     syncCab();
   });
   horn.addEventListener("click", () => {
-    sfx.whistle(game.save);
+    playHorn(game.save);
     speak("Toot toot!", game.save);
   });
   throttle.addEventListener("input", () => {
