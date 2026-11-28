@@ -12,16 +12,21 @@ const viewports = [
   [1920, 1080, "monitor"],
 ];
 
-async function ready(page) {
+async function ready(page, { plate = true } = {}) {
   await page.waitForFunction(() => window.__WSA && window.__WSA.ready === true);
   const failed = await page.evaluate(() => window.__WSA.failed);
   expect(failed, "painted files that failed to load").toEqual([]);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => {
     const logo = document.querySelector(".logo-btn img");
-    const plate = document.querySelector(".plate-text b");
-    return logo && logo.complete && logo.naturalWidth > 0 && plate && plate.getBoundingClientRect().height > 0;
+    return logo && logo.complete && logo.naturalWidth > 0;
   });
+  if (plate) {
+    await page.waitForFunction(() => {
+      const text = document.querySelector(".plate-text b");
+      return text && text.getBoundingClientRect().height > 0;
+    });
+  }
 }
 
 test("home and map at every viewport, with no console errors", async ({ page }) => {
@@ -87,11 +92,70 @@ test("an old save loads, migrates, and shows Sam's tickets", async ({ page }) =>
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
-test("a ride tap opens the ride placeholder", async ({ page }) => {
-  await page.goto("/?still=1");
+test("a ride opens a question, a miss changes it, a hit adds power, and the ride pays out", async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.goto("/");
   await ready(page);
   await page.getByRole("button", { name: "Ride", exact: true }).click();
+  await expect(page.locator(".stop.locked svg")).toHaveCount(19);
   await page.getByRole("button", { name: /Spring Meadow, ride 1/ }).click();
-  await expect(page.locator("#ride")).toBeVisible();
-  await expect(page.locator(".ride-title")).toContainText("Spring Meadow, ride 1");
+  await expect(page.locator("#cGo")).toBeVisible();
+  await page.locator("#cGo").click();
+  await expect(page.locator("#question")).toBeVisible();
+  const before = await page.locator("#qText").innerText();
+  await page.locator('#qChoices [data-ok="0"]').first().click();
+  await expect(page.locator("#qText")).not.toHaveText(before, { timeout: 4000 });
+  await expect(page.locator(".lamps i.on")).toHaveCount(0);
+  await page.locator('#qChoices [data-ok="1"]').first().click();
+  await expect(page.locator("#question")).toBeHidden({ timeout: 4000 });
+  await page.locator('#qChoices [data-ok="1"]').first().click({ timeout: 20000 });
+  await expect(page.locator(".lamps i.on")).toHaveCount(1);
+  await expect(page.locator("#question")).toBeHidden({ timeout: 4000 });
+  await expect(page.locator("#results")).toBeVisible({ timeout: 25000 });
+  await expect(page.locator("#resRow")).toContainText("tickets");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("whistle-stop-academy-v1")));
+  expect(stored.stars["0"]).toBeGreaterThan(0);
+  expect(stored.unlocked).toBeGreaterThan(0);
+  expect(stored.tickets).toBeGreaterThan(25);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+const seasons = ["spring", "summer", "fall", "winter", "night"];
+
+test("each season and night at every size, and a 10-car frame stays under 12 ms", async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  fs.mkdirSync("tests/screenshots", { recursive: true });
+  for (const season of seasons) {
+    for (const [width, height, name] of viewports) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/?season=${season}`);
+      await ready(page, { plate: false });
+      await expect(page.locator("#question")).toBeVisible();
+      await expect(page.locator("#qText")).not.toHaveText("");
+      if ((season === "spring" && (name === "phone_portrait" || name === "tablet_landscape")) || name === "laptop") {
+        await page.screenshot({ path: `tests/screenshots/ride_${season}_${name}.png` });
+      } else {
+        await page.screenshot({ path: `tests/screenshots/ride_${season}_${name}.png` });
+      }
+    }
+  }
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.goto("/?bench=1");
+  await ready(page);
+  await page.waitForFunction(() => window.__WSA.paintMs() > 0);
+  await page.waitForTimeout(400);
+  const ms = await page.evaluate(() => window.__WSA.paintMs());
+  expect(ms).toBeLessThan(12);
+  expect(errors, errors.join("\n")).toEqual([]);
 });

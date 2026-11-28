@@ -5,6 +5,15 @@ import { drawTrain } from "./train.js";
 import { INK } from "./util.js";
 import { landmarksNear, layGeom, layoutViewport, sceneryNear } from "./world.js";
 
+function layerFile(kind, season, night) {
+  if (kind === "sky") return night ? "layers/sky_night.webp" : `layers/sky_${season}.webp`;
+  if (kind === "hills") return `layers/hills_${season}.webp`;
+  if (kind === "ground") return `layers/ground_${season}.webp`;
+  if (season === "fall") return "layers/track_fall.webp";
+  if (season === "winter") return "layers/track_winter.webp";
+  return "layers/track_base.webp";
+}
+
 const LAY = manifest.layers;
 const SKY = [177, 218, 227];
 
@@ -47,22 +56,36 @@ function strip(ctx, rec, scroll, y, height, x0, x1, mirror) {
   return stripRows(ctx, rec, scroll, y, height, x0, x1, 0, ih || 1, mirror);
 }
 
-function paintSky(ctx, width, geom, scale, cam) {
+function paintSky(ctx, width, geom, scale, cam, season, night) {
   const sky = LAY.strips.sky;
   const kS = Math.min(geom.skyB / sky.h, 0.95 * scale + 0.15);
   const sh = sky.h * kS;
   const top = geom.skyB - sh;
+  const topColor = night ? "rgb(10,16,48)" : "rgb(120,176,214)";
   const grad = ctx.createLinearGradient(0, 0, 0, Math.max(1, top));
-  grad.addColorStop(0, "rgb(120,176,214)");
-  grad.addColorStop(1, `rgb(${SKY[0]},${SKY[1]},${SKY[2]})`);
+  grad.addColorStop(0, topColor);
+  grad.addColorStop(1, night ? "rgb(28,42,96)" : `rgb(${SKY[0]},${SKY[1]},${SKY[2]})`);
   ctx.fillStyle = grad;
   ctx.fillRect(-2, -2, width + 4, geom.skyB + 8);
-  const rec = loadImage("layers/sky_spring.webp");
-  if (!strip(ctx, rec, cam * LAY.parallax.sky, top, sh + 1, 0, width, true)) {
+  const rec = loadImage(layerFile("sky", season, night));
+  if (!strip(ctx, rec, cam * LAY.parallax.sky, top, sh + 1, 0, width, true) && !night) {
     ctx.fillStyle = `rgb(${SKY[0]},${SKY[1]},${SKY[2]})`;
     ctx.fillRect(0, 0, width, geom.skyB);
   }
+  if (night) {
+    for (let i = 0; i < 48; i++) {
+      const sx = (hashStar(i) * width * 1.6 - cam * 0.02) % width;
+      const sy = hashStar(i + 9) * geom.skyB * 0.72;
+      ctx.fillStyle = `rgba(255,250,220,${0.45 + 0.55 * Math.abs(Math.sin(i))})`;
+      ctx.fillRect((sx + width) % width, sy, 2, 2);
+    }
+  }
   return { top, kS };
+}
+
+function hashStar(n) {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
 }
 
 function paintSun(ctx, width, rail, scale, time) {
@@ -122,16 +145,41 @@ function paintClouds(ctx, width, skyTop, kS, scale, cam, time) {
   }
 }
 
-function paintHills(ctx, width, geom, cam) {
-  const rec = loadImage("layers/hills_spring.webp");
+function paintMoon(ctx, width, rail, scale) {
+  const x = width * 0.84;
+  const y = Math.max(54, Math.min(rail * 0.2, 110));
+  const r = 30 * scale;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.arc(x + r * 0.42, y - r * 0.12, r * 0.78, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff4c7";
+  ctx.fill("evenodd");
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  return { x, y, r: r + 10 };
+}
+
+function starPath(ctx, x, y, r1, r2) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const radius = i % 2 ? r2 : r1;
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+  }
+  ctx.closePath();
+}
+
+function paintHills(ctx, width, geom, cam, season) {
+  const rec = loadImage(layerFile("hills", season, false));
   if (!strip(ctx, rec, cam * LAY.parallax.hills, geom.hY, geom.hH, 0, width, true)) {
     ctx.fillStyle = "#9ad46f";
     ctx.fillRect(0, geom.hY + 40, width, geom.hH);
   }
 }
 
-function paintLandmarks(ctx, cam, width, gy, scale) {
-  for (const mark of landmarksNear(cam, width)) {
+function paintLandmarks(ctx, cam, width, gy, scale, season, night) {
+  for (const mark of landmarksNear(cam, width, season, night)) {
     const art = manifest.mountains.art[mark.key];
     const rec = loadImage(`mountains/${mark.key}.webp`);
     if (!art || !imageReady(rec)) continue;
@@ -149,8 +197,8 @@ function paintProp(ctx, file, artW, artH, heightUnits, x, base, scale) {
   ctx.drawImage(rec.img, x - ww / 2, base - hh, ww, hh);
 }
 
-function paintTreesAndHouses(ctx, cam, width, base, scale) {
-  const { trees, houses } = sceneryNear(cam, width);
+function paintTreesAndHouses(ctx, cam, width, base, scale, season, night) {
+  const { trees, houses } = sceneryNear(cam, width, season, night);
   for (const house of houses) {
     const sx = house.x - cam;
     if (sx < -220 || sx > width + 220) continue;
@@ -170,17 +218,17 @@ function paintTreesAndHouses(ctx, cam, width, base, scale) {
   }
 }
 
-function paintTrackAndGround(ctx, width, height, geom, cam) {
+function paintTrackAndGround(ctx, width, height, geom, cam, season) {
   const track = LAY.strips.track;
   const ground = LAY.strips.ground;
-  const trackRec = loadImage("layers/track_base.webp");
+  const trackRec = loadImage(layerFile("track", season, false));
   if (!strip(ctx, trackRec, cam, geom.trY, track.h * geom.kt, 0, width, false)) {
     ctx.fillStyle = "#6d4b33";
     ctx.fillRect(0, geom.trY, width, track.h * geom.kt);
     ctx.fillStyle = "#c5c9d1";
     ctx.fillRect(0, geom.trY + track.near * geom.kt, width, 6);
   }
-  const groundRec = loadImage("layers/ground_spring.webp");
+  const groundRec = loadImage(layerFile("ground", season, false));
   const gH = ground.h * geom.kg;
   const drewGround = strip(ctx, groundRec, cam, geom.gTop, gH, 0, width, true);
   if (!drewGround) {
@@ -207,30 +255,76 @@ function paintTrackAndGround(ctx, width, height, geom, cam) {
  * Paint the whole frame. Nothing is left from the previous frame.
  * Images that are still loading get a flat color instead of a stall.
  */
+function paintStations(ctx, stations, cam, base, scale, width) {
+  if (!stations) return;
+  for (const station of stations) {
+    const sx = station.x - cam;
+    if (sx < -260 || sx > width + 260) continue;
+    const art = manifest.buildings.art.station;
+    const height = manifest.buildings.height.station;
+    if (!art) continue;
+    const hh = height * scale * 0.85;
+    const ww = (hh * art.w) / art.h;
+    const rec = loadImage("buildings/station.webp");
+    if (imageReady(rec)) ctx.drawImage(rec.img, sx - ww / 2, base - hh, ww, hh);
+  }
+}
+
+function paintSkyStars(ctx, stars, cam, gy, scale, time) {
+  const hits = [];
+  if (!stars) return hits;
+  for (const star of stars) {
+    if (star.got) continue;
+    const x = star.x - cam;
+    const y = gy - star.h * scale + Math.sin(time * 2.5 + star.id) * 6 * scale;
+    if (x < -40 || x > 4000) continue;
+    starPath(ctx, x, y, 16 * scale, 7 * scale);
+    ctx.fillStyle = "#ffd740";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    hits.push({ x, y, r: 22 * scale, star });
+  }
+  return hits;
+}
+
 export function paintFrame(ctx, view, game) {
+  const riding = game.screen === "ride" && game.ride;
+  const season = riding ? game.ride.season : "spring";
+  const night = riding ? !!game.ride.night : false;
   const { width, height, scale, gy, rail } = layoutViewport(view.width, view.height);
   const geom = layGeom(gy, scale, height);
+  const fx = Math.round(width * (height > width ? 0.78 : 0.68));
+  const cam = riding ? game.ride.x - fx : game.cam;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  // Grass first. Sky is painted over the top, so a gap under the rails stays green.
-  ctx.fillStyle = "#6ea344";
+  ctx.fillStyle = night ? "#1a2848" : "#6ea344";
   ctx.fillRect(-4, -4, width + 8, height + 8);
 
-  const sky = paintSky(ctx, width, geom, scale, game.cam);
-  const sun = paintSun(ctx, width, rail, scale, game.t);
-  paintClouds(ctx, width, sky.top, sky.kS, scale, game.cam, game.t);
-  paintLandmarks(ctx, game.cam, width, gy, scale);
-  paintHills(ctx, width, geom, game.cam);
-  paintTreesAndHouses(ctx, game.cam, width, gy - 18 * scale, scale);
-  paintTrackAndGround(ctx, width, height, geom, game.cam);
+  const sky = paintSky(ctx, width, geom, scale, cam, season, night);
+  const sun = night ? paintMoon(ctx, width, rail, scale) : paintSun(ctx, width, rail, scale, game.t);
+  if (!night) paintClouds(ctx, width, sky.top, sky.kS, scale, cam, game.t);
+  paintLandmarks(ctx, cam, width, gy, scale, season, night);
+  paintHills(ctx, width, geom, cam, season);
+  paintTreesAndHouses(ctx, cam, width, gy - 18 * scale, scale, season, night);
+  paintStations(ctx, riding ? game.ride.stations : null, cam, gy - 16 * scale, scale, width);
+  paintTrackAndGround(ctx, width, height, geom, cam, season);
 
-  const fx = Math.round(width * (height > width ? 0.8 : 0.7));
+  const drawSave = game.benchSave || game.save;
+  const dist = riding ? game.ride.dist : game.dist;
   const hop = game.hopUntil && game.t < game.hopUntil ? Math.sin(((game.hopUntil - game.t) / 0.45) * Math.PI) * 12 * scale : 0;
-  const train = drawTrain(ctx, game.save, fx, gy, scale, game.dist, hop);
+  const train = drawTrain(ctx, drawSave, fx, gy, scale, dist, hop);
   if (train.stack) drawSmoke(ctx, game.smoke);
+  if (night) {
+    ctx.fillStyle = "rgba(8,14,48,0.38)";
+    ctx.fillRect(0, 0, width, height);
+  }
+  const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t);
   game.hits = train.hits;
-  game.sun = sun;
+  game.starHits = starHits;
+  game.sun = night ? null : sun;
   game.stack = train.stack;
-  game.view = { width, height, scale, gy, rail, fx };
+  game.view = { width, height, scale, gy, rail, fx, cam };
 }
 
 export function resizeCanvas(canvas) {
@@ -254,9 +348,25 @@ export const HOME_FILES = [
   "layers/cloud0.webp",
   "layers/cloud1.webp",
   "mountains/grassy.webp",
+  "layers/sky_summer.webp",
+  "layers/sky_fall.webp",
+  "layers/sky_winter.webp",
+  "layers/sky_night.webp",
+  "layers/hills_summer.webp",
+  "layers/hills_fall.webp",
+  "layers/hills_winter.webp",
+  "layers/ground_summer.webp",
+  "layers/ground_fall.webp",
+  "layers/ground_winter.webp",
+  "layers/track_fall.webp",
+  "layers/track_winter.webp",
   "trees/oak.webp",
   "trees/pine.webp",
+  "trees/pine_snow.webp",
+  "trees/maple.webp",
+  "trees/apple_spring.webp",
   "buildings/cottage.webp",
+  "buildings/station.webp",
   "engines/puffer.webp",
   "cars/box.webp",
   "cars/caboose.webp",

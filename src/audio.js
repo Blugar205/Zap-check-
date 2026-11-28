@@ -63,6 +63,17 @@ export const sfx = {
     if (save && save.sound === false) return;
     tone(660, 0.09, { vol: 0.16, to: 990 });
   },
+  yes(save) {
+    if (save && save.sound === false) return;
+    tone(523, 0.2, { type: "triangle", vol: 0.16 });
+    tone(659, 0.2, { type: "triangle", vol: 0.16, at: 0.08 });
+    tone(784, 0.24, { type: "triangle", vol: 0.15, at: 0.16 });
+  },
+  collect(save) {
+    if (save && save.sound === false) return;
+    tone(988, 0.1, { type: "triangle", vol: 0.14 });
+    tone(1480, 0.16, { type: "triangle", vol: 0.12, at: 0.07 });
+  },
   toot(save) {
     if (save && save.sound === false) return;
     tone(880, 0.12, { type: "triangle", vol: 0.18 });

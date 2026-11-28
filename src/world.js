@@ -39,10 +39,17 @@ export function layGeom(gy, scale, height) {
   };
 }
 
-const TREE_KEYS = ["oak", "apple_spring", "birch", "pine", "willow"];
 const HOUSE_KEYS = ["cottage", "house", "barn"];
 
-export function sceneryNear(cam, viewWidth) {
+export function treeKey(x, season, night) {
+  const set = manifest.trees.sets[night ? "spring" : season] || manifest.trees.sets.spring;
+  const pines = night ? manifest.trees.sets.winter.pine : set.pine;
+  const rounds = set.round;
+  if (!rounds || hash(x + 4) < 0.34) return pines[Math.floor(hash(x + 2) * pines.length)];
+  return rounds[Math.floor(hash(x + 2) * rounds.length)];
+}
+
+export function sceneryNear(cam, viewWidth, season = "spring", night = false) {
   const trees = [];
   const houses = [];
   const spacing = 280;
@@ -51,7 +58,7 @@ export function sceneryNear(cam, viewWidth) {
     const roll = hash(x * 0.17);
     trees.push({
       x,
-      key: TREE_KEYS[Math.floor(hash(x + 2) * TREE_KEYS.length)],
+      key: treeKey(x, season, night),
       scale: 0.82 + roll * 0.4,
     });
   }
@@ -66,14 +73,14 @@ export function sceneryNear(cam, viewWidth) {
   return { trees, houses };
 }
 
-export function landmarksNear(cam, viewWidth) {
+export function landmarksNear(cam, viewWidth, season = "spring", night = false) {
   const out = [];
   const spacing = 1150;
   const parallax = LAY.parallax.landmarks;
   const off = cam * parallax;
   for (let k = Math.floor((off - 700) / spacing); k <= Math.floor((off + viewWidth + 700) / spacing); k++) {
     if (hash(k * 3.1 + 1) < 0.35) continue;
-    const keys = manifest.mountains.background.spring;
+    const keys = night ? manifest.mountains.background.night : manifest.mountains.background[season] || manifest.mountains.background.spring;
     out.push({
       screenX: k * spacing + hash(k + 0.5) * 400 - off,
       key: keys[Math.floor(hash(k + 7) * keys.length)],

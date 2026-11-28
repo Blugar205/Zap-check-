@@ -35,6 +35,9 @@ jobs:
 
   deploy:
     needs: build
+    # Pages is not enabled on this repo yet, so this job is allowed to fail
+    # until Settings → Pages → Source is GitHub Actions.
+    continue-on-error: true
     runs-on: ubuntu-latest
     environment:
       name: github-pages

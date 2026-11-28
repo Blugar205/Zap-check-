@@ -2,6 +2,7 @@ import manifest from "../assets/manifest.json" with { type: "json" };
 import { preload } from "./assets.js";
 import { createSmoke, emitPuff, stepSmoke } from "./effects.js";
 import { HOME_FILES, paintFrame, resizeCanvas } from "./renderer.js";
+import { collectStar, finishRide, noteCollected, openQuestion, updateRide } from "./ride.js";
 import { loadSave } from "./save.js";
 import { holdButton, mountGrownups } from "./screens/grownups.js";
 import { mountHome } from "./screens/home.js";
@@ -41,7 +42,16 @@ const game = {
   hold: holdButton,
 };
 
-window.__WSA = { save, ready: false, failed: [], screen: "home" };
+window.__WSA = {
+  save,
+  ready: false,
+  failed: [],
+  screen: "home",
+  paintMs() {
+    const sorted = paintSamples.slice().sort((a, b) => a - b);
+    return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+  },
+};
 
 const app = document.querySelector("#app");
 const canvas = document.createElement("canvas");
@@ -76,10 +86,24 @@ preload([...files]).then(({ failed }) => {
 });
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (game.screen !== "home") return;
   const rect = canvas.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
+  const px = event.clientX - rect.left;
+  const py = event.clientY - rect.top;
+  if (game.screen === "ride" && game.ride) {
+    for (const hit of game.starHits || []) {
+      if (Math.hypot(px - hit.x, py - hit.y) <= hit.r + 12) {
+        if (collectStar(game.ride, save, hit.star)) {
+          sfx.collect(save);
+          speak(String(game.ride.starCount), save);
+        }
+        return;
+      }
+    }
+    return;
+  }
+  if (game.screen !== "home") return;
+  const x = px;
+  const y = py;
   const sun = game.sun;
   if (sun && Math.hypot(x - sun.x, y - sun.y) <= sun.r + 10) {
     sfx.pop(save);
@@ -102,27 +126,63 @@ let last = performance.now();
 let puffWait = 0;
 const ctx = canvas.getContext("2d", { alpha: false });
 
+const paintSamples = [];
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  game.t += still ? 0 : dt;
-  if (!still && document.visibilityState !== "hidden") {
-    const speed = 78;
-    game.cam += speed * dt;
-    game.dist += speed * dt;
+  const riding = game.screen === "ride" && game.ride;
+  if (!still) game.t += dt;
+  if (riding && game.ride.state === "run" && !still) {
+    const event = updateRide(game.ride, dt);
+    if (event?.collected) noteCollected(game.ride, save, event.collected);
+    if (event?.arrived?.end) {
+      const summary = finishRide(game.ride, save);
+      game.showResults(summary);
+    } else if (event?.arrived) {
+      const question = openQuestion(game.ride);
+      game.showQuestion(question, event.arrived.name);
+    }
+  } else if (!riding && !still && document.visibilityState !== "hidden") {
+    game.cam += 78 * dt;
+    game.dist += 78 * dt;
+  }
+  const moving = riding ? game.ride.state === "run" && !game.ride.userStop : !still;
+  if (moving && game.stack) {
     puffWait -= dt;
-    if (puffWait <= 0 && game.stack) {
+    if (puffWait <= 0) {
       puffWait = 0.42;
       emitPuff(game.smoke, game.stack[0], game.stack[1], game.view ? game.view.scale : 1);
     }
-    stepSmoke(game.smoke, dt, game.view ? game.view.scale : 1);
   }
+  stepSmoke(game.smoke, dt, game.view ? game.view.scale : 1);
   const view = resizeCanvas(canvas);
+  const paintedAt = performance.now();
   paintFrame(ctx, view, game);
+  paintSamples.push(performance.now() - paintedAt);
+  if (paintSamples.length > 90) paintSamples.shift();
+  if (game.syncCab) game.syncCab();
   requestAnimationFrame(frame);
 }
 
 requestAnimationFrame(frame);
+
+const shotRide = { spring: 0, summer: 4, fall: 8, winter: 12, night: 16 }[params.get("season")];
+if (shotRide != null) {
+  game.shotQuestion = true;
+  game.rideIndex = shotRide;
+  game.go("ride");
+}
+
+if (params.has("bench")) {
+  const types = ["box", "hopper", "tank", "coach", "log", "stock", "mail", "flat", "fruit", "circus"];
+  game.benchSave = {
+    engine: "bigboy",
+    engines: { bigboy: { color: "gray", shine: 3 } },
+    cars: types.map((type) => ({ type, color: "red", shine: 3, wheel: "gold" })),
+    caboose: null,
+  };
+  window.__WSA.bench = true;
+}
 
 const greeting = save.name ? `All aboard, Engineer ${save.name}!` : "All aboard, Engineer!";
 if (navigator.userActivation && navigator.userActivation.hasBeenActive) speak(greeting, save);
