@@ -204,8 +204,8 @@ function paintLandmarks(ctx, cam, width, gy, scale, season, night) {
     if (!art || !imageReady(rec)) continue;
     const hh = mark.lift * scale;
     const ww = (hh * art.w) / art.h;
-    const x0 = mark.screenX - ww / 2;
-    if (x0 > width + 40 || x0 + ww < -40) continue;
+    const x0 = mark.worldX - cam * LAY.parallax.hills - ww / 2;
+    if (x0 > width + 80 || x0 + ww < -80) continue;
     ctx.drawImage(rec.img, x0, gy - 26 * scale - hh, ww, hh);
   }
 }

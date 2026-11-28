@@ -75,16 +75,17 @@ export function sceneryNear(cam, viewWidth, season = "spring", night = false) {
 
 export function landmarksNear(cam, viewWidth, season = "spring", night = false) {
   const out = [];
-  const spacing = 1150;
-  const parallax = LAY.parallax.landmarks;
-  const off = cam * parallax;
-  for (let k = Math.floor((off - 700) / spacing); k <= Math.floor((off + viewWidth + 700) / spacing); k++) {
-    if (hash(k * 3.1 + 1) < 0.35) continue;
-    const keys = night ? manifest.mountains.background.night : manifest.mountains.background[season] || manifest.mountains.background.spring;
+  const spacing = 1600;
+  const off = cam * LAY.parallax.hills;
+  const keys = night ? manifest.mountains.background.night : manifest.mountains.background[season] || manifest.mountains.background.spring;
+  const first = Math.floor((off - 900) / spacing);
+  const last = Math.floor((off + viewWidth + 900) / spacing);
+  for (let k = first; k <= last; k++) {
+    if (hash(k * 3.1 + 1) < 0.2) continue;
     out.push({
-      screenX: k * spacing + hash(k + 0.5) * 400 - off,
-      key: keys[Math.floor(hash(k + 7) * keys.length)],
-      lift: 150 + hash(k + 3) * 70,
+      worldX: k * spacing + Math.floor(hash(k + 0.5) * 180),
+      key: keys[Math.floor(hash(k + 7) * keys.length) % keys.length],
+      lift: 170 + hash(k + 3) * 40,
     });
   }
   return out;
