@@ -1,5 +1,7 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
 import { imageReady, loadImage } from "./assets.js";
+import { paintedCar } from "./recolor.js";
+import { paintShine } from "./shine.js";
 import { INK, roundRect } from "./util.js";
 
 const WHEELS = manifest.wheels;
@@ -55,7 +57,7 @@ function drawWheels(ctx, car, x0, lengthUnits, gy, unit, dist) {
   }
 }
 
-function drawCar(ctx, car, x0, gy, unit, dist) {
+function drawCar(ctx, car, x0, gy, unit, dist, time) {
   const art = manifest.carArt[car.type];
   const len = (art ? art.len : 100) * unit;
   if (!art) {
@@ -67,13 +69,17 @@ function drawCar(ctx, car, x0, gy, unit, dist) {
   const dx = x0 - 6 * unit;
   const dy = gy - 19 * unit - art.fb * unit;
   drawWheels(ctx, car, dx + art.bl * unit, art.L, gy, unit, dist);
+  const colored = paintedCar(car.type, car.color);
   const rec = loadImage(art.file);
-  if (imageReady(rec)) ctx.drawImage(rec.img, dx, dy, dw, dh);
-  else fallbackBody(ctx, dx, dy, dw, dh, manifest.colors[car.color] || manifest.colors[art.nat]);
+  const source = colored || (imageReady(rec) ? rec.img : null);
+  if (source) {
+    ctx.drawImage(source, dx, dy, dw, dh);
+    paintShine(ctx, source, dx, dy, dw, dh, art.roof, car.shine || 0, time, unit, car.type);
+  } else fallbackBody(ctx, dx, dy, dw, dh, manifest.colors[car.color] || manifest.colors[art.nat]);
   return { x0: dx, x1: dx + dw, y0: dy, y1: gy + 4, type: car.type, color: car.color, name: car.type === "caboose" ? "Caboose" : manifest.cars[car.type]?.name };
 }
 
-function drawEngine(ctx, id, conf, fx, gy, unit, dist) {
+function drawEngine(ctx, id, conf, fx, gy, unit, dist, time) {
   const spec = manifest.engines[id];
   if (spec.kind === "legend") {
     const art = manifest.legendArt[spec.art];
@@ -85,8 +91,12 @@ function drawEngine(ctx, id, conf, fx, gy, unit, dist) {
     const rec = loadImage(spec.file);
     if (imageReady(rec)) ctx.drawImage(rec.img, dx, dy, dw, dh);
     else fallbackBody(ctx, fx - spec.len * unit, gy - 80 * unit, spec.len * unit, 70 * unit, "#2b3350");
-    const stack = art.stack ? [dx + art.stack[0] * dw, dy + art.stack[1] * dh] : null;
-    return { x0: dx, x1: dx + dw, y0: dy, y1: gy + 4, name: spec.name, stack };
+    const at = (pair) => (pair ? [dx + pair[0] * dw, dy + pair[1] * dh] : null);
+    const stack = at(art.stack);
+    return {
+      x0: dx, x1: dx + dw, y0: dy, y1: gy + 4, name: spec.name, stack,
+      legend: { fx: spec.fx, stack, fx1: at(art.fx1), fx2: at(art.fx2) },
+    };
   }
   const art = manifest.engArt[id];
   const dw = spec.len * unit;
@@ -94,8 +104,10 @@ function drawEngine(ctx, id, conf, fx, gy, unit, dist) {
   const dx = fx - dw;
   const dy = gy + unit - dh;
   const rec = loadImage(spec.file);
-  if (imageReady(rec)) ctx.drawImage(rec.img, dx, dy, dw, dh);
-  else fallbackBody(ctx, dx, dy, dw, dh, manifest.colors[conf.color] || "#e53935");
+  if (imageReady(rec)) {
+    ctx.drawImage(rec.img, dx, dy, dw, dh);
+    paintShine(ctx, rec.img, dx, dy, dw, dh, art.roof, conf.shine || 0, time, unit, id);
+  } else fallbackBody(ctx, dx, dy, dw, dh, manifest.colors[conf.color] || "#e53935");
   const stack = art.pts && art.pts.stack ? [dx + art.pts.stack[0] * dw, dy + art.pts.stack[1] * dh] : [dx + dw * 0.7, dy];
   return { x0: dx, x1: fx, y0: dy, y1: gy + 4, name: spec.name, color: conf.color, stack, dist };
 }
@@ -104,7 +116,7 @@ function drawEngine(ctx, id, conf, fx, gy, unit, dist) {
  * Draw the saved train facing right. Hit boxes match the sprites that were painted.
  * `fx` is the nose. Cars trail to the left. Returns hits and the smoke point.
  */
-export function drawTrain(ctx, save, fx, gy, scale, dist, hop = 0) {
+export function drawTrain(ctx, save, fx, gy, scale, dist, hop = 0, time = 0) {
   const { engine, cars } = consist(save);
   const spec = manifest.engines[engine];
   const unit = scale * (spec.size || 1);
@@ -121,13 +133,48 @@ export function drawTrain(ctx, save, fx, gy, scale, dist, hop = 0) {
   ctx.save();
   if (hop) ctx.translate(0, -hop);
   for (let i = placed.length - 1; i >= 0; i--) {
-    const box = drawCar(ctx, placed[i].car, placed[i].x0, gy, scale, dist);
-    hits.push({ kind: "car", ...box });
+    const box = drawCar(ctx, placed[i].car, placed[i].x0, gy, scale, dist, time + i * 0.17);
+    hits.push({ kind: "car", index: i, ...box });
   }
-  const engineBox = drawEngine(ctx, engine, conf, fx, gy, unit, dist);
+  const engineBox = drawEngine(ctx, engine, conf, fx, gy, unit, dist, time);
   hits.push({ kind: "engine", ...engineBox });
   ctx.restore();
-  return { hits, stack: engineBox.stack, nose: fx, tail: cursor };
+  return { hits, stack: engineBox.stack, legend: engineBox.legend || null, nose: fx, tail: cursor };
+}
+
+export function paintThumb(canvas, piece) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = canvas.clientWidth || 150;
+  const h = canvas.clientHeight || 78;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#d7ecb8";
+  ctx.fillRect(0, h * 0.62, w, h);
+  ctx.fillStyle = "#7d8696";
+  ctx.fillRect(0, h - 12, w, 4);
+  let ready = false;
+  if (piece.kind === "engine") {
+    const spec = manifest.engines[piece.id];
+    const rec = loadImage(spec.file);
+    ready = imageReady(rec);
+    const unit = Math.min((w - 10) / spec.len, (h - 16) / (spec.hU || 100));
+    if (piece.locked) ctx.globalAlpha = 0.4;
+    drawEngine(ctx, piece.id, piece.conf, w - 4, h - 6, unit, 0, 0);
+    ctx.globalAlpha = 1;
+  } else {
+    const art = manifest.carArt[piece.car.type];
+    const file = art ? art.file : "";
+    ready = file ? imageReady(loadImage(file)) : false;
+    const len = art ? art.len : 100;
+    const unit = Math.min((w - 12) / len, (h - 16) / 78);
+    if (piece.locked) ctx.globalAlpha = 0.4;
+    drawCar(ctx, piece.car, 6, h - 6, unit, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  return ready;
 }
 
 export function engineLabel(save) {

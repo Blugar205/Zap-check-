@@ -1,6 +1,7 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
 import { preload } from "./assets.js";
 import { createSmoke, emitPuff, stepSmoke } from "./effects.js";
+import { emitLegend, stepLegend } from "./legend.js";
 import { HOME_FILES, paintFrame, resizeCanvas } from "./renderer.js";
 import { collectStar, finishRide, noteCollected, openQuestion, stepWorld, updateRide } from "./ride.js";
 import { loadSave } from "./save.js";
@@ -28,6 +29,8 @@ const game = {
   sun: null,
   stack: null,
   smoke: createSmoke(),
+  legendFx: [],
+  legend: null,
   hopUntil: 0,
   rideIndex: save.unlocked || 0,
   go(next) {
@@ -69,8 +72,11 @@ document.body.dataset.screen = "home";
 
 const files = new Set(HOME_FILES);
 const train = consist(save);
-const engine = manifest.engines[train.engine];
-if (engine) files.add(engine.file);
+for (const spec of Object.values(manifest.engines)) files.add(spec.file);
+for (const art of Object.values(manifest.carArt)) {
+  if (art.file) files.add(art.file);
+  if (art.mask) files.add(art.mask);
+}
 for (const car of train.cars) {
   const art = manifest.carArt[car.type];
   if (art) files.add(art.file);
@@ -89,6 +95,16 @@ canvas.addEventListener("pointerdown", (event) => {
   const rect = canvas.getBoundingClientRect();
   const px = event.clientX - rect.left;
   const py = event.clientY - rect.top;
+  if (game.screen === "yard") {
+    for (const hit of game.hits || []) {
+      if (px >= hit.x0 && px <= hit.x1 && py >= hit.y0 && py <= hit.y1) {
+        sfx.pop(save);
+        if (game.pickTrain) game.pickTrain(hit);
+        return;
+      }
+    }
+    return;
+  }
   if (game.screen === "ride" && game.ride) {
     for (const hit of game.starHits || []) {
       if (Math.hypot(px - hit.x, py - hit.y) <= hit.r + 12) {
@@ -193,10 +209,15 @@ function frame(now) {
     puffWait -= dt;
     if (puffWait <= 0) {
       puffWait = 0.42;
-      emitPuff(game.smoke, game.stack[0], game.stack[1], game.view ? game.view.scale : 1);
+      const puffSave = game.benchSave || save;
+      emitPuff(game.smoke, game.stack[0], game.stack[1], game.view ? game.view.scale : 1, puffSave.smoke || "plain");
     }
   }
   stepSmoke(game.smoke, dt, game.view ? game.view.scale : 1);
+  const shown = game.benchSave || save;
+  const spec = manifest.engines[shown.engine];
+  if (game.legend && spec && spec.kind === "legend") emitLegend(game.legendFx, spec, game.legend, dt, game.view ? game.view.scale : 1);
+  stepLegend(game.legendFx, dt);
   const view = resizeCanvas(canvas);
   const paintedAt = performance.now();
   paintFrame(ctx, view, game);
@@ -220,6 +241,31 @@ if (feature) {
   game.shotQuestion = true;
   game.rideIndex = shotRide;
   game.go("ride");
+}
+
+const yardShot = params.get("yard");
+if (yardShot) {
+  if (yardShot === "shine") {
+    const types = ["box", "hopper", "tank", "coach", "log", "stock", "mail", "flat", "fruit", "circus"];
+    game.benchSave = {
+      engine: "bigboy",
+      engines: { bigboy: { color: "gray", shine: 3 } },
+      cars: types.map((type) => ({ type, color: "red", shine: 3, wheel: "gold" })),
+      caboose: { on: true, color: "red", shine: 3, wheel: "gold" },
+      smoke: "rainbow",
+      horn: "classic",
+    };
+  } else if (manifest.engines[yardShot]) {
+    game.benchSave = {
+      engine: yardShot,
+      engines: { [yardShot]: { color: "legend", shine: 0 } },
+      cars: [{ type: "box", color: "blue", shine: 1, wheel: "" }],
+      caboose: { on: true, color: "red", shine: 0, wheel: "" },
+      smoke: "plain",
+      horn: "auto",
+    };
+  }
+  game.go("yard");
 }
 
 if (params.has("bench")) {

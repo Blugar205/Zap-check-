@@ -1,6 +1,7 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
 import { blit, imageReady, loadImage } from "./assets.js";
 import { drawSmoke } from "./effects.js";
+import { drawLegend } from "./legend.js";
 import { drawTrain } from "./train.js";
 import { INK } from "./util.js";
 import { clipSlice, paintGroundCut, paintLevelBack, paintLevelFront, seasonSlices } from "./scenery.js";
@@ -200,7 +201,9 @@ function paintLandmarks(ctx, cam, width, gy, scale, season, night) {
     if (!art || !imageReady(rec)) continue;
     const hh = mark.lift * scale;
     const ww = (hh * art.w) / art.h;
-    ctx.drawImage(rec.img, mark.screenX - ww / 2, gy - 26 * scale - hh, ww, hh);
+    const x0 = mark.screenX - ww / 2;
+    if (x0 < -16 || x0 > width - 40) continue;
+    ctx.drawImage(rec.img, x0, gy - 26 * scale - hh, ww, hh);
   }
 }
 
@@ -261,7 +264,7 @@ function paintOneGround(ctx, width, height, geom, cam, season) {
   }
 }
 
-function paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale) {
+function paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale, time) {
   const slices = level ? seasonSlices(level, cam, width) : [{ season, x0: 0, x1: width, alpha: 1 }];
   const drawGround = () => {
     for (const slice of slices) {
@@ -279,7 +282,7 @@ function paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale
     paintOneTrack(ctx, width, geom, cam, slice.season);
     ctx.restore();
   }
-  if (level && level.bridges && level.bridges.length) paintGroundCut(ctx, level, cam, geom, scale, width, height, drawGround);
+  if (level && level.bridges && level.bridges.length) paintGroundCut(ctx, level, cam, geom, scale, width, height, drawGround, time);
   else drawGround();
 }
 
@@ -321,7 +324,38 @@ function paintSkyStars(ctx, stars, cam, gy, scale, time) {
   return hits;
 }
 
+function paintYardStage(ctx, view, game) {
+  const { width, height, scale } = layoutViewport(view.width, view.height);
+  const gy = Math.round(height * 0.32);
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  const sky = ctx.createLinearGradient(0, 0, 0, gy);
+  sky.addColorStop(0, "#8fd0f2");
+  sky.addColorStop(1, "#e7f6c9");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#7fbe58";
+  ctx.fillRect(0, gy - 18 * scale, width, height);
+  ctx.fillStyle = "#6d4b33";
+  for (let x = 0; x < width; x += 22) ctx.fillRect(x, gy - 2, 12 * scale, 7 * scale);
+  ctx.fillStyle = "#7d8696";
+  ctx.fillRect(0, gy - 6 * scale, width, 5 * scale);
+  ctx.fillStyle = "#e4e9f0";
+  ctx.fillRect(0, gy - 6 * scale, width, 1.6 * scale);
+  const drawSave = game.benchSave || game.save;
+  const train = drawTrain(ctx, drawSave, width * 0.72, gy, Math.min(scale, 0.9), game.dist, 0, game.t);
+  if (train.stack) drawSmoke(ctx, game.smoke);
+  if (game.legendFx && game.legendFx.length) drawLegend(ctx, game.legendFx, scale);
+  game.legend = train.legend;
+  game.hits = train.hits;
+  game.stack = train.stack;
+  game.view = { width, height, scale, gy, rail: gy, fx: width * 0.72, cam: 0 };
+}
+
 export function paintFrame(ctx, view, game) {
+  if (game.screen === "yard") {
+    paintYardStage(ctx, view, game);
+    return;
+  }
   const riding = game.screen === "ride" && game.ride;
   const season = riding ? game.ride.season : "spring";
   const night = riding ? !!game.ride.night : false;
@@ -342,12 +376,12 @@ export function paintFrame(ctx, view, game) {
   paintHills(ctx, width, geom, cam, season, level);
   const levelHits = level ? paintLevelBack(ctx, level, cam, geom, scale, width, height, game.t) : [];
   if (!level) paintTreesAndHouses(ctx, cam, width, gy - 18 * scale, scale, season, night);
-  paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale);
+  paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale, game.t);
 
   const drawSave = game.benchSave || game.save;
   const dist = riding ? game.ride.dist : game.dist;
   const hop = game.hopUntil && game.t < game.hopUntil ? Math.sin(((game.hopUntil - game.t) / 0.45) * Math.PI) * 12 * scale : 0;
-  const train = drawTrain(ctx, drawSave, fx, gy, scale, dist, hop);
+  const train = drawTrain(ctx, drawSave, fx, gy, scale, dist, hop, game.t);
   if (train.stack) drawSmoke(ctx, game.smoke);
   if (night) {
     ctx.fillStyle = "rgba(8,14,48,0.42)";
@@ -374,6 +408,8 @@ export function paintFrame(ctx, view, game) {
     }
   }
   const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t);
+  if (game.legendFx && game.legendFx.length) drawLegend(ctx, game.legendFx, scale);
+  game.legend = train.legend;
   game.hits = train.hits;
   game.worldHits = levelHits.concat(frontHits);
   game.starHits = starHits;

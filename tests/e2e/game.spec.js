@@ -183,7 +183,24 @@ test("cab stays round on a phone, and the world shows tunnel, bridge, crossing, 
   const card = await page.locator("#qCard").boundingBox();
   const rail = await page.evaluate(() => window.__WSA.view.rail);
   expect(card.y + card.height).toBeLessThan(rail - 8);
+  const map = await page.locator(".ride-back").boundingBox();
+  expect(map.width).toBeGreaterThanOrEqual(64);
+  expect(map.x + map.width).toBeLessThanOrEqual(card.x + 8);
   await page.screenshot({ path: "tests/screenshots/cab_phone_portrait.png" });
+
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto("/?season=spring");
+  await ready(page, { plate: false });
+  const wideDial = await page.locator(".dial").boundingBox();
+  expect(wideDial.x).toBeGreaterThanOrEqual(0);
+  expect(wideDial.y + wideDial.height).toBeLessThanOrEqual(820);
+  const throttle = await page.locator(".throttle").boundingBox();
+  expect(throttle.width).toBeLessThan(260);
+  const critter = await page.locator(".critter").first().boundingBox();
+  expect(critter.height).toBeGreaterThanOrEqual(40);
+  const knob = await page.locator("#cThrottle").boundingBox();
+  expect(knob.height).toBeGreaterThanOrEqual(64);
+  await page.screenshot({ path: "tests/screenshots/cab_tablet_landscape.png" });
 
   for (const feature of ["tunnel", "bridge", "crossing", "gate", "night"]) {
     for (const [width, height, name] of viewports) {
@@ -194,5 +211,47 @@ test("cab stays round on a phone, and the world shows tunnel, bridge, crossing, 
       await page.screenshot({ path: `tests/screenshots/${feature}_${name}.png` });
     }
   }
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("the train yard shows engines, a legendary effect, and a shined train", async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  for (const [width, height, name] of viewports) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/?yard=1");
+    await ready(page, { plate: false });
+    await expect(page.locator("#yard")).toBeVisible();
+    await expect(page.locator(".yard-tab")).toHaveCount(6);
+    await page.waitForTimeout(700);
+    if (name === "phone_portrait" || name === "tablet_landscape") {
+      await page.screenshot({ path: `tests/screenshots/yard_${name}.png` });
+    }
+  }
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto("/?yard=fireball");
+  await ready(page, { plate: false });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "tests/screenshots/yard_legend_tablet_landscape.png" });
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto("/?yard=shine");
+  await ready(page, { plate: false });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "tests/screenshots/yard_shine_tablet_landscape.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?yard=shine");
+  await ready(page, { plate: false });
+  await page.screenshot({ path: "tests/screenshots/yard_shine_phone_portrait.png" });
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.goto("/?bench=1");
+  await ready(page);
+  await page.waitForFunction(() => window.__WSA.paintMs() > 0);
+  await page.waitForTimeout(400);
+  const ms = await page.evaluate(() => window.__WSA.paintMs());
+  expect(ms).toBeLessThan(12);
   expect(errors, errors.join("\n")).toEqual([]);
 });
