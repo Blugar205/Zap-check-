@@ -1,6 +1,8 @@
 import { sfx } from "../audio.js";
 import { el } from "../dom.js";
+import { burst } from "../effects.js";
 import { speak } from "../speech.js";
+import { flyCoins } from "../coins.js";
 
 export function mountResults(root, game) {
   const title = el("h2", { class: "res-title", text: "Great driving!" });
@@ -36,6 +38,11 @@ export function mountResults(root, game) {
     next.hidden = !(game.ride && game.ride.index + 1 < 20 && game.ride.index + 1 <= game.save.unlocked);
     screen.hidden = false;
     const starWord = summary.stars === 1 ? "star" : "stars";
+    sfx.jingle(game.save);
+    const view = game.view || { width: 800, height: 500 };
+    burst(game.fest, view.width * 0.5, view.height * 0.28, 28, "confetti");
+    burst(game.fest, view.width * 0.5, view.height * 0.28, 16, "star");
+    flyCoins(view.width * 0.5, view.height * 0.34, Math.min(6, summary.earned));
     speak(`You earned ${summary.stars} ${starWord}!`, game.save);
   };
 }

@@ -125,11 +125,8 @@ function ticketSpeech(n) {
 
 function wireFullscreen(button, game) {
   const root = document.documentElement;
-  const request = root.requestFullscreen || root.webkitRequestFullscreen;
-  if (!request) {
-    button.hidden = true;
-    return;
-  }
+  const request = root.requestFullscreen || root.webkitRequestFullscreen || root.webkitEnterFullscreen;
+  const fallback = "Full screen needs the Home Screen icon on this iPad. Add the page, then open it from the icon.";
   const sync = () => {
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
     button.textContent = on ? "Exit full screen" : "Full screen";
@@ -138,15 +135,24 @@ function wireFullscreen(button, game) {
   button.addEventListener("click", async () => {
     sfx.pop(game.save);
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!request && !on) {
+      button.textContent = "Add to Home Screen";
+      speak(fallback, game.save);
+      return;
+    }
     try {
       if (on) {
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        await exit.call(document);
-      } else await request.call(root, { navigationUI: "hide" });
+        if (exit) await exit.call(document);
+      } else if (request) {
+        const result = request.call(root, { navigationUI: "hide" });
+        if (result && result.catch) await result;
+      }
       sync();
       speak(button.textContent === "Exit full screen" ? "Full screen!" : "Back to the window.", game.save);
     } catch {
-      speak("Full screen is blocked here.", game.save);
+      button.textContent = "Add to Home Screen";
+      speak(fallback, game.save);
     }
   });
   document.addEventListener("fullscreenchange", sync);

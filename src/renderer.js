@@ -1,6 +1,6 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
 import { blit, imageReady, loadImage } from "./assets.js";
-import { drawSmoke } from "./effects.js";
+import { drawBits, drawSmoke } from "./effects.js";
 import { drawLegend } from "./legend.js";
 import { drawTrain } from "./train.js";
 import { INK } from "./util.js";
@@ -429,6 +429,7 @@ export function paintFrame(ctx, view, game) {
   }
   const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t);
   if (game.legendFx && game.legendFx.length) drawLegend(ctx, game.legendFx, scale);
+  if (game.fest && game.fest.length) drawBits(ctx, game.fest);
   game.legend = train.legend;
   game.hits = train.hits;
   game.worldHits = levelHits.concat(frontHits);

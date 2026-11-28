@@ -32,6 +32,10 @@ const html = `<!DOCTYPE html>
 <meta name="theme-color" content="#bfe6ff">
 <title>Whistle Stop Academy</title>
 <link rel="icon" href="assets/ui/logo.webp">
+<link rel="apple-touch-icon" href="assets/ui/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Whistle Stop">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Bitter:wght@800&family=Lilita+One&display=swap" rel="stylesheet">
@@ -50,6 +54,15 @@ ${js}
 `;
 
 fs.writeFileSync(path.join(outDir, "index.html"), html);
+fs.writeFileSync(path.join(outDir, "manifest.webmanifest"), `${JSON.stringify({
+  name: "Whistle Stop Academy",
+  short_name: "Whistle Stop",
+  start_url: "./",
+  display: "fullscreen",
+  background_color: "#bfe6ff",
+  theme_color: "#1b2747",
+  icons: [{ src: "assets/ui/apple-touch-icon.png", sizes: "180x180", type: "image/png", purpose: "any" }],
+}, null, 2)}\n`);
 fs.cpSync(path.join(root, "assets"), path.join(outDir, "assets"), { recursive: true });
 const bytes = fs.statSync(path.join(outDir, "index.html")).size;
 const art = fs.readdirSync(path.join(outDir, "assets"), { recursive: true }).filter((name) => String(name).endsWith(".webp")).length;

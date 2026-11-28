@@ -198,7 +198,17 @@ export function mountYard(root, game) {
       render();
     } }));
     grid.append(cab);
+    const pendingArt = new Set(["crane", "dino", "rocket"]);
     for (const [id, spec] of Object.entries(manifest.cars)) {
+      if (pendingArt.has(id)) {
+        const node = card([
+          el("div", { class: "thumb placeholder", text: "Soon" }),
+          el("div", { class: "yname", text: spec.name }),
+        ], "locked");
+        node.append(el("button", { class: "mini", type: "button", text: "Locked", onclick: () => speak("That car is still being painted.", save) }));
+        grid.append(node);
+        continue;
+      }
       const open = save.unlocked >= spec.unlock;
       const node = card([
         thumb({ kind: "car", car: { type: id, color: spec.color, shine: 0, wheel: "" }, locked: !open }),

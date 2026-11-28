@@ -1,6 +1,6 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
 import { imageReady, loadImage } from "./assets.js";
-import { INK, clamp, drawSceneEmoji, roundRect } from "./util.js";
+import { INK, clamp, drawSceneEmoji, hash, roundRect } from "./util.js";
 
 const LAY = manifest.layers;
 const TUNNEL = manifest.mountains.tunnel;
@@ -349,27 +349,50 @@ export function bridgeSpans(level, cam, width) {
 
 export function paintRivers(ctx, spans, geom, scale, height, time) {
   const top = railLine(geom) + 4 * scale;
+  const flare = 96 * scale;
   for (const span of spans) {
     ctx.save();
     riverPath(ctx, span.a, span.b, top, height, scale);
     ctx.clip();
     const water = ctx.createLinearGradient(0, top, 0, height);
-    water.addColorStop(0, "#d7f4ff");
-    water.addColorStop(0.2, "#7ec8ea");
-    water.addColorStop(0.55, "#2f8ec4");
-    water.addColorStop(1, "#143e5c");
+    water.addColorStop(0, "#e9f8ff");
+    water.addColorStop(0.12, "#9ed8f2");
+    water.addColorStop(0.4, "#3aa0d4");
+    water.addColorStop(0.72, "#1d6fa3");
+    water.addColorStop(1, "#0e3d5c");
     ctx.fillStyle = water;
-    ctx.fillRect(span.a - 160 * scale, top, span.b - span.a + 320 * scale, height - top + 24);
-    ctx.strokeStyle = "rgba(255,255,255,0.5)";
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 8; i++) {
-      const rx = span.a + ((i * 53 + time * 18) % Math.max(24, span.b - span.a));
-      const ry = top + 22 * scale + (i % 4) * 18 * scale;
+    ctx.fillRect(span.a - 180 * scale, top, span.b - span.a + 360 * scale, height - top + 24);
+    for (let i = 0; i < 36; i++) {
+      const fx = hash(span.a * 0.01 + i * 1.7);
+      const fy = hash(span.b * 0.01 + i * 2.3);
+      const y = top + 10 * scale + fy * Math.max(20, height - top - 16);
+      const widen = ((y - top) / Math.max(1, height - top)) * flare;
+      const x = span.a - widen + fx * (span.b - span.a + widen * 2);
+      ctx.fillStyle = fy < 0.25 ? "rgba(255,255,255,0.55)" : "rgba(8,40,70,0.18)";
       ctx.beginPath();
-      ctx.moveTo(rx, ry);
-      ctx.quadraticCurveTo(rx + 12 * scale, ry - 3 * scale, rx + 26 * scale, ry);
+      ctx.ellipse(x, y, (3 + fx * 8) * scale, 1.6 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 10; i++) {
+      const t = (i + 0.5) / 10;
+      const y = top + (height - top) * t;
+      const widen = t * flare;
+      const drift = Math.sin(time * 1.4 + i) * 6 * scale;
+      ctx.beginPath();
+      ctx.moveTo(span.a - widen + 6 * scale, y + drift);
+      ctx.quadraticCurveTo(span.a - widen + 16 * scale, y - 3 * scale, span.a - widen + 28 * scale, y + drift);
+      ctx.moveTo(span.b + widen - 28 * scale, y - drift);
+      ctx.quadraticCurveTo(span.b + widen - 14 * scale, y - 4 * scale, span.b + widen - 4 * scale, y - drift);
       ctx.stroke();
     }
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.2;
+    riverPath(ctx, span.a, span.b, top, height, scale);
+    ctx.stroke();
     ctx.restore();
   }
 }
@@ -424,22 +447,45 @@ function paintWaitingCar(ctx, x, y, scale, emoji) {
   return { x0: x - w / 2, x1: x + w / 2, y0: y - h * 0.9, y1: y + h * 0.55 };
 }
 
-function paintRoad(ctx, x, top, bot, scale) {
+function roadPath(ctx, x, top, bot, scale) {
   const half = 26 * scale;
   const spread = 18 * scale;
-  const road = ctx.createLinearGradient(x, top, x, bot);
-  road.addColorStop(0, "#c5ccd4");
-  road.addColorStop(1, "#6e757f");
   ctx.beginPath();
   ctx.moveTo(x - half, top);
   ctx.lineTo(x + half, top);
   ctx.lineTo(x + half + spread, bot);
   ctx.lineTo(x - half - spread, bot);
   ctx.closePath();
+}
+
+function paintRoad(ctx, x, top, bot, scale) {
+  const half = 26 * scale;
+  const spread = 18 * scale;
+  ctx.save();
+  roadPath(ctx, x, top, bot, scale);
+  const road = ctx.createLinearGradient(x - half, 0, x + half, 0);
+  road.addColorStop(0, "#8d8578");
+  road.addColorStop(0.18, "#6e7278");
+  road.addColorStop(0.5, "#5a5e66");
+  road.addColorStop(0.82, "#6e7278");
+  road.addColorStop(1, "#8d8578");
   ctx.fillStyle = road;
   ctx.fill();
+  ctx.clip();
+  for (let i = 0; i < 48; i++) {
+    const fx = hash(x * 0.02 + i * 1.3);
+    const fy = hash(i * 4.1 + 2);
+    const y = top + fy * (bot - top);
+    const widen = ((y - top) / Math.max(1, bot - top)) * spread;
+    const px = x - half - widen + fx * (half * 2 + widen * 2);
+    const shoulder = fx < 0.16 || fx > 0.84;
+    ctx.fillStyle = shoulder ? "rgba(214,196,160,0.85)" : "rgba(255,255,255,0.16)";
+    ctx.fillRect(px, y, (shoulder ? 3.2 : 1.6) * scale, (shoulder ? 2.2 : 1.2) * scale);
+  }
+  ctx.restore();
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
+  roadPath(ctx, x, top, bot, scale);
   ctx.stroke();
   ctx.strokeStyle = "#f6d32b";
   ctx.lineWidth = 3 * scale;
@@ -463,7 +509,7 @@ function paintRailsOver(ctx, x, geom, scale) {
 }
 
 function paintCrossbuck(ctx, x, geom, scale) {
-  const postX = x - 108 * scale;
+  const postX = x - 220 * scale;
   const rail = railLine(geom);
   ctx.fillStyle = "#f7f4ee";
   ctx.fillRect(postX - 3 * scale, rail - 86 * scale, 6 * scale, 96 * scale);

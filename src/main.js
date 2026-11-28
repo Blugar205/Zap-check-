@@ -1,6 +1,6 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
 import { preload } from "./assets.js";
-import { createSmoke, emitPuff, stepSmoke } from "./effects.js";
+import { burst, createSmoke, emitPuff, stepBits, stepSmoke } from "./effects.js";
 import { emitLegend, stepLegend } from "./legend.js";
 import { HOME_FILES, paintFrame, resizeCanvas } from "./renderer.js";
 import { collectStar, finishRide, noteCollected, openQuestion, stepWorld, updateRide } from "./ride.js";
@@ -31,12 +31,21 @@ const game = {
   smoke: createSmoke(),
   legendFx: [],
   legend: null,
+  fest: [],
   hopUntil: 0,
   rideIndex: save.unlocked || 0,
   go(next) {
     game.screen = next;
     window.__WSA.screen = next;
     document.body.dataset.screen = next;
+    const tapped = navigator.userActivation && navigator.userActivation.hasBeenActive;
+    const iris = document.getElementById("iris");
+    if (iris && tapped) {
+      iris.classList.remove("go");
+      void iris.offsetWidth;
+      iris.classList.add("go");
+      sfx.chime(game.save);
+    }
     for (const fn of listeners) fn(next);
   },
   onScreen(fn) {
@@ -61,6 +70,9 @@ const canvas = document.createElement("canvas");
 canvas.id = "world";
 canvas.setAttribute("aria-label", "A train rolling through the countryside.");
 app.append(canvas);
+const iris = document.createElement("div");
+iris.id = "iris";
+app.append(iris);
 mountHome(app, game);
 mountMap(app, game);
 mountRide(app, game);
@@ -192,11 +204,18 @@ function frame(now) {
   if (riding) stepWorld(game.ride, dt, game.t);
   if (riding && game.ride.state === "run" && !still) {
     const event = updateRide(game.ride, dt);
-    if (event?.collected) noteCollected(game.ride, save, event.collected);
+    if (event?.collected) {
+      noteCollected(game.ride, save, event.collected);
+      sfx.collect(save);
+    }
     if (event?.arrived?.end) {
+      sfx.brake(save);
+      sfx.bell(save);
       const summary = finishRide(game.ride, save);
       game.showResults(summary);
     } else if (event?.arrived) {
+      sfx.brake(save);
+      sfx.bell(save);
       const question = openQuestion(game.ride, save);
       game.showQuestion(question, event.arrived.name);
     }
@@ -214,6 +233,14 @@ function frame(now) {
     }
   }
   stepSmoke(game.smoke, dt, game.view ? game.view.scale : 1);
+  stepBits(game.fest, dt);
+  if (riding && game.ride.state === "run" && !game.ride.userStop && game.ride.v > 30) {
+    game.chugWait = (game.chugWait || 0) - dt;
+    if (game.chugWait <= 0) {
+      game.chugWait = 0.42 * (160 / Math.max(80, game.ride.v));
+      sfx.chug(save);
+    }
+  }
   const shown = game.benchSave || save;
   const spec = manifest.engines[shown.engine];
   if (game.legend && spec && spec.kind === "legend") emitLegend(game.legendFx, spec, game.legend, dt, game.view ? game.view.scale : 1);
@@ -269,6 +296,11 @@ if (yardShot) {
 }
 
 if (params.get("grown") === "1") game.go("grown");
+if (params.get("celebrate") === "1") {
+  requestAnimationFrame(() => {
+    game.showResults({ stars: 3, earned: 8, starCount: 4, firstTry: 2, asked: 2 });
+  });
+}
 
 if (params.has("bench")) {
   const types = ["box", "hopper", "tank", "coach", "log", "stock", "mail", "flat", "fruit", "circus"];

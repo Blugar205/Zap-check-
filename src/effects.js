@@ -17,6 +17,64 @@ export function createSmoke() {
   return [];
 }
 
+export function burst(list, x, y, count, kind) {
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + Math.random();
+    const speed = 40 + Math.random() * 90;
+    list.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 40,
+      g: kind === "star" ? 80 : 140,
+      life: 1.1 + Math.random() * 0.4,
+      max: 1.4,
+      size: kind === "star" ? 7 : 5,
+      rot: Math.random() * 6,
+      kind,
+      col: ["#ffd740", "#ff8a65", "#81c784", "#64b5f6", "#f06292", "#fff"][i % 6],
+    });
+  }
+}
+
+export function stepBits(list, dt) {
+  for (const bit of list) {
+    bit.x += bit.vx * dt;
+    bit.y += bit.vy * dt;
+    bit.vy += (bit.g || 0) * dt;
+    bit.life -= dt;
+    bit.rot += dt * 3;
+  }
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].life <= 0) list.splice(i, 1);
+}
+
+export function drawBits(ctx, list) {
+  for (const bit of list) {
+    const a = Math.max(0, bit.life / (bit.max || 1));
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.translate(bit.x, bit.y);
+    ctx.rotate(bit.rot);
+    ctx.fillStyle = bit.col;
+    ctx.strokeStyle = "#1b2747";
+    ctx.lineWidth = 1;
+    if (bit.kind === "star") {
+      ctx.beginPath();
+      ctx.moveTo(0, -bit.size);
+      ctx.lineTo(bit.size * 0.35, 0);
+      ctx.lineTo(0, bit.size);
+      ctx.lineTo(-bit.size * 0.35, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillRect(-bit.size, -bit.size * 0.4, bit.size * 2, bit.size * 0.8);
+      ctx.strokeRect(-bit.size, -bit.size * 0.4, bit.size * 2, bit.size * 0.8);
+    }
+    ctx.restore();
+  }
+}
+
 export function emitPuff(list, x, y, scale, style = "plain") {
   const puff = {
     x,

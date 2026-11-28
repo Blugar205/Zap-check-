@@ -1,4 +1,5 @@
 import { sfx } from "../audio.js";
+import { flyCoins } from "../coins.js";
 import { paintedCar } from "../recolor.js";
 import { el } from "../dom.js";
 import { replaceQuestion, solveQuestion } from "../ride.js";
@@ -112,6 +113,8 @@ export function mountQuestion(root, game) {
     if (choice.ok) {
       busy = true;
       button.classList.add("yes");
+      const box = button.getBoundingClientRect();
+      flyCoins(box.left + box.width / 2, box.top + box.height / 2, 3);
       right(choice.say);
       return;
     }

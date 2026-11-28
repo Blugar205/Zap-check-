@@ -85,7 +85,7 @@ test("an old save loads, migrates, and shows Sam's tickets", async ({ page }) =>
   expect(stored.smoke).toBe("rainbow");
   expect(stored.voiceName).toBe("Samantha (Enhanced)");
   expect(stored.sound).toBe(false);
-  expect(stored.stats.colors).toEqual({ firstTry: 8, attempts: 10 });
+  expect(stored.stats.colors).toEqual({ firstTry: 8, attempts: 10, streak: 0, missStreak: 0, band: 0, weak: [] });
   expect(stored.locos).toBeUndefined();
   await page.getByRole("button", { name: "Ride", exact: true }).click();
   await expect(page.getByRole("button", { name: /Spring Meadow, ride 1/ })).toBeVisible();
@@ -201,6 +201,15 @@ test("cab stays round on a phone, and the world shows tunnel, bridge, crossing, 
   const knob = await page.locator("#cThrottle").boundingBox();
   expect(knob.height).toBeGreaterThanOrEqual(64);
   await page.screenshot({ path: "tests/screenshots/cab_tablet_landscape.png" });
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.goto("/?celebrate=1");
+  await ready(page, { plate: false });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "tests/screenshots/celebrate_tablet_landscape.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await ready(page, { plate: true });
+  await page.screenshot({ path: "tests/screenshots/home_phone_portrait.png" });
 
   for (const feature of ["tunnel", "bridge", "crossing", "gate", "night"]) {
     for (const [width, height, name] of viewports) {

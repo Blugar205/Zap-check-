@@ -80,6 +80,33 @@ export const sfx = {
     if (save && save.sound === false) return;
     tone(880, 0.12, { type: "triangle", vol: 0.18 });
   },
+  click(save) {
+    if (save && save.sound === false) return;
+    tone(520, 0.05, { type: "sine", vol: 0.06, to: 740 });
+  },
+  chime(save) {
+    if (save && save.sound === false) return;
+    tone(659, 0.12, { type: "sine", vol: 0.07 });
+    tone(880, 0.16, { type: "sine", vol: 0.06, at: 0.08 });
+  },
+  chug(save) {
+    if (save && save.sound === false) return;
+    noise(0.06, { vol: 0.035, freq: 520 });
+  },
+  brake(save) {
+    if (save && save.sound === false) return;
+    noise(0.35, { vol: 0.04, freq: 900 });
+    tone(220, 0.28, { type: "sine", vol: 0.04, to: 90 });
+  },
+  bell(save) {
+    if (save && save.sound === false) return;
+    tone(1560, 0.28, { type: "sine", vol: 0.08 });
+    tone(1560, 0.22, { type: "sine", vol: 0.06, at: 0.22 });
+  },
+  jingle(save) {
+    if (save && save.sound === false) return;
+    [784, 988, 1175, 1568].forEach((freq, i) => tone(freq, 0.16, { type: "triangle", vol: 0.07, at: i * 0.07 }));
+  },
 };
 
 function noise(dur, { vol = 0.05, freq = 800, at = 0 } = {}) {

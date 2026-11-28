@@ -51,7 +51,7 @@ export function makePreview(real) {
 
 export function mountGrownups(root, game) {
   const banner = el("div", { id: "previewBanner", class: "preview-banner", hidden: "hidden", text: "Preview mode. Nothing is saved." });
-  const name = el("input", { id: "kidName", type: "text", maxlength: "16", autocomplete: "off", "aria-label": "Engineer's name" });
+  const name = el("input", { id: "kidName", type: "text", maxlength: "16", autocomplete: "off", placeholder: "Sam", "aria-label": "Engineer's name" });
   const voiceOn = el("input", { id: "optVoice", type: "checkbox" });
   const soundOn = el("input", { id: "optSound", type: "checkbox" });
   const voiceSel = el("select", { id: "voiceSel", class: "vsel", "aria-label": "Voice" });
@@ -60,8 +60,8 @@ export function mountGrownups(root, game) {
   const tryVoice = el("button", { class: "mini", type: "button", text: "Try" });
   const previewBtn = el("button", { class: "mini", type: "button", text: "Preview everything" });
   const openBtn = el("button", { class: "mini", type: "button", text: "Open every ride" });
-  const resetBtn = el("button", { class: "mini hold", type: "button" }, [
-    el("span", { class: "fillbar" }),
+  const resetBtn = el("button", { class: "mini hold danger", type: "button" }, [
+    el("span", { class: "ring" }),
     el("span", { text: "Hold 2 seconds to reset" }),
   ]);
   const screen = el("section", { id: "grown", class: "screen dim", hidden: "hidden" }, [
@@ -212,10 +212,12 @@ export function holdButton(node, ms, fn) {
     clearTimeout(timer);
     cancelAnimationFrame(frame);
     if (bar) bar.style.transform = "scaleX(0)";
+    node.style.setProperty("--p", "0");
   };
   const tick = () => {
     const p = Math.min(1, (performance.now() - started) / ms);
     if (bar) bar.style.transform = `scaleX(${p})`;
+    node.style.setProperty("--p", String(p));
     if (p < 1) frame = requestAnimationFrame(tick);
   };
   node.addEventListener("pointerdown", (event) => {
