@@ -4,7 +4,7 @@ import { drawSmoke } from "./effects.js";
 import { drawLegend } from "./legend.js";
 import { drawTrain } from "./train.js";
 import { INK } from "./util.js";
-import { clipSlice, paintGroundCut, paintLevelBack, paintLevelFront, seasonSlices } from "./scenery.js";
+import { bridgeSpans, clipSlice, paintCrossingDeck, paintLevelBack, paintLevelFront, paintRivers, paintTrestles, riverClip, seasonSlices } from "./scenery.js";
 import { landmarksNear, layGeom, layoutViewport, sceneryNear } from "./world.js";
 
 function layerFile(kind, season, night) {
@@ -264,26 +264,46 @@ function paintOneGround(ctx, width, height, geom, cam, season) {
   }
 }
 
+function paintTrackPieces(ctx, width, geom, cam, season, spans) {
+  const cuts = spans.map((span) => ({ a: Math.max(0, span.a), b: Math.min(width, span.b) })).sort((p, q) => p.a - q.a);
+  let x = 0;
+  const paint = (x0, x1) => {
+    if (x1 - x0 < 1) return;
+    ctx.save();
+    clipSlice(ctx, x0, x1);
+    paintOneTrack(ctx, width, geom, cam, season);
+    ctx.restore();
+  };
+  for (const cut of cuts) {
+    paint(x, cut.a);
+    x = Math.max(x, cut.b);
+  }
+  paint(x, width);
+}
+
 function paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale, time) {
   const slices = level ? seasonSlices(level, cam, width) : [{ season, x0: 0, x1: width, alpha: 1 }];
-  const drawGround = () => {
-    for (const slice of slices) {
-      ctx.save();
-      ctx.globalAlpha = slice.alpha;
-      clipSlice(ctx, slice.x0, slice.x1);
-      paintOneGround(ctx, width, height, geom, cam, slice.season);
-      ctx.restore();
-    }
-  };
+  const spans = bridgeSpans(level, cam, width);
   for (const slice of slices) {
     ctx.save();
     ctx.globalAlpha = slice.alpha;
     clipSlice(ctx, slice.x0, slice.x1);
-    paintOneTrack(ctx, width, geom, cam, slice.season);
+    paintTrackPieces(ctx, width, geom, cam, slice.season, spans);
     ctx.restore();
   }
-  if (level && level.bridges && level.bridges.length) paintGroundCut(ctx, level, cam, geom, scale, width, height, drawGround, time);
-  else drawGround();
+  paintRivers(ctx, spans, geom, scale, height, time);
+  for (const slice of slices) {
+    ctx.save();
+    ctx.globalAlpha = slice.alpha;
+    ctx.beginPath();
+    ctx.rect(slice.x0, -40, Math.max(1, slice.x1 - slice.x0), height + 80);
+    riverClip(ctx, spans, geom, scale, height);
+    ctx.clip("evenodd");
+    paintOneGround(ctx, width, height, geom, cam, slice.season);
+    ctx.restore();
+  }
+  paintTrestles(ctx, spans, geom, scale, height);
+  if (level) paintCrossingDeck(ctx, level, cam, geom, scale, width);
 }
 
 /**

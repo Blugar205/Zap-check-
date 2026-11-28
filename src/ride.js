@@ -1,4 +1,4 @@
-import { makeQuestion, recordAnswer, stationType } from "./learning.js";
+import { makeQuestion, recordAnswer, SKILLS, stationType } from "./learning.js";
 import { writeSave } from "./save.js";
 import { mulberry32 } from "./util.js";
 import { buildWorld } from "./world.js";
@@ -92,10 +92,16 @@ export function updateRide(ride, dt) {
   return collected ? { collected } : null;
 }
 
-export function openQuestion(ride) {
+function skillOpts(save, type) {
+  const skill = SKILLS[type];
+  const stat = (save && save.stats && save.stats[skill]) || {};
+  return { weak: stat.weak || [], band: stat.band || 0 };
+}
+
+export function openQuestion(ride, save) {
   const station = ride.stations.find((item) => !item.done && !item.end);
   if (!station) return null;
-  const question = makeQuestion(station.type, ride.worldIndex, ride.rng);
+  const question = makeQuestion(station.type, ride.worldIndex, ride.rng, null, skillOpts(save, station.type));
   ride.question = question;
   ride.tries = 0;
   ride.state = "question";
@@ -105,7 +111,7 @@ export function openQuestion(ride) {
 export function replaceQuestion(ride) {
   const station = ride.stations.find((item) => !item.done && !item.end);
   if (!station || !ride.question) return null;
-  const question = makeQuestion(station.type, ride.worldIndex, ride.rng, ride.question.textKey);
+  const question = makeQuestion(station.type, ride.worldIndex, ride.rng, ride.question.textKey, skillOpts(ride.save, station.type));
   question.type = station.type;
   ride.question = question;
   return question;
@@ -115,7 +121,8 @@ export function solveQuestion(ride, save, { firstTry }) {
   const station = ride.stations.find((item) => !item.done && !item.end);
   const question = ride.question;
   if (!station || !question) return null;
-  recordAnswer(save, question.skill, firstTry);
+  ride.save = save;
+  recordAnswer(save, question.skill, firstTry, question.focus);
   const tickets = firstTry ? 3 : 1;
   save.tickets = Math.min(9999, save.tickets + tickets);
   ride.earned += tickets;
