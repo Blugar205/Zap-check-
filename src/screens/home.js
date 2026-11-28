@@ -10,6 +10,16 @@ export function mountHome(root, game) {
   const greeting = el("b", { text: line() });
   const plateText = el("p", { class: "plate-text" }, [greeting]);
   const logo = el("img", { src: assetUrl("ui/logo.webp"), alt: "" });
+  const puffs = [
+    ["ui/steam0.webp", "59.3%", "5.4%", "4.2%", "0s"],
+    ["ui/steam1.webp", "66.0%", "8.1%", "3.1%", "0.7s"],
+    ["ui/steam2.webp", "60.4%", "13.3%", "6.5%", "1.3s"],
+  ].map(([src, left, top, width, delay]) => el("img", {
+    class: "steam",
+    src: assetUrl(src),
+    alt: "",
+    style: `left:${left};top:${top};width:${width};animation-delay:${delay}`,
+  }));
   const whistle = el(
     "button",
     {
@@ -25,7 +35,7 @@ export function mountHome(root, game) {
         speak("Toot toot!", game.save);
       },
     },
-    [logo]
+    [logo, ...puffs]
   );
 
   const rideImg = el("img", { src: assetUrl("ui/ride.webp"), alt: "" });

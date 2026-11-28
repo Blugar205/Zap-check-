@@ -216,6 +216,16 @@ export function mountYard(root, game) {
       ], open ? "" : "locked");
       if (!open) node.append(el("button", { class: "mini", type: "button", text: "Locked", onclick: () => speak(`Finish ride ${spec.unlock} to unlock the ${spec.name}.`, save) }));
       else node.append(ticketButton(spec.cost, () => addCar(id, spec)));
+      if (id === "fire" || id === "candy") {
+        node.addEventListener("click", (event) => {
+          if (event.target.closest("button")) return;
+          if (id === "fire") sfx.siren(game.save);
+          else sfx.sparkle(game.save);
+          const owned = game.save.cars.find((car) => car.type === id);
+          if (owned) owned.flashUntil = game.t + 0.75;
+          speak(spec.name, game.save);
+        });
+      }
       grid.append(node);
     }
     body.append(grid);
@@ -230,6 +240,10 @@ export function mountYard(root, game) {
     if (!pay(save, spec.cost, `A ${COLOR_SAY[spec.color] || spec.color} ${spec.name}! Now your train has ${save.cars.length + 1} cars.`)) return;
     save.cars.push({ type: id, color: spec.color, shine: 0, wheel: "" });
     yard.sel = save.cars.length - 1;
+    const bought = save.cars[yard.sel];
+    bought.flashUntil = game.t + 0.75;
+    if (id === "fire") sfx.siren(save);
+    if (id === "candy") sfx.sparkle(save);
     writeSave(save);
     render();
   }
@@ -385,6 +399,9 @@ export function mountYard(root, game) {
       const car = save.cars[hit.index];
       const name = car ? (manifest.cars[car.type]?.name || "car") : "car";
       const color = car ? (COLOR_SAY[car.color] || car.color) : "";
+      if (car) car.flashUntil = game.t + 0.75;
+      if (car?.type === "fire") sfx.siren(save);
+      else if (car?.type === "candy") sfx.sparkle(save);
       speak(`${color} ${name}!`, save);
     }
     if (yard.tab === "paint" || yard.tab === "shine" || yard.tab === "cars") render();

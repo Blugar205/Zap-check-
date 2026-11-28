@@ -120,7 +120,25 @@ function drawCar(ctx, car, x0, gy, unit, dist, time) {
     ctx.drawImage(source, dx, dy, dw, dh);
     paintShine(ctx, source, dx, dy, dw, dh, art.roof, car.shine || 0, time, unit, car.type);
   } else fallbackBody(ctx, dx, dy, dw, dh, manifest.colors[car.color] || manifest.colors[art.nat]);
-  drawWheels(ctx, car, dx + art.bl * unit, art.L, gy, unit, dist);
+  if (car.flashUntil && time < car.flashUntil) {
+    const life = Math.max(0, (car.flashUntil - time) / 0.75);
+    ctx.save();
+    ctx.globalAlpha = 0.85 * life;
+    if (car.type === "fire") {
+      ctx.fillStyle = life > 0.5 ? "#ff3b30" : "#fff4c2";
+      ctx.beginPath();
+      ctx.arc(dx + dw * 0.78, dy + dh * 0.22, 7 * unit, 0, Math.PI * 2);
+      ctx.arc(dx + dw * 0.9, dy + dh * 0.16, 5 * unit, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (car.type === "candy") {
+      ctx.fillStyle = "#fff6c2";
+      for (let i = 0; i < 7; i += 1) {
+        ctx.fillRect(dx + dw * (0.18 + i * 0.1), dy + dh * (0.08 + (i % 3) * 0.08), 3.2 * unit, 3.2 * unit);
+      }
+    }
+    ctx.restore();
+  }
+  if (!art.ownWheels) drawWheels(ctx, car, dx + art.bl * unit, art.L, gy, unit, dist);
   return { x0: dx, x1: dx + dw, y0: dy, y1: gy + 4, type: car.type, color: car.color, name: car.type === "caboose" ? "Caboose" : manifest.cars[car.type]?.name };
 }
 
