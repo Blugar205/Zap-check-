@@ -790,8 +790,12 @@ button { font: inherit; color: inherit; }
   border-bottom: 0;
   color: #f6d48a;
 }
-.bar h2, .qtext, .res-title, .ride-title, .ride-card h2, .yname, .ynote, .grown-body, .grown-body p, .grown-body label, .res-row {
+.bar h2, .qtext, .res-title, .ride-title, .ride-card h2, .ynote, .grown-body, .grown-body p, .grown-body label, .res-row {
   color: #f6edd4;
+}
+.yname {
+  color: #1b2747;
+  font-weight: 700;
 }
 .sign span {
   background: transparent;
