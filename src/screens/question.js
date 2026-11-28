@@ -77,6 +77,7 @@ export function mountQuestion(root, game) {
         if (event && event.pointerType === "mouse" && event.type === "pointerup" && event.button !== 0) return;
         choose(index, button);
       };
+      button.addEventListener("pointerdown", pick);
       button.addEventListener("pointerup", pick);
       button.addEventListener("click", pick);
       choices.append(button);

@@ -46,28 +46,60 @@ function fallbackBody(ctx, x, y, w, h, color) {
 function drawWheels(ctx, car, x0, lengthUnits, gy, unit, dist) {
   const name = wheelName(car);
   const rec = loadImage(manifest.wheelFile[name]);
-  const radius = 10 * unit;
-  const spin = dist / Math.max(1, radius);
-  const spots = [14.5, 35.5, lengthUnits - 35.5, lengthUnits - 14.5];
+  const radius = 14 * unit;
+  const spots = [16, 38, lengthUnits - 38, lengthUnits - 16];
   for (const spot of spots) {
     const cx = x0 + spot * unit;
-    const cy = gy - radius;
-    if (imageReady(rec)) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(spin);
-      ctx.drawImage(rec.img, -radius, -radius, radius * 2, radius * 2);
-      ctx.restore();
-    } else {
+    const cy = gy - radius * 0.72;
+    drawSpinWheel(ctx, cx, cy, radius, dist, imageReady(rec) ? rec.img : null, "#5c6570");
+  }
+}
+
+function drawSpinWheel(ctx, x, y, r, dist, image, disk) {
+  const spin = dist / Math.max(6, r);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#1b140f";
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, r * 0.1);
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+  ctx.fillStyle = disk;
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.rotate(spin);
+  if (image) ctx.drawImage(image, -r * 0.78, -r * 0.78, r * 1.56, r * 1.56);
+  else {
+    ctx.strokeStyle = "#f7f1e4";
+    ctx.lineWidth = Math.max(2, r * 0.12);
+    ctx.lineCap = "round";
+    for (let i = 0; i < 6; i += 1) {
+      ctx.rotate(Math.PI / 3);
       ctx.beginPath();
-      ctx.fillStyle = "#39404f";
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = INK;
+      ctx.moveTo(r * 0.18, 0);
+      ctx.lineTo(r * 0.68, 0);
       ctx.stroke();
     }
   }
+  ctx.fillStyle = "#f6b93b";
+  ctx.beginPath();
+  ctx.arc(r * 0.42, 0, Math.max(2.5, r * 0.16), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+  ctx.fillStyle = "#f6d48a";
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawCar(ctx, car, x0, gy, unit, dist, time) {
@@ -81,7 +113,6 @@ function drawCar(ctx, car, x0, gy, unit, dist, time) {
   const dh = art.V * unit;
   const dx = x0 - 6 * unit;
   const dy = gy - 19 * unit - art.fb * unit;
-  drawWheels(ctx, car, dx + art.bl * unit, art.L, gy, unit, dist);
   const colored = paintedCar(car.type, car.color);
   const rec = loadImage(art.file);
   const source = colored || (imageReady(rec) ? rec.img : null);
@@ -89,6 +120,7 @@ function drawCar(ctx, car, x0, gy, unit, dist, time) {
     ctx.drawImage(source, dx, dy, dw, dh);
     paintShine(ctx, source, dx, dy, dw, dh, art.roof, car.shine || 0, time, unit, car.type);
   } else fallbackBody(ctx, dx, dy, dw, dh, manifest.colors[car.color] || manifest.colors[art.nat]);
+  drawWheels(ctx, car, dx + art.bl * unit, art.L, gy, unit, dist);
   return { x0: dx, x1: dx + dw, y0: dy, y1: gy + 4, type: car.type, color: car.color, name: car.type === "caboose" ? "Caboose" : manifest.cars[car.type]?.name };
 }
 
@@ -133,49 +165,12 @@ function drawEngine(ctx, id, conf, fx, gy, unit, dist, time) {
 function gearRig(id, art) {
   if (id === "puffer") {
     return {
-      wheels: [[0.2, 0.875, 0.078], [0.385, 0.875, 0.078]],
-      cyl: [0.47, 0.84],
+      wheels: [[0.198, 0.86, 0.105], [0.385, 0.86, 0.105]],
+      cyl: [0.5, 0.78],
     };
   }
   if (!art || !art.pts || !art.pts.cyl) return null;
-  return { wheels: [[0.28, 0.86, 0.07], [0.44, 0.86, 0.07]], cyl: [art.pts.cyl[0] - 0.08, art.pts.cyl[1]] };
-}
-
-function drawDriver(ctx, x, y, r, spin) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fillStyle = "#241c16";
-  ctx.fill();
-  ctx.lineWidth = Math.max(2, r * 0.08);
-  ctx.strokeStyle = INK;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2);
-  ctx.fillStyle = "#c0392b";
-  ctx.fill();
-  ctx.stroke();
-  ctx.save();
-  ctx.rotate(spin);
-  ctx.strokeStyle = "#f4e4c4";
-  ctx.lineWidth = Math.max(2, r * 0.11);
-  ctx.lineCap = "round";
-  for (let i = 0; i < 6; i += 1) {
-    ctx.rotate(Math.PI / 6);
-    ctx.beginPath();
-    ctx.moveTo(r * 0.2, 0);
-    ctx.lineTo(r * 0.68, 0);
-    ctx.stroke();
-  }
-  ctx.restore();
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
-  ctx.fillStyle = "#f6d48a";
-  ctx.fill();
-  ctx.strokeStyle = INK;
-  ctx.stroke();
-  ctx.restore();
+  return { wheels: [[0.28, 0.84, 0.09], [0.46, 0.84, 0.09]], cyl: [art.pts.cyl[0] - 0.08, art.pts.cyl[1] - 0.04] };
 }
 
 /** Cover the painted drivers with wheels that turn, plus a rod and a sliding piston. */
@@ -183,13 +178,15 @@ function paintGear(ctx, id, art, dx, dy, dw, dh, dist) {
   const rig = gearRig(id, art);
   if (!rig) return;
   const wheels = rig.wheels.map(([fx, fy, rf]) => ({ x: dx + fx * dw, y: dy + fy * dh, r: rf * dw }));
-  const spin = dist / Math.max(10, wheels[0].r * 2.4);
-  for (const wheel of wheels) drawDriver(ctx, wheel.x, wheel.y, wheel.r, spin);
-  for (const [fx, fy, rf] of rig.trail || []) drawDriver(ctx, dx + fx * dw, dy + fy * dh, rf * dw, spin);
-  const pin = (wheel) => ({
-    x: wheel.x + Math.cos(spin) * wheel.r * 0.52,
-    y: wheel.y + Math.sin(spin) * wheel.r * 0.52,
-  });
+  const spin = dist / Math.max(6, wheels[0].r);
+  for (const wheel of wheels) drawSpinWheel(ctx, wheel.x, wheel.y, wheel.r, dist, null, "#c0392b");
+  const pin = (wheel) => {
+    const turn = dist / Math.max(6, wheel.r);
+    return {
+      x: wheel.x + Math.cos(turn) * wheel.r * 0.55,
+      y: wheel.y + Math.sin(turn) * wheel.r * 0.55,
+    };
+  };
   if (wheels.length >= 2) {
     const a = pin(wheels[0]);
     const b = pin(wheels[1]);
