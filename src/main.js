@@ -210,6 +210,7 @@ const ctx = canvas.getContext("2d", { alpha: false });
 
 const paintSamples = [];
 function frame(now) {
+  try {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const riding = game.screen === "ride" && game.ride;
@@ -270,6 +271,9 @@ function frame(now) {
   if (paintSamples.length > 90) paintSamples.shift();
   if (game.syncCab) game.syncCab();
   window.__WSA.view = game.view;
+  } catch (err) {
+    console.error(err);
+  }
   requestAnimationFrame(frame);
 }
 

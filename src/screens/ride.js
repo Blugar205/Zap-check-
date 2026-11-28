@@ -75,7 +75,23 @@ export function mountRide(root, game) {
 
   go.addEventListener("click", () => {
     const ride = game.ride;
-    if (!ride || ride.state === "question" || ride.state === "done") return;
+    if (!ride || ride.state === "done") return;
+    if (ride.state === "question") {
+      const card = document.getElementById("question");
+      if (card && !card.hidden && game.nudgeQuestion && game.nudgeQuestion()) {
+        syncCab();
+        return;
+      }
+      const stop = ride.stations.find((item) => !item.done && !item.end && !item.pickup);
+      if (stop) stop.done = true;
+      ride.question = null;
+      ride.state = "run";
+      ride.userStop = false;
+      if (game.hideQuestion) game.hideQuestion();
+      speak("Off we go!", game.save);
+      syncCab();
+      return;
+    }
     if (ride.state === "halt") {
       const stop = ride.stations.find((item) => item.pickup && !item.done);
       if (stop) stop.done = true;
