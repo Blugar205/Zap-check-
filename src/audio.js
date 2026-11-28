@@ -61,6 +61,18 @@ export const sfx = {
     chord([587, 740, 880], 0.42, { vol: 0.09 });
     chord([587, 740, 880], 0.85, { vol: 0.09, at: 0.5 });
   },
+  sparkle(save) {
+    if (save && save.sound === false) return;
+    tone(1318, 0.08, { type: "sine", vol: 0.08 });
+    tone(1568, 0.1, { type: "sine", vol: 0.07, at: 0.06 });
+    tone(2093, 0.16, { type: "sine", vol: 0.06, at: 0.12 });
+  },
+  siren(save) {
+    if (save && save.sound === false) return;
+    tone(720, 0.26, { type: "sawtooth", vol: 0.045, to: 1080 });
+    tone(1080, 0.26, { type: "sawtooth", vol: 0.045, to: 720, at: 0.26 });
+    tone(720, 0.26, { type: "sawtooth", vol: 0.04, to: 1080, at: 0.52 });
+  },
   pop(save) {
     if (save && save.sound === false) return;
     tone(660, 0.09, { vol: 0.16, to: 990 });

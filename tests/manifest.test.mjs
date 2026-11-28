@@ -3,7 +3,7 @@ import test from "node:test";
 import manifest from "../assets/manifest.json" with { type: "json" };
 
 test("manifest carries the measured tables and every copied painting", () => {
-  assert.equal(manifest.files.length, 124);
+  assert.equal(manifest.files.length, 131);
   assert.equal(manifest.lessons.types.length, 17);
   assert.equal(manifest.lessons.pools.length, 5);
   assert.equal(Object.keys(manifest.engArt).length, 10);
