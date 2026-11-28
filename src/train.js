@@ -302,6 +302,24 @@ export function paintThumb(canvas, piece) {
   return ready;
 }
 
+/** A car picture for a question button, with the wheels drawn under the body. */
+export function paintCarCard(ctx, width, height, car) {
+  const type = car.type || "box";
+  const art = manifest.carArt[type];
+  const painted = paintedCar(type, car.color);
+  if (!art || !painted) return false;
+  ctx.clearRect(0, 0, width, height);
+  const unit = Math.min((width * 0.92) / art.U, (height * 0.62) / art.V);
+  const dw = art.U * unit;
+  const dh = art.V * unit;
+  const gy = height - Math.max(6, 12 * unit);
+  const dx = (width - dw) / 2;
+  const dy = gy - 16 * unit - art.fb * unit;
+  drawWheels(ctx, { type, color: car.color, wheel: car.wheel || "", shine: 0 }, dx + art.bl * unit, art.L, gy, unit, 0);
+  ctx.drawImage(painted, dx, dy, dw, dh);
+  return true;
+}
+
 export function engineLabel(save) {
   const spec = manifest.engines[save.engine] || manifest.engines.puffer;
   return spec.name;

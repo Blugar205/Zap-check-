@@ -1,9 +1,10 @@
 import { sfx } from "../audio.js";
+import { imageReady, loadImage } from "../assets.js";
 import { flyCoins } from "../coins.js";
-import { paintedCar } from "../recolor.js";
 import { el } from "../dom.js";
 import { replaceQuestion, solveQuestion } from "../ride.js";
 import { speak } from "../speech.js";
+import { paintCarCard } from "../train.js";
 
 export function mountQuestion(root, game) {
   const station = el("span", { id: "qStation" });
@@ -52,21 +53,23 @@ export function mountQuestion(root, game) {
       if (choice.car) {
         const canvas = document.createElement("canvas");
         canvas.className = "car-art";
-        canvas.width = 220;
-        canvas.height = 120;
+        canvas.width = 280;
+        canvas.height = 180;
         button.append(canvas);
+        const choiceArt = loadImage(`cars/choice_${choice.car.color}.webp`);
         const drawCar = () => {
-          const painted = paintedCar(choice.car.type, choice.car.color);
-          if (!painted) {
-            window.requestAnimationFrame(drawCar);
+          const g = canvas.getContext("2d");
+          if (imageReady(choiceArt)) {
+            g.clearRect(0, 0, canvas.width, canvas.height);
+            const scale = Math.min(canvas.width / choiceArt.img.naturalWidth, canvas.height / choiceArt.img.naturalHeight);
+            const w = choiceArt.img.naturalWidth * scale;
+            const h = choiceArt.img.naturalHeight * scale;
+            g.drawImage(choiceArt.img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
             return;
           }
-          const g = canvas.getContext("2d");
-          g.clearRect(0, 0, canvas.width, canvas.height);
-          const scale = Math.min(canvas.width / painted.width, canvas.height / painted.height);
-          const w = painted.width * scale;
-          const h = painted.height * scale;
-          g.drawImage(painted, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+          if (!paintCarCard(g, canvas.width, canvas.height, choice.car)) {
+            window.requestAnimationFrame(drawCar);
+          }
         };
         drawCar();
       } else button.innerHTML = choice.html;

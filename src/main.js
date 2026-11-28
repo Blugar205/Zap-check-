@@ -60,6 +60,9 @@ window.__WSA = {
   ready: false,
   failed: [],
   screen: "home",
+  showQuestion(question, name) {
+    if (game.showQuestion) game.showQuestion(question, name);
+  },
   paintMs() {
     const sorted = paintSamples.slice().sort((a, b) => a - b);
     return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
@@ -98,6 +101,7 @@ for (const car of train.cars) {
 }
 for (const name of ["logo", "plate", "coin", "ride", "yard", "ticket"]) files.add(`ui/${name}.webp`);
 for (const file of CREATURE_FILES) files.add(file);
+for (const color of ["red", "blue", "green", "yellow", "orange", "purple"]) files.add(`cars/choice_${color}.webp`);
 
 preload([...files]).then(({ failed }) => {
   window.__WSA.ready = true;
