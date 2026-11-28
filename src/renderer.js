@@ -144,9 +144,12 @@ function paintClouds(ctx, width, skyTop, kS, scale, cam, time) {
     const rec = loadImage(`layers/${spec.n}.webp`);
     if (!imageReady(rec)) continue;
     const k = kc * (cloud.k || 1);
-    const span = width + 900 * kc;
-    const x = ((cloud.f * span - cam * LAY.parallax.clouds - time * cloud.v) % span + span) % span - 400 * kc;
-    ctx.drawImage(rec.img, x, skyTop + cloud.y * kS, spec.w * k, spec.h * k);
+    const wCloud = spec.w * k;
+    const margin = wCloud + 80;
+    const span = width + margin * 2;
+    let travel = cloud.f * span - cam * LAY.parallax.clouds - time * (cloud.v || 0);
+    travel = ((travel % span) + span) % span;
+    ctx.drawImage(rec.img, travel - margin, skyTop + cloud.y * kS, wCloud, spec.h * k);
   }
 }
 
@@ -202,7 +205,7 @@ function paintLandmarks(ctx, cam, width, gy, scale, season, night) {
     const hh = mark.lift * scale;
     const ww = (hh * art.w) / art.h;
     const x0 = mark.screenX - ww / 2;
-    if (x0 < -16 || x0 > width - 40) continue;
+    if (x0 > width + 40 || x0 + ww < -40) continue;
     ctx.drawImage(rec.img, x0, gy - 26 * scale - hh, ww, hh);
   }
 }
@@ -219,7 +222,7 @@ function paintTreesAndHouses(ctx, cam, width, base, scale, season, night) {
   const { trees, houses } = sceneryNear(cam, width, season, night);
   for (const house of houses) {
     const sx = house.x - cam;
-    if (sx < -220 || sx > width + 220) continue;
+    if (sx < -520 || sx > width + 520) continue;
     const art = manifest.buildings.art[house.key];
     const height = manifest.buildings.height[house.key];
     if (!art) continue;
@@ -227,7 +230,7 @@ function paintTreesAndHouses(ctx, cam, width, base, scale, season, night) {
   }
   for (const tree of trees) {
     const sx = tree.x - cam;
-    if (sx < -140 || sx > width + 140) continue;
+    if (sx < -420 || sx > width + 420) continue;
     const size = manifest.trees.art[tree.key];
     const kind = tree.key.split("_")[0];
     const height = manifest.trees.height[kind];

@@ -111,14 +111,14 @@ export function paintLevelBack(ctx, level, cam, geom, scale, width, height, time
   for (const house of level.houses) {
     const sx = house.x - cam;
     if (overlapsSpan(sx, cover)) continue;
-    if (sx < -280 || sx > width + 280) continue;
+    if (sx < -520 || sx > width + 520) continue;
     const hit = drawBuilding(ctx, house, cam, base, scale * 0.9, null);
     if (hit) hits.push(hit);
   }
   for (const tree of level.trees) {
     const sx = tree.x - cam;
     if (overlapsSpan(sx, cover)) continue;
-    if (sx < -160 || sx > width + 160) continue;
+    if (sx < -420 || sx > width + 420) continue;
     const size = manifest.trees.art[tree.key];
     const kind = tree.key.split("_")[0];
     const th = manifest.trees.height[kind];
@@ -244,14 +244,13 @@ function clipRock(ctx, place, art, box, x0, x1) {
 }
 
 function paintMountain(ctx, tunnel, cam, geom, scale, width, night, front) {
-  const mid = (tunnel.a + tunnel.b) / 2 - cam;
-  if (mid < 80 || mid > width - 40) return;
   const place = tunnelPlacement(tunnel, scale, night);
   if (!place) return;
   const art = manifest.mountains.art[place.key];
   const rec = loadImage(`mountains/${place.key}.webp`);
   if (!art || !imageReady(rec)) return;
   const box = mountainBox(place, art, cam, geom, scale);
+  if (box.left > width + 40 || box.left + box.ww < -40) return;
   const railY = geom.trY + manifest.layers.strips.track.near * geom.kt;
   if (!front) {
     ctx.save();
@@ -659,7 +658,7 @@ export function paintLevelFront(ctx, level, cam, geom, scale, width, time, train
   for (const animal of level.animals) {
     const x = animal.x - cam;
     if (overlapsSpan(x, cover)) continue;
-    if (x < -40 || x > width + 40) continue;
+    if (x < -160 || x > width + 160) continue;
     const y = geom.gTop + 6 * scale;
     const file = CREATURES[animal.name];
     const rec = file ? loadImage(file) : null;
