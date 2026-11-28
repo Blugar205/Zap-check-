@@ -107,7 +107,7 @@ test("a ride opens a question, a miss changes it, a hit adds power, and the ride
   await page.getByRole("button", { name: /Spring Meadow, ride 1/ }).click();
   await expect(page.locator("#cGo")).toBeVisible();
   await page.locator("#cGo").click();
-  await expect(page.locator("#question")).toBeVisible();
+  await expect(page.locator("#question")).toBeVisible({ timeout: 15000 });
   const before = await page.locator("#qText").innerText();
   await page.locator('#qChoices [data-ok="0"]').first().click();
   await expect(page.locator("#qText")).not.toHaveText(before, { timeout: 4000 });
@@ -157,5 +157,42 @@ test("each season and night at every size, and a 10-car frame stays under 12 ms"
   await page.waitForTimeout(400);
   const ms = await page.evaluate(() => window.__WSA.paintMs());
   expect(ms).toBeLessThan(12);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("cab stays round on a phone, and the world shows tunnel, bridge, crossing, gate, and night", async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?season=spring");
+  await ready(page, { plate: false });
+  const go = await page.locator("#cGo").boundingBox();
+  expect(go.width).toBeGreaterThanOrEqual(64);
+  expect(go.height).toBeGreaterThanOrEqual(64);
+  expect(Math.abs(go.width - go.height)).toBeLessThan(3);
+  const dial = await page.locator(".dial").boundingBox();
+  expect(dial.x).toBeGreaterThanOrEqual(0);
+  expect(dial.x + dial.width).toBeLessThanOrEqual(390);
+  const horn = await page.locator(".cord").boundingBox();
+  expect(horn.width).toBeGreaterThanOrEqual(64);
+  expect(horn.height).toBeGreaterThanOrEqual(64);
+  const card = await page.locator("#qCard").boundingBox();
+  const rail = await page.evaluate(() => window.__WSA.view.rail);
+  expect(card.y + card.height).toBeLessThan(rail - 8);
+  await page.screenshot({ path: "tests/screenshots/cab_phone_portrait.png" });
+
+  for (const feature of ["tunnel", "bridge", "crossing", "gate", "night"]) {
+    for (const [width, height, name] of viewports) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/?feature=${feature}`);
+      await ready(page, { plate: false });
+      await expect(page.locator("#question")).toBeHidden();
+      await page.screenshot({ path: `tests/screenshots/${feature}_${name}.png` });
+    }
+  }
   expect(errors, errors.join("\n")).toEqual([]);
 });

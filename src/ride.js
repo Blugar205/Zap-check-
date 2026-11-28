@@ -1,34 +1,16 @@
-import manifest from "../assets/manifest.json" with { type: "json" };
 import { makeQuestion, recordAnswer, stationType } from "./learning.js";
 import { writeSave } from "./save.js";
 import { mulberry32 } from "./util.js";
-import { rideInfo } from "./world.js";
-
-export function questionCount(index) {
-  return index % 4 < 2 ? 2 : 3;
-}
+import { buildWorld } from "./world.js";
 
 export function createRide(index, rngSeed = index * 7919 + 11) {
-  const info = rideInfo(index);
-  const n = questionCount(index);
-  const stations = [];
-  let x = 640;
-  for (let i = 0; i < n; i++) {
-    const name = manifest.stations[(index * 3 + i) % manifest.stations.length];
-    stations.push({ x, name, done: false, end: false, type: stationType(info.worldIndex, i) });
-    x += 980;
-  }
-  stations.push({ x: x + 200, name: "End of the Line", done: false, end: true });
-  const stars = [];
-  for (let s = 420; s < stations[stations.length - 1].x; s += 460) {
-    stars.push({ x: s + ((s * 13) % 80), h: 100 + (s % 50), got: false, id: s });
-  }
+  const world = buildWorld(index);
+  world.stations.forEach((station, i) => {
+    if (!station.end) station.type = stationType(world.worldIndex, i);
+  });
   return {
-    ...info,
-    stations,
-    stars,
-    length: stations[stations.length - 1].x + 500,
-    x: 220,
+    ...world,
+    x: 180,
     v: 0,
     dist: 0,
     state: "ready",
@@ -42,7 +24,22 @@ export function createRide(index, rngSeed = index * 7919 + 11) {
     question: null,
     tries: 0,
     asked: 0,
+    bits: [],
+    floats: [],
   };
+}
+
+export function stepWorld(ride, dt, time) {
+  if (!ride) return;
+  for (const tree of ride.trees || []) if (tree.shake > 0) tree.shake = Math.max(0, tree.shake - dt);
+  for (const bit of ride.bits) {
+    bit.x += bit.vx * dt;
+    bit.y += bit.vy * dt;
+    bit.vy += 90 * dt;
+    bit.life -= dt;
+  }
+  ride.bits = ride.bits.filter((bit) => bit.life > 0);
+  ride.floats = ride.floats.filter((item) => item.until > time);
 }
 
 export function powerMultiplier(power) {
@@ -61,7 +58,7 @@ export function updateRide(ride, dt) {
     return null;
   }
   const next = ride.stations.find((station) => !station.done);
-  const speed = 150 * powerMultiplier(ride.power) * THROTTLE[ride.throttle] || 0;
+  const speed = 210 * powerMultiplier(ride.power) * THROTTLE[ride.throttle] || 0;
   ride.v = speed;
   if (!next) {
     ride.state = "done";

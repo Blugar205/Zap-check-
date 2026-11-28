@@ -2,7 +2,7 @@ import manifest from "../assets/manifest.json" with { type: "json" };
 import { preload } from "./assets.js";
 import { createSmoke, emitPuff, stepSmoke } from "./effects.js";
 import { HOME_FILES, paintFrame, resizeCanvas } from "./renderer.js";
-import { collectStar, finishRide, noteCollected, openQuestion, updateRide } from "./ride.js";
+import { collectStar, finishRide, noteCollected, openQuestion, stepWorld, updateRide } from "./ride.js";
 import { loadSave } from "./save.js";
 import { holdButton, mountGrownups } from "./screens/grownups.js";
 import { mountHome } from "./screens/home.js";
@@ -99,6 +99,47 @@ canvas.addEventListener("pointerdown", (event) => {
         return;
       }
     }
+    for (const hit of game.worldHits || []) {
+      if (px < hit.x0 || px > hit.x1 || py < hit.y0 || py > hit.y1) continue;
+      sfx.pop(save);
+      if (hit.kind === "animal") {
+        const letter = hit.animal.letter;
+        game.ride.floats.push({ text: letter, x: hit.animal.x, y: hit.y0 - 10, until: game.t + 1.6 });
+        speak(`${letter} is for ${hit.animal.name}.`, save);
+      } else if (hit.kind === "tree") {
+        hit.tree.shake = 1;
+        const season = game.ride.season;
+        const kind = season === "winter" || game.ride.night ? "snow" : season === "fall" ? "leaf" : "petal";
+        for (let i = 0; i < 8; i++) {
+          game.ride.bits.push({
+            x: hit.tree.x + (Math.random() - 0.5) * 30,
+            y: (hit.y0 + hit.y1) / 2,
+            vx: (Math.random() - 0.5) * 40,
+            vy: 10 + Math.random() * 20,
+            life: 1.4,
+            kind,
+          });
+        }
+        const line = game.ride.night ? "A tree!" : kind === "snow" ? "Snowy tree!" : kind === "leaf" ? "Falling leaves!" : "A tree!";
+        speak(line, save);
+      } else if (hit.kind === "crossing") {
+        speak(`Beep beep! A ${hit.cross.name}.`, save);
+      }
+      return;
+    }
+    for (const hit of game.hits || []) {
+      if (px >= hit.x0 && px <= hit.x1 && py >= hit.y0 && py <= hit.y1) {
+        sfx.whistle(save);
+        game.hopUntil = game.t + 0.45;
+        if (hit.kind === "engine") speak(`${hit.name}!`, save);
+        else speak(`${hit.color ? hit.color.charAt(0).toUpperCase() + hit.color.slice(1) + " " : ""}${hit.name || "car"}!`, save);
+        return;
+      }
+    }
+    if (game.sun && Math.hypot(px - game.sun.x, py - game.sun.y) <= game.sun.r + 12) {
+      sfx.pop(save);
+      speak(game.ride.night ? "The moon! The moon comes out at night." : "The sun! The sun keeps us warm.", save);
+    }
     return;
   }
   if (game.screen !== "home") return;
@@ -132,6 +173,7 @@ function frame(now) {
   last = now;
   const riding = game.screen === "ride" && game.ride;
   if (!still) game.t += dt;
+  if (riding) stepWorld(game.ride, dt, game.t);
   if (riding && game.ride.state === "run" && !still) {
     const event = updateRide(game.ride, dt);
     if (event?.collected) noteCollected(game.ride, save, event.collected);
@@ -161,13 +203,20 @@ function frame(now) {
   paintSamples.push(performance.now() - paintedAt);
   if (paintSamples.length > 90) paintSamples.shift();
   if (game.syncCab) game.syncCab();
+  window.__WSA.view = game.view;
   requestAnimationFrame(frame);
 }
 
 requestAnimationFrame(frame);
 
 const shotRide = { spring: 0, summer: 4, fall: 8, winter: 12, night: 16 }[params.get("season")];
-if (shotRide != null) {
+const feature = params.get("feature");
+if (feature) {
+  game.shotFeature = feature === "night" ? "gate" : feature;
+  game.shotQuestion = false;
+  game.rideIndex = feature === "gate" ? 3 : feature === "night" ? 16 : 0;
+  game.go("ride");
+} else if (shotRide != null) {
   game.shotQuestion = true;
   game.rideIndex = shotRide;
   game.go("ride");

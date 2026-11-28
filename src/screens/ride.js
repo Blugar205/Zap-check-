@@ -2,6 +2,7 @@ import { sfx } from "../audio.js";
 import { el } from "../dom.js";
 import { createRide, openQuestion } from "../ride.js";
 import { speak } from "../speech.js";
+import { featureFocus } from "../world.js";
 
 export function mountRide(root, game) {
   const needle = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -28,9 +29,9 @@ export function mountRide(root, game) {
   const lamps = el("div", { class: "lamps", id: "powerLamps" }, [0, 1, 2, 3, 4].map(() => el("i")));
   const throttle = el("input", { id: "cThrottle", type: "range", min: "0", max: "2", step: "1", value: "1", "aria-label": "Throttle, turtle to rabbit" });
   const horn = el("button", { class: "cord", type: "button", "aria-label": "Horn" }, [
-    el("span", { class: "rope" }),
-    el("span", { class: "knob", text: "♪" }),
+    el("span", { class: "knob" }),
   ]);
+  horn.querySelector(".knob").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20h8l12-10v28L18 28h-8z" fill="#1b2747"/><path d="M34 16c5 4 5 12 0 16" fill="none" stroke="#1b2747" stroke-width="3" stroke-linecap="round"/></svg>`;
   const cab = el("div", { class: "cab" }, [
     el("div", { class: "dial" }, [gauge, el("span", { class: "plabel", text: "Speed" })]),
     el("label", { class: "throttle" }, [
@@ -41,7 +42,8 @@ export function mountRide(root, game) {
     el("div", { class: "power" }, [el("span", { class: "plabel", text: "Power" }), lamps]),
     horn,
   ]);
-  const back = el("button", { class: "ride-back", type: "button", "aria-label": "Back to the map", text: "Map" });
+  const back = el("button", { class: "ride-back", type: "button", "aria-label": "Back to the map" });
+  back.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="4" fill="#fffaf3" stroke="#1b2747" stroke-width="3"/><path d="M6 24h36M24 10v28M14 18h6M28 30h6" stroke="#1b2747" stroke-width="2"/></svg>`;
   const screen = el("section", { id: "ride", class: "screen ride-screen", hidden: "hidden" }, [
     back,
     cab,
@@ -102,7 +104,10 @@ export function mountRide(root, game) {
     if (id !== "ride") return;
     const ride = createRide(game.rideIndex || 0);
     game.ride = ride;
-    if (game.shotQuestion) {
+    if (game.shotFeature) {
+      ride.x = featureFocus(ride, game.shotFeature);
+      ride.state = "ready";
+    } else if (game.shotQuestion) {
       const first = ride.stations.find((station) => !station.end);
       ride.x = first.x;
       ride.state = "question";

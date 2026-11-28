@@ -1,5 +1,5 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
-import { clamp, hash } from "./util.js";
+import { clamp, hash, mulberry32 } from "./util.js";
 
 const LAY = manifest.layers;
 
@@ -105,9 +105,151 @@ export function rideInfo(index) {
   };
 }
 
-/** Seeded ride plan. Phase 2 and 3 fill the pieces this list names. */
-export function planRide(index) {
+const SEQ = ["spring", "summer", "fall", "winter"];
+
+export function questionStops(index) {
+  return index % 4 < 2 ? 2 : 3;
+}
+
+function seasonOf(seasons, x) {
+  let season = seasons[0].season;
+  for (const gate of seasons) if (x >= gate.x) season = gate.season;
+  return season;
+}
+
+/**
+ * One seeded countryside for this ride. Ride 4 of a world, and every night ride,
+ * passes a season gate between stations.
+ */
+export function buildWorld(index) {
   const info = rideInfo(index);
-  const seasonGate = info.ride === 4 || info.night;
-  return { ...info, stations: info.index < 2 ? 2 : 3, seasonGate, pieces: ["meadow", "woods", "tunnel", "bridge", "crossing", "farm"] };
+  const rand = mulberry32(index * 7919 + 101);
+  const gateRun = info.ride === 4 || info.night;
+  const stops = questionStops(index);
+  let sIdx = Math.max(0, SEQ.indexOf(info.season));
+  const seasons = [{ x: -1e9, season: info.season }];
+  const tunnels = [];
+  const bridges = [];
+  const crossings = [];
+  const woods = [];
+  const houses = [];
+  const gates = [];
+  const animals = [];
+  const trees = [];
+  const stations = [];
+  const stars = [];
+  let x = 280;
+
+  const variant = (base) => {
+    const list = manifest.buildings.variants[base];
+    if (!list) return base;
+    return list[Math.floor(rand() * list.length) % list.length];
+  };
+  const now = () => seasons[seasons.length - 1].season;
+  const herd = (a, b) => {
+    const set = manifest.animals[info.night ? "night" : now()] || manifest.animals.spring;
+    for (let i = 0; i < 2; i++) {
+      const animal = set[Math.floor(rand() * set.length)];
+      animals.push({
+        x: a + 40 + rand() * Math.max(20, b - a - 80),
+        emoji: animal[0],
+        name: animal[1],
+        letter: animal[1].charAt(0).toUpperCase(),
+      });
+    }
+  };
+
+  const stretch = {
+    woods() {
+      woods.push({ a: x, b: x + 150 });
+      herd(x, x + 150);
+      x += 180;
+    },
+    tunnel() {
+      const a = x + 40;
+      const b = x + 300;
+      tunnels.push({ a, b, season: now() });
+      houses.push({ x: b + 70, kind: "signal", key: "signal" });
+      x += 380;
+    },
+    bridge() {
+      bridges.push({ a: x + 20, b: x + 300 });
+      x += 360;
+    },
+    crossing() {
+      const cars = [["🚗", "red car"], ["🚙", "blue car"], ["🚕", "yellow taxi"], ["🚜", "tractor"]];
+      const car = cars[Math.floor(rand() * cars.length)];
+      crossings.push({ x: x + 70, emoji: car[0], name: car[1] });
+      x += 150;
+    },
+    farm() {
+      houses.push({ x: x + 50, kind: "barn", key: variant("barn") });
+      houses.push({ x: x + 150, kind: "house", key: variant("house") });
+      herd(x, x + 200);
+      x += 220;
+    },
+  };
+
+  for (let i = 0; i < stops; i++) {
+    if (i === 0) {
+      stretch.woods();
+      stretch.tunnel();
+      stretch.bridge();
+      stretch.crossing();
+      stretch.farm();
+    } else {
+      stretch[["woods", "farm", "crossing"][i % 3]]();
+    }
+    if (gateRun) {
+      sIdx = (sIdx + 1) % 4;
+      gates.push({ x, season: SEQ[sIdx] });
+      seasons.push({ x, season: SEQ[sIdx] });
+      x += 340;
+    }
+    stations.push({
+      x,
+      name: manifest.stations[(index * 3 + i) % manifest.stations.length],
+      done: false,
+      end: false,
+      type: null,
+    });
+    houses.push({ x: x - 70, kind: "station", key: variant("station") });
+    houses.push({ x: x + 200, kind: "water", key: "water" });
+    x += 280;
+  }
+  stations.push({ x: x + 160, name: "End of the Line", done: false, end: true, type: null });
+  const endX = stations[stations.length - 1].x;
+  for (let p = 160; p < endX; p += 220) {
+    const blocked = tunnels.some((t) => p > t.a - 40 && p < t.b + 40) || bridges.some((b) => p > b.a && p < b.b);
+    if (blocked) continue;
+    const season = seasonOf(seasons, p);
+    trees.push({ x: p, key: treeKey(p, season, false), scale: 0.8 + rand() * 0.35, shake: 0 });
+  }
+  for (let s = 240; s < endX; s += 420) {
+    stars.push({ x: s + Math.floor(rand() * 40), h: 100 + Math.floor(rand() * 40), got: false, id: s });
+  }
+  return {
+    ...info,
+    gateRun,
+    seasons,
+    tunnels,
+    bridges,
+    crossings,
+    woods,
+    houses,
+    gates,
+    animals,
+    trees,
+    stations,
+    stars,
+    length: endX + 360,
+  };
+}
+
+export function featureFocus(level, feature) {
+  if (feature === "tunnel" && level.tunnels[0]) return level.tunnels[0].a + 170;
+  if (feature === "bridge" && level.bridges[0]) return (level.bridges[0].a + level.bridges[0].b) / 2;
+  if (feature === "crossing" && level.crossings[0]) return level.crossings[0].x + 110;
+  if (feature === "gate" && level.gates[0]) return level.gates[0].x;
+  return level.stations[0] ? level.stations[0].x : 400;
 }

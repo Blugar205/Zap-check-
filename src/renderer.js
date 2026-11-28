@@ -3,6 +3,7 @@ import { blit, imageReady, loadImage } from "./assets.js";
 import { drawSmoke } from "./effects.js";
 import { drawTrain } from "./train.js";
 import { INK } from "./util.js";
+import { clipSlice, paintGroundCut, paintLevelBack, paintLevelFront, seasonSlices } from "./scenery.js";
 import { landmarksNear, layGeom, layoutViewport, sceneryNear } from "./world.js";
 
 function layerFile(kind, season, night) {
@@ -56,7 +57,7 @@ function strip(ctx, rec, scroll, y, height, x0, x1, mirror) {
   return stripRows(ctx, rec, scroll, y, height, x0, x1, 0, ih || 1, mirror);
 }
 
-function paintSky(ctx, width, geom, scale, cam, season, night) {
+function paintSky(ctx, width, geom, scale, cam, season, night, time) {
   const sky = LAY.strips.sky;
   const kS = Math.min(geom.skyB / sky.h, 0.95 * scale + 0.15);
   const sh = sky.h * kS;
@@ -76,9 +77,12 @@ function paintSky(ctx, width, geom, scale, cam, season, night) {
     for (let i = 0; i < 48; i++) {
       const sx = (hashStar(i) * width * 1.6 - cam * 0.02) % width;
       const sy = hashStar(i + 9) * geom.skyB * 0.72;
-      ctx.fillStyle = `rgba(255,250,220,${0.45 + 0.55 * Math.abs(Math.sin(i))})`;
+      const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * 3 + i * 1.7));
+      ctx.globalAlpha = tw;
+      ctx.fillStyle = "#fffaf0";
       ctx.fillRect((sx + width) % width, sy, 2, 2);
     }
+    ctx.globalAlpha = 1;
   }
   return { top, kS };
 }
@@ -170,11 +174,22 @@ function starPath(ctx, x, y, r1, r2) {
   ctx.closePath();
 }
 
-function paintHills(ctx, width, geom, cam, season) {
+function paintOneHill(ctx, width, geom, cam, season) {
   const rec = loadImage(layerFile("hills", season, false));
   if (!strip(ctx, rec, cam * LAY.parallax.hills, geom.hY, geom.hH, 0, width, true)) {
     ctx.fillStyle = "#9ad46f";
     ctx.fillRect(0, geom.hY + 40, width, geom.hH);
+  }
+}
+
+function paintHills(ctx, width, geom, cam, season, level) {
+  const slices = level ? seasonSlices(level, cam, width) : [{ season, x0: 0, x1: width, alpha: 1 }];
+  for (const slice of slices) {
+    ctx.save();
+    ctx.globalAlpha = slice.alpha;
+    clipSlice(ctx, slice.x0, slice.x1);
+    paintOneHill(ctx, width, geom, cam, slice.season);
+    ctx.restore();
   }
 }
 
@@ -218,37 +233,54 @@ function paintTreesAndHouses(ctx, cam, width, base, scale, season, night) {
   }
 }
 
-function paintTrackAndGround(ctx, width, height, geom, cam, season) {
+function paintOneTrack(ctx, width, geom, cam, season) {
   const track = LAY.strips.track;
-  const ground = LAY.strips.ground;
   const trackRec = loadImage(layerFile("track", season, false));
   if (!strip(ctx, trackRec, cam, geom.trY, track.h * geom.kt, 0, width, false)) {
     ctx.fillStyle = "#6d4b33";
     ctx.fillRect(0, geom.trY, width, track.h * geom.kt);
-    ctx.fillStyle = "#c5c9d1";
-    ctx.fillRect(0, geom.trY + track.near * geom.kt, width, 6);
   }
+}
+
+function paintOneGround(ctx, width, height, geom, cam, season) {
+  const ground = LAY.strips.ground;
   const groundRec = loadImage(layerFile("ground", season, false));
   const gH = ground.h * geom.kg;
-  const drewGround = strip(ctx, groundRec, cam, geom.gTop, gH, 0, width, true);
-  if (!drewGround) {
+  const drew = strip(ctx, groundRec, cam, geom.gTop, gH, 0, width, true);
+  if (!drew) {
     ctx.fillStyle = "#74c44f";
     ctx.fillRect(0, geom.gTop, width, height - geom.gTop + 8);
-    ctx.fillStyle = "#6b4a2b";
-    ctx.fillRect(0, geom.gTop + gH * 0.45, width, height);
     return;
   }
-  // Keep the soil cutaway going to the bottom of the screen instead of a flat band.
   const sy0 = ground.soil + 8;
-  const sy1 = ground.h;
-  const band = Math.max(12, (sy1 - sy0) * geom.kg);
+  const band = Math.max(12, (ground.h - sy0) * geom.kg);
   let y = geom.gTop + gH - 2;
-  let guard = 0;
-  while (y < height + 2 && guard < 8) {
-    stripRows(ctx, groundRec, cam + guard * 40, y, band, 0, width, sy0, sy1, true);
+  for (let guard = 0; y < height + 2 && guard < 6; guard++) {
+    stripRows(ctx, groundRec, cam + guard * 40, y, band, 0, width, sy0, ground.h, true);
     y += band - 1;
-    guard += 1;
   }
+}
+
+function paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale) {
+  const slices = level ? seasonSlices(level, cam, width) : [{ season, x0: 0, x1: width, alpha: 1 }];
+  const drawGround = () => {
+    for (const slice of slices) {
+      ctx.save();
+      ctx.globalAlpha = slice.alpha;
+      clipSlice(ctx, slice.x0, slice.x1);
+      paintOneGround(ctx, width, height, geom, cam, slice.season);
+      ctx.restore();
+    }
+  };
+  for (const slice of slices) {
+    ctx.save();
+    ctx.globalAlpha = slice.alpha;
+    clipSlice(ctx, slice.x0, slice.x1);
+    paintOneTrack(ctx, width, geom, cam, slice.season);
+    ctx.restore();
+  }
+  if (level && level.bridges && level.bridges.length) paintGroundCut(ctx, level, cam, geom, scale, width, height, drawGround);
+  else drawGround();
 }
 
 /**
@@ -295,20 +327,22 @@ export function paintFrame(ctx, view, game) {
   const night = riding ? !!game.ride.night : false;
   const { width, height, scale, gy, rail } = layoutViewport(view.width, view.height);
   const geom = layGeom(gy, scale, height);
+  geom.gy = gy;
+  const level = riding ? game.ride : null;
   const fx = Math.round(width * (height > width ? 0.78 : 0.68));
   const cam = riding ? game.ride.x - fx : game.cam;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.fillStyle = night ? "#1a2848" : "#6ea344";
   ctx.fillRect(-4, -4, width + 8, height + 8);
 
-  const sky = paintSky(ctx, width, geom, scale, cam, season, night);
+  const sky = paintSky(ctx, width, geom, scale, cam, season, night, game.t);
   const sun = night ? paintMoon(ctx, width, rail, scale) : paintSun(ctx, width, rail, scale, game.t);
   if (!night) paintClouds(ctx, width, sky.top, sky.kS, scale, cam, game.t);
   paintLandmarks(ctx, cam, width, gy, scale, season, night);
-  paintHills(ctx, width, geom, cam, season);
-  paintTreesAndHouses(ctx, cam, width, gy - 18 * scale, scale, season, night);
-  paintStations(ctx, riding ? game.ride.stations : null, cam, gy - 16 * scale, scale, width);
-  paintTrackAndGround(ctx, width, height, geom, cam, season);
+  paintHills(ctx, width, geom, cam, season, level);
+  const levelHits = level ? paintLevelBack(ctx, level, cam, geom, scale, width, height, game.t) : [];
+  if (!level) paintTreesAndHouses(ctx, cam, width, gy - 18 * scale, scale, season, night);
+  paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale);
 
   const drawSave = game.benchSave || game.save;
   const dist = riding ? game.ride.dist : game.dist;
@@ -316,13 +350,34 @@ export function paintFrame(ctx, view, game) {
   const train = drawTrain(ctx, drawSave, fx, gy, scale, dist, hop);
   if (train.stack) drawSmoke(ctx, game.smoke);
   if (night) {
-    ctx.fillStyle = "rgba(8,14,48,0.38)";
+    ctx.fillStyle = "rgba(8,14,48,0.42)";
     ctx.fillRect(0, 0, width, height);
+  }
+  const frontHits = level ? paintLevelFront(ctx, level, cam, geom, scale, width, game.t, train.hits) : [];
+  if (night && train.hits) {
+    const engine = train.hits.find((hit) => hit.kind === "engine");
+    if (engine) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const mid = (engine.y0 + engine.y1) / 2;
+      const beam = ctx.createLinearGradient(engine.x1, mid, engine.x1 + 220 * scale, mid);
+      beam.addColorStop(0, "rgba(255,244,190,0.7)");
+      beam.addColorStop(1, "rgba(255,244,190,0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(engine.x1, mid - 6 * scale);
+      ctx.lineTo(engine.x1 + 220 * scale, mid - 48 * scale);
+      ctx.lineTo(engine.x1 + 220 * scale, mid + 56 * scale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
   }
   const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t);
   game.hits = train.hits;
+  game.worldHits = levelHits.concat(frontHits);
   game.starHits = starHits;
-  game.sun = night ? null : sun;
+  game.sun = sun;
   game.stack = train.stack;
   game.view = { width, height, scale, gy, rail, fx, cam };
 }
@@ -367,8 +422,18 @@ export const HOME_FILES = [
   "trees/apple_spring.webp",
   "buildings/cottage.webp",
   "buildings/station.webp",
+  "buildings/barn.webp",
+  "buildings/house.webp",
+  "buildings/water.webp",
+  "buildings/signal.webp",
+  "mountains/grassy.webp",
+  "mountains/rocky.webp",
+  "mountains/volcano.webp",
+  "mountains/snowy.webp",
+  "mountains/mesa.webp",
   "engines/puffer.webp",
   "cars/box.webp",
+  "cars/box_m.webp",
   "cars/caboose.webp",
   "wheels/wheel_blue.webp",
   "wheels/wheel_gold.webp",
