@@ -46,9 +46,16 @@ export function powerMultiplier(power) {
   return 1 + 0.14 * Math.max(0, Math.min(5, power || 0));
 }
 
-/** World pixels per second at full power and the fast notch. The ride stays gentle. */
-export const CRUISE = 46;
-export const THROTTLE = [0.48, 0.7, 0.92];
+/**
+ * Middle-notch speed with the lamps dark, in world pixels per second.
+ * The old live ride cruised at 210. This is about 72% of that.
+ * Turtle, regular, and rabbit keep the old notch shape.
+ */
+export const CRUISE = 152;
+export const THROTTLE = [0.62, 1, 1.42];
+
+/** Longest step one frame may take. A slow phone still covers the right ground, and a hidden tab cannot skip the ride. */
+export const MAX_STEP = 0.25;
 
 export function topSpeed() {
   return CRUISE * powerMultiplier(5) * THROTTLE[2];

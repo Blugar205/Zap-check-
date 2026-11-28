@@ -1,6 +1,6 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
-import { imageReady, loadImage } from "./assets.js";
-import { INK, clamp, drawSceneEmoji, hash, roundRect } from "./util.js";
+import { blit, imageReady, loadImage } from "./assets.js";
+import { INK, clamp, drawSceneEmoji, mulberry32, roundRect } from "./util.js";
 
 const LAY = manifest.layers;
 const CREATURES = {
@@ -366,9 +366,62 @@ export function bridgeSpans(level, cam, width) {
     .filter((span) => span.b > -80 && span.a < width + 80);
 }
 
-export function paintRivers(ctx, spans, geom, scale, height, time) {
+const tileCache = new Map();
+
+function paintedTile(key, size, seed, draw) {
+  const id = `${key}:${size}:${seed}`;
+  const cached = tileCache.get(id);
+  if (cached) return cached;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  draw(canvas.getContext("2d"), size, mulberry32(seed));
+  tileCache.set(id, canvas);
+  return canvas;
+}
+
+function waterTile() {
+  return paintedTile("water", 192, 11, (g, size, rand) => {
+    g.clearRect(0, 0, size, size);
+    for (let i = 0; i < 22; i++) {
+      g.fillStyle = rand() > 0.4 ? "rgba(255,255,255,0.22)" : "rgba(6,42,74,0.14)";
+      g.beginPath();
+      g.ellipse(rand() * size, rand() * size, 10 + rand() * 22, 1.8 + rand() * 2.2, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+}
+
+function roadTile() {
+  return paintedTile("road", 160, 23, (g, size, rand) => {
+    g.clearRect(0, 0, size, size);
+    for (let i = 0; i < 64; i++) {
+      g.fillStyle = rand() > 0.55 ? "rgba(255,246,226,0.18)" : "rgba(36,28,22,0.13)";
+      g.beginPath();
+      g.ellipse(rand() * size, rand() * size, 2 + rand() * 5, 1.3 + rand() * 2.2, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+}
+
+/** A cached tile, scrolled so one world pixel always hits the same dab. The offset steps by whole pixels. */
+function stampTile(ctx, tile, cam, top, height, left, right) {
+  const tw = tile.width;
+  const th = tile.height;
+  const originX = -(((Math.round(cam) % tw) + tw) % tw);
+  const yStart = Math.round(top);
+  for (let y = yStart; y < top + height; y += th) {
+    for (let x = originX; x < right; x += tw) {
+      if (x + tw < left) continue;
+      ctx.drawImage(tile, Math.round(x), Math.round(y));
+    }
+  }
+}
+
+export function paintRivers(ctx, spans, geom, scale, height, time, cam = 0) {
   const top = railLine(geom) + 4 * scale;
   const flare = 96 * scale;
+  const drift = Math.round(Math.sin(time * 0.45) * 8);
   for (const span of spans) {
     ctx.save();
     riverPath(ctx, span.a, span.b, top, height, scale);
@@ -381,29 +434,17 @@ export function paintRivers(ctx, spans, geom, scale, height, time) {
     water.addColorStop(1, "#0e3d5c");
     ctx.fillStyle = water;
     ctx.fillRect(span.a - 180 * scale, top, span.b - span.a + 360 * scale, height - top + 24);
-    for (let i = 0; i < 36; i++) {
-      const fx = hash(span.a * 0.01 + i * 1.7);
-      const fy = hash(span.b * 0.01 + i * 2.3);
-      const y = top + 10 * scale + fy * Math.max(20, height - top - 16);
-      const widen = ((y - top) / Math.max(1, height - top)) * flare;
-      const x = span.a - widen + fx * (span.b - span.a + widen * 2);
-      ctx.fillStyle = fy < 0.25 ? "rgba(255,255,255,0.55)" : "rgba(8,40,70,0.18)";
-      ctx.beginPath();
-      ctx.ellipse(x, y, (3 + fx * 8) * scale, 1.6 * scale, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    stampTile(ctx, waterTile(), cam - drift, top, height - top + 24, span.a - 220 * scale, span.b + 220 * scale);
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.lineWidth = 2;
-    for (let i = 0; i < 10; i++) {
-      const t = (i + 0.5) / 10;
+    for (let i = 0; i < 8; i++) {
+      const t = (i + 0.5) / 8;
       const y = top + (height - top) * t;
       const widen = t * flare;
-      const drift = Math.sin(time * 1.4 + i) * 6 * scale;
+      const wave = Math.sin(time * 0.7 + i * 0.8) * 5 * scale;
       ctx.beginPath();
-      ctx.moveTo(span.a - widen + 6 * scale, y + drift);
-      ctx.quadraticCurveTo(span.a - widen + 16 * scale, y - 3 * scale, span.a - widen + 28 * scale, y + drift);
-      ctx.moveTo(span.b + widen - 28 * scale, y - drift);
-      ctx.quadraticCurveTo(span.b + widen - 14 * scale, y - 4 * scale, span.b + widen - 4 * scale, y - drift);
+      ctx.moveTo(span.a - widen + 8 * scale, y + wave);
+      ctx.quadraticCurveTo(span.a + (span.b - span.a) * 0.5, y - 4 * scale + wave, span.b + widen - 8 * scale, y + wave);
       ctx.stroke();
     }
     ctx.restore();
@@ -422,7 +463,7 @@ export function paintTrestles(ctx, spans, geom, scale, height) {
 
 export function paintGroundCut(ctx, level, cam, geom, scale, width, height, drawGround, time = 0) {
   const spans = bridgeSpans(level, cam, width);
-  paintRivers(ctx, spans, geom, scale, height, time);
+  paintRivers(ctx, spans, geom, scale, height, time, cam);
   drawGround(0, width);
   paintTrestles(ctx, spans, geom, scale, height);
 }
@@ -466,84 +507,124 @@ function paintWaitingCar(ctx, x, y, scale, emoji) {
   return { x0: x - w / 2, x1: x + w / 2, y0: y - h * 0.9, y1: y + h * 0.55 };
 }
 
-function roadPath(ctx, x, top, bot, scale) {
-  const half = 26 * scale;
-  const spread = 18 * scale;
+function roadPath(ctx, x, top, bot, halfTop, halfBot) {
   ctx.beginPath();
-  ctx.moveTo(x - half, top);
-  ctx.lineTo(x + half, top);
-  ctx.lineTo(x + half + spread, bot);
-  ctx.lineTo(x - half - spread, bot);
+  ctx.moveTo(x - halfTop, top);
+  ctx.lineTo(x + halfTop, top);
+  ctx.lineTo(x + halfBot, bot);
+  ctx.lineTo(x - halfBot, bot);
   ctx.closePath();
 }
 
-function paintRoad(ctx, x, top, bot, scale) {
-  const half = 26 * scale;
-  const spread = 18 * scale;
-  ctx.save();
-  roadPath(ctx, x, top, bot, scale);
-  const road = ctx.createLinearGradient(x - half, 0, x + half, 0);
-  road.addColorStop(0, "#8d8578");
-  road.addColorStop(0.18, "#6e7278");
-  road.addColorStop(0.5, "#5a5e66");
-  road.addColorStop(0.82, "#6e7278");
-  road.addColorStop(1, "#8d8578");
-  ctx.fillStyle = road;
+function paintRoad(ctx, worldX, cam, top, bot, scale) {
+  const x = Math.round(worldX - cam);
+  const y0 = Math.round(top);
+  const y1 = Math.round(bot);
+  const halfTop = Math.round(22 * scale);
+  const halfBot = Math.round(78 * scale);
+  const shoulder = Math.round(14 * scale);
+  ctx.fillStyle = "#c6a36a";
+  roadPath(ctx, x, y0, y1, halfTop + shoulder, halfBot + shoulder);
   ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.save();
+  roadPath(ctx, x, y0, y1, halfTop, halfBot);
   ctx.clip();
-  for (let i = 0; i < 48; i++) {
-    const fx = hash(x * 0.02 + i * 1.3);
-    const fy = hash(i * 4.1 + 2);
-    const y = top + fy * (bot - top);
-    const widen = ((y - top) / Math.max(1, bot - top)) * spread;
-    const px = x - half - widen + fx * (half * 2 + widen * 2);
-    const shoulder = fx < 0.16 || fx > 0.84;
-    ctx.fillStyle = shoulder ? "rgba(214,196,160,0.85)" : "rgba(255,255,255,0.16)";
-    ctx.fillRect(px, y, (shoulder ? 3.2 : 1.6) * scale, (shoulder ? 2.2 : 1.2) * scale);
-  }
+  const road = ctx.createLinearGradient(x - halfBot, 0, x + halfBot, 0);
+  road.addColorStop(0, "#8a7d70");
+  road.addColorStop(0.18, "#6e6258");
+  road.addColorStop(0.5, "#574e48");
+  road.addColorStop(0.82, "#6e6258");
+  road.addColorStop(1, "#8a7d70");
+  ctx.fillStyle = road;
+  ctx.fillRect(x - halfBot - 8, y0, (halfBot + 8) * 2, Math.max(1, y1 - y0));
+  stampTile(ctx, roadTile(), cam, y0, y1 - y0, x - halfBot - 4, x + halfBot + 4);
   ctx.restore();
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
-  roadPath(ctx, x, top, bot, scale);
+  roadPath(ctx, x, y0, y1, halfTop, halfBot);
   ctx.stroke();
   ctx.strokeStyle = "#f6d32b";
-  ctx.lineWidth = 3 * scale;
-  ctx.setLineDash([10 * scale, 8 * scale]);
+  ctx.lineWidth = Math.max(2, 3 * scale);
+  ctx.setLineDash([Math.round(10 * scale), Math.round(8 * scale)]);
   ctx.beginPath();
-  ctx.moveTo(x, top + 3 * scale);
-  ctx.lineTo(x, bot - 4 * scale);
+  ctx.moveTo(x, y0 + 4);
+  ctx.lineTo(x, y1 - 4);
   ctx.stroke();
   ctx.setLineDash([]);
 }
 
-function paintRailsOver(ctx, x, geom, scale) {
+function seasonAt(level, worldX) {
+  let season = (level.seasons && level.seasons[0] && level.seasons[0].season) || "spring";
+  for (const mark of level.seasons || []) if (worldX >= mark.x) season = mark.season;
+  return season;
+}
+
+function trackFile(season) {
+  if (season === "fall") return "layers/track_fall.webp";
+  if (season === "winter") return "layers/track_winter.webp";
+  return "layers/track_base.webp";
+}
+
+/** Paint the real rail art back over the road so the street runs underneath. */
+function paintTrackBand(ctx, level, cam, geom, worldX) {
   const track = manifest.layers.strips.track;
-  for (const row of [track.far, track.near]) {
-    const ry = geom.trY + row * geom.kt;
-    ctx.fillStyle = "#5c6572";
-    ctx.fillRect(x - 36 * scale, ry, 72 * scale, 5 * scale);
-    ctx.fillStyle = "#e7edf4";
-    ctx.fillRect(x - 36 * scale, ry, 72 * scale, 1.5 * scale);
+  const rec = loadImage(trackFile(seasonAt(level, worldX)));
+  if (!imageReady(rec)) return;
+  const img = rec.img;
+  const iw = img.naturalWidth;
+  const sy0 = Math.max(0, track.far - 10);
+  const sy1 = Math.min(track.h, track.near + 18);
+  const sh = sy1 - sy0;
+  const y = geom.trY + sy0 * geom.kt;
+  const height = sh * geom.kt;
+  const scroll = Math.round(cam);
+  const tile = (iw * height) / sh;
+  const center = worldX - cam;
+  const x0 = center - 160;
+  const x1 = center + 160;
+  const top = Math.round(y);
+  const pxH = Math.round(y + height) - top;
+  if (tile < 1 || pxH < 1) return;
+  for (let k = Math.floor((x0 + scroll) / tile); k * tile - scroll < x1; k++) {
+    const dx = k * tile - scroll;
+    const left = Math.round(Math.max(x0, dx));
+    const right = Math.round(Math.min(x1, dx + tile));
+    if (right <= left) continue;
+    const sa = Math.max(0, Math.min(iw, ((left - dx) / tile) * iw));
+    const sb = Math.max(0, Math.min(iw, ((right - dx) / tile) * iw));
+    blit(ctx, img, sa, sy0, Math.max(0.5, sb - sa), sh, left, top, right - left, pxH);
   }
 }
 
-function paintCrossbuck(ctx, x, geom, scale) {
+function paintCrossbuck(ctx, x, geom, scale, width) {
   const rail = railLine(geom);
-  const postX = x - 48 * scale;
-  const top = rail + 10 * scale;
-  ctx.fillStyle = "#f7f4ee";
-  ctx.fillRect(postX - 3 * scale, top, 6 * scale, 70 * scale);
+  const arm = 22 * scale;
+  const left = x - 108 * scale;
+  const right = x + 168 * scale;
+  let postX = left;
+  if (postX - arm < 6) postX = right;
+  if (postX + arm > width - 6) postX = left;
+  postX = Math.max(arm + 4, Math.min(width - arm - 4, postX));
+  const foot = Math.round(rail + 62 * scale);
+  const head = Math.round(foot - 82 * scale);
+  ctx.fillStyle = "#f4efe4";
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
-  ctx.strokeRect(postX - 3 * scale, top, 6 * scale, 70 * scale);
+  ctx.fillRect(postX - 3 * scale, head, 6 * scale, Math.max(8, foot - head));
+  ctx.strokeRect(postX - 3 * scale, head, 6 * scale, Math.max(8, foot - head));
   ctx.save();
-  ctx.translate(postX, top + 6 * scale);
-  for (const angle of [0.75, -0.75]) {
+  ctx.translate(postX, head + 18 * scale);
+  for (const angle of [0.78, -0.78]) {
     ctx.save();
     ctx.rotate(angle);
-    roundRect(ctx, -20 * scale, -4 * scale, 40 * scale, 8 * scale, 2 * scale);
-    ctx.fillStyle = "#fff";
+    roundRect(ctx, -arm, -4.5 * scale, arm * 2, 9 * scale, 2 * scale);
+    ctx.fillStyle = "#fffef8";
     ctx.fill();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
   }
@@ -583,14 +664,15 @@ export function paintArrivalStation(ctx, box, geom, scale) {
 
 export function paintCrossingDeck(ctx, level, cam, geom, scale, width) {
   const track = manifest.layers.strips.track;
-  const top = geom.trY + track.far * geom.kt - 4 * scale;
-  const bot = railLine(geom) + 72 * scale;
+  const far = geom.trY + track.far * geom.kt;
+  const top = far - 34 * scale;
+  const bot = railLine(geom) + 120 * scale;
   for (const cross of level.crossings || []) {
     const x = cross.x - cam;
-    if (x < -160 || x > width + 160) continue;
-    paintRoad(ctx, x, top, bot, scale);
-    paintRailsOver(ctx, x, geom, scale);
-    paintCrossbuck(ctx, x, geom, scale);
+    if (x < -220 || x > width + 220) continue;
+    paintRoad(ctx, cross.x, cam, top, bot, scale);
+    paintTrackBand(ctx, level, cam, geom, cross.x);
+    paintCrossbuck(ctx, Math.round(x), geom, scale, width);
   }
 }
 

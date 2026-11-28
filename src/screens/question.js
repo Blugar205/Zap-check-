@@ -2,6 +2,7 @@ import { sfx } from "../audio.js";
 import { imageReady, loadImage } from "../assets.js";
 import { flyCoins } from "../coins.js";
 import { el } from "../dom.js";
+import { armIdle } from "../idle.js";
 import { replaceQuestion, solveQuestion } from "../ride.js";
 import { speak } from "../speech.js";
 import { paintCarCard } from "../train.js";
@@ -105,6 +106,7 @@ export function mountQuestion(root, game) {
         n = tray.children.length;
         count.textContent = String(n);
         speak(String(n), game.save);
+        questionIdle.start();
         if (n === need) {
           busy = true;
           window.setTimeout(() => right(`Yes! ${need} ${question.cargo.name}!`), 350);
@@ -121,6 +123,7 @@ export function mountQuestion(root, game) {
     const now = performance.now();
     if (now - lastPick < 450) return;
     if (!question || busy || ride.state !== "question") return;
+    questionIdle.stop();
     lastPick = now;
     const choice = question.choices[index];
     if (choice.ok) {
@@ -148,11 +151,13 @@ export function mountQuestion(root, game) {
       if (next) {
         paint(next, station.textContent);
         speak(next.say, game.save);
+        questionIdle.start();
       }
     }, 1400);
   }
 
   function right(line) {
+    questionIdle.stop();
     const ride = game.ride;
     const firstTry = ride.tries === 0;
     const result = solveQuestion(ride, game.save, { firstTry });
@@ -167,11 +172,41 @@ export function mountQuestion(root, game) {
     return result;
   }
 
+  function giveUp() {
+    const ride = game.ride;
+    const question = ride && ride.question;
+    if (!question || busy || !ride || ride.state !== "question" || screen.hidden) return;
+    ride.tries = Math.max(ride.tries, 1);
+    const choice = (question.choices || []).find((item) => item.ok);
+    busy = true;
+    if (choice) {
+      const buttons = [...choices.querySelectorAll(".choice")];
+      const index = question.choices.indexOf(choice);
+      if (buttons[index]) buttons[index].classList.add("yes");
+      right(choice.say || "Off we go!");
+      return;
+    }
+    right("Off we go!");
+  }
+
+  const questionIdle = armIdle({
+    paused: () => !!(game.shotQuestion || game.shotFeature || game.shotEnd),
+    active: () => !!(game.ride && game.ride.state === "question" && !screen.hidden && !busy),
+    onNudge: () => {
+      const question = game.ride && game.ride.question;
+      speak((question && question.say) || "Tap a picture!", game.save);
+      screen.querySelectorAll(".choice, .cargo-item").forEach((node) => node.classList.add("showme"));
+    },
+    onGive: () => giveUp(),
+  });
+
   game.showQuestion = (question, stationName) => {
     busy = false;
+    questionIdle.stop();
     if (!question) return;
     paint(question, stationName);
     speak(question.say, game.save);
+    questionIdle.start();
   };
   game.nudgeQuestion = () => {
     const question = game.ride && game.ride.question;
@@ -185,6 +220,7 @@ export function mountQuestion(root, game) {
     return true;
   };
   game.hideQuestion = () => {
+    questionIdle.stop();
     screen.hidden = true;
     busy = false;
   };

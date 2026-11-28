@@ -20,6 +20,7 @@ const LAY = manifest.layers;
 const SKY = [177, 218, 227];
 
 function stripRows(ctx, rec, scroll, y, height, x0, x1, sy0, sy1, mirror) {
+  scroll = Math.round(scroll);
   if (!imageReady(rec)) return false;
   const img = rec.img;
   const iw = img.naturalWidth;
@@ -305,7 +306,7 @@ function paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale
     paintTrackPieces(ctx, width, geom, cam, slice.season, spans);
     ctx.restore();
   }
-  paintRivers(ctx, spans, geom, scale, height, time);
+  paintRivers(ctx, spans, geom, scale, height, time, cam);
   for (const slice of slices) {
     ctx.save();
     ctx.globalAlpha = slice.alpha;
@@ -428,7 +429,7 @@ export function paintFrame(ctx, view, game) {
   geom.gy = gy;
   const level = riding ? game.ride : null;
   const fx = Math.round(width * (height > width ? 0.78 : 0.68));
-  const cam = riding ? game.ride.x - fx : game.cam;
+  const cam = Math.round(riding ? game.ride.x - fx : game.cam);
   const drawSave = game.benchSave || game.save;
   const arrival = level && level.state === "done" ? arrivalStationBox(level, cam, trainTail(drawSave, fx, scale), scale) : null;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
