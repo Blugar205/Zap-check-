@@ -1,4 +1,5 @@
 import { sfx } from "../audio.js";
+import { paintedCar } from "../recolor.js";
 import { el } from "../dom.js";
 import { replaceQuestion, solveQuestion } from "../ride.js";
 import { speak } from "../speech.js";
@@ -12,8 +13,8 @@ export function mountQuestion(root, game) {
     class: "again",
     type: "button",
     "aria-label": "Say it again",
-    text: "Again",
   });
+  again.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20h8l10-8v24L16 28H8z" fill="#1b2747"/><path d="M32 16c5 4 5 12 0 16M36 12c8 6 8 18 0 24" fill="none" stroke="#1b2747" stroke-width="3" stroke-linecap="round"/></svg>`;
   const screen = el("section", { id: "question", class: "screen qscreen", hidden: "hidden" }, [
     el("div", { class: "qcard", id: "qCard" }, [
       el("div", { class: "sign" }, [station]),
@@ -47,7 +48,27 @@ export function mountQuestion(root, game) {
       button.type = "button";
       button.className = "choice";
       button.dataset.ok = choice.ok ? "1" : "0";
-      button.innerHTML = choice.html;
+      if (choice.car) {
+        const canvas = document.createElement("canvas");
+        canvas.className = "car-art";
+        canvas.width = 220;
+        canvas.height = 120;
+        button.append(canvas);
+        const drawCar = () => {
+          const painted = paintedCar(choice.car.type, choice.car.color);
+          if (!painted) {
+            window.requestAnimationFrame(drawCar);
+            return;
+          }
+          const g = canvas.getContext("2d");
+          g.clearRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min(canvas.width / painted.width, canvas.height / painted.height);
+          const w = painted.width * scale;
+          const h = painted.height * scale;
+          g.drawImage(painted, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+        };
+        drawCar();
+      } else button.innerHTML = choice.html;
       button.addEventListener("click", () => choose(index, button));
       choices.append(button);
     });

@@ -127,7 +127,8 @@ const GENERATORS = {
       text: `Which car is ${answer}?`,
       say: `Which car is ${answer}?`,
       choices: opts.map((name) => ({
-        html: carSVG(COLORS[name]),
+        car: { type: "box", color: name },
+        html: "",
         ok: name === answer,
         say: name === answer ? `Yes! That car is ${name}!` : `That one is ${name}.`,
       })),
