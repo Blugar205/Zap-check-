@@ -24,3 +24,13 @@ pnpm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# generated site
+publish/
+# python art pipeline
+tools/.venv/
+# tests
+test-results/
+playwright-report/
+blob-report/
+tests/screenshots/
