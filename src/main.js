@@ -3,6 +3,7 @@ import { preload } from "./assets.js";
 import { burst, createSmoke, emitPuff, stepBits, stepSmoke } from "./effects.js";
 import { emitLegend, stepLegend } from "./legend.js";
 import { HOME_FILES, paintFrame, resizeCanvas } from "./renderer.js";
+import { CREATURE_FILES } from "./scenery.js";
 import { collectStar, finishRide, noteCollected, openQuestion, stepWorld, updateRide } from "./ride.js";
 import { loadSave } from "./save.js";
 import { holdButton, mountGrownups } from "./screens/grownups.js";
@@ -12,7 +13,7 @@ import { mountQuestion } from "./screens/question.js";
 import { mountResults } from "./screens/results.js";
 import { mountRide } from "./screens/ride.js";
 import { mountYard } from "./screens/yard.js";
-import { loadVoiceIndex, speak } from "./speech.js";
+import { countWord, loadVoiceIndex, speak } from "./speech.js";
 import { consist, wheelName } from "./train.js";
 import { sfx } from "./audio.js";
 
@@ -59,6 +60,9 @@ window.__WSA = {
   ready: false,
   failed: [],
   screen: "home",
+  showQuestion(question, name) {
+    if (game.showQuestion) game.showQuestion(question, name);
+  },
   paintMs() {
     const sorted = paintSamples.slice().sort((a, b) => a - b);
     return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
@@ -96,6 +100,8 @@ for (const car of train.cars) {
   if (wheel) files.add(wheel);
 }
 for (const name of ["logo", "plate", "coin", "ride", "yard", "ticket"]) files.add(`ui/${name}.webp`);
+for (const file of CREATURE_FILES) files.add(file);
+for (const color of ["red", "blue", "green", "yellow", "orange", "purple"]) files.add(`cars/choice_${color}.webp`);
 
 preload([...files]).then(({ failed }) => {
   window.__WSA.ready = true;
@@ -122,7 +128,14 @@ canvas.addEventListener("pointerdown", (event) => {
       if (Math.hypot(px - hit.x, py - hit.y) <= hit.r + 12) {
         if (collectStar(game.ride, save, hit.star)) {
           sfx.collect(save);
-          speak(String(game.ride.starCount), save);
+          const word = countWord(game.ride.starCount);
+          game.ride.floats.push({
+            text: String(game.ride.starCount),
+            x: hit.star.x,
+            y: hit.y - 28,
+            until: game.t + 1.2,
+          });
+          speak(`${word.charAt(0).toUpperCase()}${word.slice(1)}!`, save);
         }
         return;
       }
@@ -197,6 +210,7 @@ const ctx = canvas.getContext("2d", { alpha: false });
 
 const paintSamples = [];
 function frame(now) {
+  try {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const riding = game.screen === "ride" && game.ride;
@@ -213,15 +227,20 @@ function frame(now) {
       sfx.bell(save);
       const summary = finishRide(game.ride, save);
       game.showResults(summary);
+    } else if (event?.arrived?.pickup) {
+      sfx.brake(save);
+      sfx.bell(save);
+      if (game.showHalt) game.showHalt(event.arrived);
     } else if (event?.arrived) {
       sfx.brake(save);
       sfx.bell(save);
+      if (game.hideHalt) game.hideHalt();
       const question = openQuestion(game.ride, save);
       game.showQuestion(question, event.arrived.name);
     }
   } else if (!riding && !still && document.visibilityState !== "hidden") {
-    game.cam += 78 * dt;
-    game.dist += 78 * dt;
+    game.cam += 18 * dt;
+    game.dist += 18 * dt;
   }
   const moving = riding ? game.ride.state === "run" && !game.ride.userStop : !still;
   if (moving && game.stack) {
@@ -252,6 +271,9 @@ function frame(now) {
   if (paintSamples.length > 90) paintSamples.shift();
   if (game.syncCab) game.syncCab();
   window.__WSA.view = game.view;
+  } catch (err) {
+    console.error(err);
+  }
   requestAnimationFrame(frame);
 }
 

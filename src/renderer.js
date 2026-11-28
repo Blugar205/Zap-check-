@@ -139,15 +139,29 @@ function paintSun(ctx, width, rail, scale, time) {
 
 function paintClouds(ctx, width, skyTop, kS, scale, cam, time) {
   const kc = Math.min(kS, 0.95 * scale);
-  for (const cloud of LAY.cloudRun) {
+  const run = LAY.cloudRun;
+  run.forEach((cloud, index) => {
     const spec = LAY.clouds[cloud.i];
     const rec = loadImage(`layers/${spec.n}.webp`);
-    if (!imageReady(rec)) continue;
-    const k = kc * (cloud.k || 1);
-    const span = width + 900 * kc;
-    const x = ((cloud.f * span - cam * LAY.parallax.clouds - time * cloud.v) % span + span) % span - 400 * kc;
-    ctx.drawImage(rec.img, x, skyTop + cloud.y * kS, spec.w * k, spec.h * k);
-  }
+    if (!imageReady(rec)) return;
+    let k = kc * (cloud.k || 1);
+    let wCloud = spec.w * k;
+    const maxW = Math.max(160, width * 0.46);
+    if (wCloud > maxW) {
+      k *= maxW / wCloud;
+      wCloud = maxW;
+    }
+    const hCloud = spec.h * k;
+    const loop = width + wCloud * 2 + 160;
+    const slot = (index + 0.45) / run.length;
+    let travel = slot * loop - cam * 0.05 - time * (cloud.v || 4) * 0.12;
+    travel = ((travel % loop) + loop) % loop;
+    const x = travel - wCloud - 80;
+    const skyH = LAY.strips.sky.h * Math.max(kS, 0.4);
+    const yFrac = [0.02, 0.18, 0.34, 0.1, 0.26, 0.14][index % 6];
+    const y = skyTop + yFrac * skyH;
+    ctx.drawImage(rec.img, x, y, wCloud, hCloud);
+  });
 }
 
 function paintMoon(ctx, width, rail, scale) {
@@ -201,8 +215,8 @@ function paintLandmarks(ctx, cam, width, gy, scale, season, night) {
     if (!art || !imageReady(rec)) continue;
     const hh = mark.lift * scale;
     const ww = (hh * art.w) / art.h;
-    const x0 = mark.screenX - ww / 2;
-    if (x0 < -16 || x0 > width - 40) continue;
+    const x0 = mark.worldX - cam * LAY.parallax.hills - ww / 2;
+    if (x0 > width + 80 || x0 + ww < -80) continue;
     ctx.drawImage(rec.img, x0, gy - 26 * scale - hh, ww, hh);
   }
 }
@@ -219,7 +233,7 @@ function paintTreesAndHouses(ctx, cam, width, base, scale, season, night) {
   const { trees, houses } = sceneryNear(cam, width, season, night);
   for (const house of houses) {
     const sx = house.x - cam;
-    if (sx < -220 || sx > width + 220) continue;
+    if (sx < -520 || sx > width + 520) continue;
     const art = manifest.buildings.art[house.key];
     const height = manifest.buildings.height[house.key];
     if (!art) continue;
@@ -227,7 +241,7 @@ function paintTreesAndHouses(ctx, cam, width, base, scale, season, night) {
   }
   for (const tree of trees) {
     const sx = tree.x - cam;
-    if (sx < -140 || sx > width + 140) continue;
+    if (sx < -420 || sx > width + 420) continue;
     const size = manifest.trees.art[tree.key];
     const kind = tree.key.split("_")[0];
     const height = manifest.trees.height[kind];
@@ -333,13 +347,43 @@ function paintSkyStars(ctx, stars, cam, gy, scale, time) {
     const x = star.x - cam;
     const y = gy - star.h * scale + Math.sin(time * 2.5 + star.id) * 6 * scale;
     if (x < -40 || x > 4000) continue;
-    starPath(ctx, x, y, 16 * scale, 7 * scale);
+    starPath(ctx, x, y, 26 * scale, 11 * scale);
     ctx.fillStyle = "#ffd740";
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.strokeStyle = INK;
     ctx.stroke();
-    hits.push({ x, y, r: 22 * scale, star });
+    hits.push({ x, y, r: Math.max(32, 34 * scale), star });
+  }
+  return hits;
+}
+
+function paintBirds(ctx, birds, cam, gy, scale, time) {
+  const hits = [];
+  if (!birds) return hits;
+  const rec = loadImage("animals/bird.webp");
+  for (const bird of birds) {
+    if (bird.got) continue;
+    const x = bird.x - cam;
+    const y = gy - bird.h * scale + Math.sin(time * 1.6 + bird.id) * 8 * scale;
+    if (x < -80 || x > 4000) continue;
+    const hh = 54 * scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(time * 7 + bird.id) * 0.18);
+    if (imageReady(rec)) {
+      const ww = hh * (rec.img.naturalWidth / Math.max(1, rec.img.naturalHeight));
+      ctx.drawImage(rec.img, -ww / 2, -hh / 2, ww, hh);
+    } else {
+      ctx.fillStyle = "#3d7ec4";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18 * scale, 10 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    }
+    ctx.restore();
+    hits.push({ x, y, r: Math.max(32, 30 * scale), star: bird });
   }
   return hits;
 }
@@ -429,7 +473,9 @@ export function paintFrame(ctx, view, game) {
       ctx.restore();
     }
   }
-  const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t);
+  const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t).concat(
+    paintBirds(ctx, riding ? game.ride.birds : null, cam, gy, scale, game.t)
+  );
   if (game.legendFx && game.legendFx.length) drawLegend(ctx, game.legendFx, scale);
   if (game.fest && game.fest.length) drawBits(ctx, game.fest);
   game.legend = train.legend;

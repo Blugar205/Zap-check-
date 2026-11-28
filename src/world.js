@@ -75,16 +75,17 @@ export function sceneryNear(cam, viewWidth, season = "spring", night = false) {
 
 export function landmarksNear(cam, viewWidth, season = "spring", night = false) {
   const out = [];
-  const spacing = 1150;
-  const parallax = LAY.parallax.landmarks;
-  const off = cam * parallax;
-  for (let k = Math.floor((off - 700) / spacing); k <= Math.floor((off + viewWidth + 700) / spacing); k++) {
-    if (hash(k * 3.1 + 1) < 0.35) continue;
-    const keys = night ? manifest.mountains.background.night : manifest.mountains.background[season] || manifest.mountains.background.spring;
+  const spacing = 1600;
+  const off = cam * LAY.parallax.hills;
+  const keys = night ? manifest.mountains.background.night : manifest.mountains.background[season] || manifest.mountains.background.spring;
+  const first = Math.floor((off - 900) / spacing);
+  const last = Math.floor((off + viewWidth + 900) / spacing);
+  for (let k = first; k <= last; k++) {
+    if (hash(k * 3.1 + 1) < 0.2) continue;
     out.push({
-      screenX: k * spacing + hash(k + 0.5) * 400 - off,
-      key: keys[Math.floor(hash(k + 7) * keys.length)],
-      lift: 150 + hash(k + 3) * 70,
+      worldX: k * spacing + Math.floor(hash(k + 0.5) * 180),
+      key: keys[Math.floor(hash(k + 7) * keys.length) % keys.length],
+      lift: 170 + hash(k + 3) * 40,
     });
   }
   return out;
@@ -214,6 +215,11 @@ export function buildWorld(index) {
       seasons.push({ x, season: SEQ[sIdx] });
       x += 340;
     }
+    const cargo = ["coal", "people", "mail", "milk"][(index + i) % 4];
+    const cargoName = { coal: "Coal!", people: "Passengers!", mail: "Mail!", milk: "Milk!" }[cargo];
+    stations.push({ x, name: cargoName, done: false, end: false, pickup: cargo, type: null });
+    houses.push({ x: x - 40, kind: "station", key: variant("station") });
+    x += 420;
     stations.push({
       x,
       name: manifest.stations[(index * 3 + i) % manifest.stations.length],
@@ -233,8 +239,12 @@ export function buildWorld(index) {
     const season = seasonOf(seasons, p);
     trees.push({ x: p, key: treeKey(p, season, false), scale: 0.8 + rand() * 0.35, shake: 0 });
   }
-  for (let s = 240; s < endX; s += 420) {
-    stars.push({ x: s + Math.floor(rand() * 40), h: 100 + Math.floor(rand() * 40), got: false, id: s });
+  const birds = [];
+  for (let s = 240; s < endX; s += 380) {
+    stars.push({ x: s + Math.floor(rand() * 30), h: 86 + Math.floor(rand() * 28), got: false, id: s });
+  }
+  for (let b = 460; b < endX; b += 640) {
+    birds.push({ x: b + Math.floor(rand() * 50), h: 150 + Math.floor(rand() * 36), got: false, id: b + 3 });
   }
   return {
     ...info,
@@ -250,6 +260,7 @@ export function buildWorld(index) {
     trees,
     stations,
     stars,
+    birds,
     length: endX + 360,
   };
 }

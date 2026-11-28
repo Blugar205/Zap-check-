@@ -1,9 +1,10 @@
 import { sfx } from "../audio.js";
+import { imageReady, loadImage } from "../assets.js";
 import { flyCoins } from "../coins.js";
-import { paintedCar } from "../recolor.js";
 import { el } from "../dom.js";
 import { replaceQuestion, solveQuestion } from "../ride.js";
 import { speak } from "../speech.js";
+import { paintCarCard } from "../train.js";
 
 export function mountQuestion(root, game) {
   const station = el("span", { id: "qStation" });
@@ -52,25 +53,33 @@ export function mountQuestion(root, game) {
       if (choice.car) {
         const canvas = document.createElement("canvas");
         canvas.className = "car-art";
-        canvas.width = 220;
-        canvas.height = 120;
+        canvas.width = 280;
+        canvas.height = 180;
         button.append(canvas);
+        const choiceArt = loadImage(`cars/choice_${choice.car.color}.webp`);
         const drawCar = () => {
-          const painted = paintedCar(choice.car.type, choice.car.color);
-          if (!painted) {
-            window.requestAnimationFrame(drawCar);
+          const g = canvas.getContext("2d");
+          if (imageReady(choiceArt)) {
+            g.clearRect(0, 0, canvas.width, canvas.height);
+            const scale = Math.min(canvas.width / choiceArt.img.naturalWidth, canvas.height / choiceArt.img.naturalHeight);
+            const w = choiceArt.img.naturalWidth * scale;
+            const h = choiceArt.img.naturalHeight * scale;
+            g.drawImage(choiceArt.img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
             return;
           }
-          const g = canvas.getContext("2d");
-          g.clearRect(0, 0, canvas.width, canvas.height);
-          const scale = Math.min(canvas.width / painted.width, canvas.height / painted.height);
-          const w = painted.width * scale;
-          const h = painted.height * scale;
-          g.drawImage(painted, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+          if (!paintCarCard(g, canvas.width, canvas.height, choice.car)) {
+            window.requestAnimationFrame(drawCar);
+          }
         };
         drawCar();
       } else button.innerHTML = choice.html;
-      button.addEventListener("click", () => choose(index, button));
+      const pick = (event) => {
+        if (event && event.pointerType === "mouse" && event.type === "pointerup" && event.button !== 0) return;
+        choose(index, button);
+      };
+      button.addEventListener("pointerdown", pick);
+      button.addEventListener("pointerup", pick);
+      button.addEventListener("click", pick);
       choices.append(button);
     });
     if (question.cargo) paintCargo(question);
@@ -105,10 +114,14 @@ export function mountQuestion(root, game) {
     }
   }
 
+  let lastPick = 0;
   function choose(index, button) {
     const ride = game.ride;
     const question = ride && ride.question;
+    const now = performance.now();
+    if (now - lastPick < 450) return;
     if (!question || busy || ride.state !== "question") return;
+    lastPick = now;
     const choice = question.choices[index];
     if (choice.ok) {
       busy = true;
@@ -156,8 +169,20 @@ export function mountQuestion(root, game) {
 
   game.showQuestion = (question, stationName) => {
     busy = false;
+    if (!question) return;
     paint(question, stationName);
     speak(question.say, game.save);
+  };
+  game.nudgeQuestion = () => {
+    const question = game.ride && game.ride.question;
+    if (!question || screen.hidden) return false;
+    speak(question.say || "Tap a picture!", game.save);
+    screen.querySelectorAll(".choice, .cargo-item").forEach((node) => {
+      node.classList.remove("nudge");
+      void node.offsetWidth;
+      node.classList.add("nudge");
+    });
+    return true;
   };
   game.hideQuestion = () => {
     screen.hidden = true;

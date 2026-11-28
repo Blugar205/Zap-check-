@@ -1,6 +1,13 @@
 import manifest from "../assets/manifest.json" with { type: "json" };
 
 const LETTERS = manifest.letterNames;
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
+
+export function countWord(n) {
+  const value = Math.max(0, Math.round(n || 0));
+  if (value < COUNT_WORDS.length) return COUNT_WORDS[value];
+  return String(value);
+}
 
 /** Prefer Enhanced / Premium / Natural English voices, US first. */
 export function scoreVoice(voice) {

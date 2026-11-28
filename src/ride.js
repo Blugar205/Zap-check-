@@ -6,7 +6,7 @@ import { buildWorld } from "./world.js";
 export function createRide(index, rngSeed = index * 7919 + 11) {
   const world = buildWorld(index);
   world.stations.forEach((station, i) => {
-    if (!station.end) station.type = stationType(world.worldIndex, i);
+    if (!station.end && !station.pickup) station.type = stationType(world.worldIndex, i);
   });
   return {
     ...world,
@@ -46,7 +46,17 @@ export function powerMultiplier(power) {
   return 1 + 0.14 * Math.max(0, Math.min(5, power || 0));
 }
 
-const THROTTLE = [0.62, 1, 1.42];
+/** World pixels per second at full power and the fast notch. The ride stays gentle. */
+export const CRUISE = 46;
+export const THROTTLE = [0.48, 0.7, 0.92];
+
+export function topSpeed() {
+  return CRUISE * powerMultiplier(5) * THROTTLE[2];
+}
+
+function lessonStop(ride) {
+  return ride.stations.find((item) => !item.done && !item.end && !item.pickup);
+}
 
 /**
  * Move the train. It stays put until GO, and it stops at each station.
@@ -58,14 +68,14 @@ export function updateRide(ride, dt) {
     return null;
   }
   const next = ride.stations.find((station) => !station.done);
-  const speed = 210 * powerMultiplier(ride.power) * THROTTLE[ride.throttle] || 0;
-  ride.v = speed;
+  const speed = CRUISE * powerMultiplier(ride.power) * (THROTTLE[ride.throttle] || 1);
+  ride.v += (speed - ride.v) * Math.min(1, dt * 1.6);
   if (!next) {
     ride.state = "done";
     ride.v = 0;
     return null;
   }
-  const step = speed * dt;
+  const step = ride.v * dt;
   let arrived = null;
   if (ride.x + step >= next.x) {
     const delta = next.x - ride.x;
@@ -75,21 +85,14 @@ export function updateRide(ride, dt) {
     if (next.end) {
       next.done = true;
       ride.state = "done";
-    } else ride.state = "question";
+    } else if (next.pickup) ride.state = "halt";
+    else ride.state = "question";
     arrived = next;
   } else {
     ride.x += step;
     ride.dist += step;
   }
-  let collected = 0;
-  for (const star of ride.stars) {
-    if (!star.got && star.x <= ride.x + 30) {
-      star.got = true;
-      collected += 1;
-    }
-  }
-  if (arrived) return collected ? { arrived, collected } : { arrived };
-  return collected ? { collected } : null;
+  return arrived ? { arrived } : null;
 }
 
 function skillOpts(save, type) {
@@ -99,7 +102,7 @@ function skillOpts(save, type) {
 }
 
 export function openQuestion(ride, save) {
-  const station = ride.stations.find((item) => !item.done && !item.end);
+  const station = lessonStop(ride);
   if (!station) return null;
   const question = makeQuestion(station.type, ride.worldIndex, ride.rng, null, skillOpts(save, station.type));
   ride.question = question;
@@ -109,7 +112,7 @@ export function openQuestion(ride, save) {
 }
 
 export function replaceQuestion(ride) {
-  const station = ride.stations.find((item) => !item.done && !item.end);
+  const station = lessonStop(ride);
   if (!station || !ride.question) return null;
   const question = makeQuestion(station.type, ride.worldIndex, ride.rng, ride.question.textKey, skillOpts(ride.save, station.type));
   question.type = station.type;
@@ -118,7 +121,7 @@ export function replaceQuestion(ride) {
 }
 
 export function solveQuestion(ride, save, { firstTry }) {
-  const station = ride.stations.find((item) => !item.done && !item.end);
+  const station = lessonStop(ride);
   const question = ride.question;
   if (!station || !question) return null;
   ride.save = save;
@@ -149,7 +152,7 @@ export function collectStar(ride, save, star) {
 }
 
 export function finishRide(ride, save) {
-  const asked = ride.stations.filter((station) => !station.end).length;
+  const asked = ride.stations.filter((station) => !station.end && !station.pickup).length;
   const stars = ride.firstTry === asked ? 3 : ride.firstTry >= Math.ceil(asked / 2) ? 2 : 1;
   const key = String(ride.index);
   const firstClear = !save.stars[key];
