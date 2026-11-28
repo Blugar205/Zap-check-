@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "tickets": 137,
+  "stars": { "0": 3, "1": 2, "2": 1, "4": 3 },
+  "unlocked": 6,
+  "name": "Sam",
+  "voice": true,
+  "sound": false,
+  "voiceName": "Samantha (Enhanced)",
+  "loco": "mountain",
+  "locos": {
+    "puffer": { "color": "red", "lvl": 2 },
+    "tank": { "color": "blue", "lvl": 1 },
+    "mountain": { "color": "green", "lvl": 3 }
+  },
+  "horn": "duck",
+  "horns": ["auto", "classic", "tootoot", "duck"],
+  "smoke": "rainbow",
+  "smokes": ["plain", "rainbow", "hearts"],
+  "cars": [
+    { "type": "box", "color": "yellow", "lvl": 2, "wheel": "gold" },
+    { "type": "coach", "color": "green", "lvl": 0 }
+  ],
+  "depot": [
+    { "type": "fruit", "color": "red", "lvl": 1, "wheel": "red" }
+  ],
+  "caboose": { "on": true, "color": "red", "lvl": 2, "wheel": "gold" },
+  "stats": {
+    "colors": { "c": 8, "a": 10 },
+    "letters": { "c": 3, "a": 7 }
+  },
+  "seen": 4
+}

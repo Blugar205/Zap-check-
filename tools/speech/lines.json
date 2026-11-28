@@ -1,0 +1,1126 @@
+[
+  {
+    "id": "num.0",
+    "text": "zero"
+  },
+  {
+    "id": "num.1",
+    "text": "one"
+  },
+  {
+    "id": "num.2",
+    "text": "two"
+  },
+  {
+    "id": "num.3",
+    "text": "three"
+  },
+  {
+    "id": "num.4",
+    "text": "four"
+  },
+  {
+    "id": "num.5",
+    "text": "five"
+  },
+  {
+    "id": "num.6",
+    "text": "six"
+  },
+  {
+    "id": "num.7",
+    "text": "seven"
+  },
+  {
+    "id": "num.8",
+    "text": "eight"
+  },
+  {
+    "id": "num.9",
+    "text": "nine"
+  },
+  {
+    "id": "num.10",
+    "text": "ten"
+  },
+  {
+    "id": "num.11",
+    "text": "eleven"
+  },
+  {
+    "id": "num.12",
+    "text": "twelve"
+  },
+  {
+    "id": "num.13",
+    "text": "thirteen"
+  },
+  {
+    "id": "num.14",
+    "text": "fourteen"
+  },
+  {
+    "id": "num.15",
+    "text": "fifteen"
+  },
+  {
+    "id": "num.16",
+    "text": "sixteen"
+  },
+  {
+    "id": "num.17",
+    "text": "seventeen"
+  },
+  {
+    "id": "num.18",
+    "text": "eighteen"
+  },
+  {
+    "id": "num.19",
+    "text": "nineteen"
+  },
+  {
+    "id": "num.20",
+    "text": "twenty"
+  },
+  {
+    "id": "num.30",
+    "text": "thirty"
+  },
+  {
+    "id": "num.40",
+    "text": "forty"
+  },
+  {
+    "id": "num.50",
+    "text": "fifty"
+  },
+  {
+    "id": "num.60",
+    "text": "sixty"
+  },
+  {
+    "id": "num.70",
+    "text": "seventy"
+  },
+  {
+    "id": "num.80",
+    "text": "eighty"
+  },
+  {
+    "id": "num.90",
+    "text": "ninety"
+  },
+  {
+    "id": "num.hundred",
+    "text": "hundred"
+  },
+  {
+    "id": "num.thousand",
+    "text": "thousand"
+  },
+  {
+    "id": "ticket.you-have",
+    "text": "You have"
+  },
+  {
+    "id": "ticket.one",
+    "text": "ticket"
+  },
+  {
+    "id": "ticket.many",
+    "text": "tickets"
+  },
+  {
+    "id": "home.all-aboard",
+    "text": "All aboard, Engineer!"
+  },
+  {
+    "id": "home.toot",
+    "text": "Toot toot!"
+  },
+  {
+    "id": "home.pick-ride",
+    "text": "Pick a ride!"
+  },
+  {
+    "id": "home.yard",
+    "text": "Welcome to the train yard!"
+  },
+  {
+    "id": "home.grown",
+    "text": "Grown-ups."
+  },
+  {
+    "id": "home.full",
+    "text": "Full screen!"
+  },
+  {
+    "id": "home.window",
+    "text": "Back to the window."
+  },
+  {
+    "id": "home.full-blocked",
+    "text": "Full screen is blocked here."
+  },
+  {
+    "id": "ride.go",
+    "text": "All aboard! Off we go!"
+  },
+  {
+    "id": "ride.stop",
+    "text": "Stop!"
+  },
+  {
+    "id": "ride.turtle",
+    "text": "Slow like a turtle."
+  },
+  {
+    "id": "ride.regular",
+    "text": "Regular speed."
+  },
+  {
+    "id": "ride.bunny",
+    "text": "Fast like a bunny!"
+  },
+  {
+    "id": "ride.press-go",
+    "text": "Press the green GO button."
+  },
+  {
+    "id": "ride.locked",
+    "text": "Finish the ride before to open this one!"
+  },
+  {
+    "id": "sun.day",
+    "text": "The sun! The sun keeps us warm."
+  },
+  {
+    "id": "moon.night",
+    "text": "The moon! The moon comes out at night."
+  },
+  {
+    "id": "tree.snow",
+    "text": "Snowy tree!"
+  },
+  {
+    "id": "tree.leaf",
+    "text": "Falling leaves!"
+  },
+  {
+    "id": "tree.plain",
+    "text": "A tree!"
+  },
+  {
+    "id": "yard.need-tickets",
+    "text": "You need more tickets! Ride the train and collect stars to earn tickets."
+  },
+  {
+    "id": "yard.full",
+    "text": "Your train is full!"
+  },
+  {
+    "id": "yard.full-engine",
+    "text": "Your train is full! Get a bigger engine to pull more cars."
+  },
+  {
+    "id": "yard.caboose-lock",
+    "text": "Finish ride 1 to unlock the caboose."
+  },
+  {
+    "id": "yard.caboose-on",
+    "text": "Caboose on!"
+  },
+  {
+    "id": "yard.caboose-off",
+    "text": "Caboose off."
+  },
+  {
+    "id": "yard.caboose",
+    "text": "Caboose!"
+  },
+  {
+    "id": "yard.home",
+    "text": "Back home!"
+  },
+  {
+    "id": "shine.1",
+    "text": "Shiny polish! Look at it gleam!"
+  },
+  {
+    "id": "shine.2",
+    "text": "Gold wheels! So fancy!"
+  },
+  {
+    "id": "shine.3",
+    "text": "Party lights! Look at them blink!"
+  },
+  {
+    "id": "grown.hi",
+    "text": "Hi! All aboard the train!"
+  },
+  {
+    "id": "grown.try",
+    "text": "Hello! Next stop, Apple Junction. Can you find the letter D?"
+  },
+  {
+    "id": "grown.preview-on",
+    "text": "Preview mode. Nothing is saved."
+  },
+  {
+    "id": "grown.preview-off",
+    "text": "His real progress is back."
+  },
+  {
+    "id": "grown.open",
+    "text": "Every ride is open."
+  },
+  {
+    "id": "grown.reset",
+    "text": "The game is reset."
+  },
+  {
+    "id": "power.faster",
+    "text": "Power makes your train go faster!"
+  },
+  {
+    "id": "miss.next",
+    "text": "Let's try a new one!"
+  },
+  {
+    "id": "is.for",
+    "text": "is for"
+  },
+  {
+    "id": "beep",
+    "text": "Beep beep!"
+  },
+  {
+    "id": "engine.puffer",
+    "text": "Little Puffer"
+  },
+  {
+    "id": "engine.tank",
+    "text": "Tank Engine"
+  },
+  {
+    "id": "engine.diesel",
+    "text": "Country Diesel"
+  },
+  {
+    "id": "engine.mountain",
+    "text": "Mountain Steamer"
+  },
+  {
+    "id": "engine.electric",
+    "text": "Electric Zipper"
+  },
+  {
+    "id": "engine.bullet",
+    "text": "Bullet Express"
+  },
+  {
+    "id": "engine.streamliner",
+    "text": "Silver Streamliner"
+  },
+  {
+    "id": "engine.giant",
+    "text": "Giant Mallet"
+  },
+  {
+    "id": "engine.rocket",
+    "text": "Rocket Racer"
+  },
+  {
+    "id": "engine.bigboy",
+    "text": "Big Boy"
+  },
+  {
+    "id": "engine.golden",
+    "text": "Golden Rocket"
+  },
+  {
+    "id": "engine.golden.desc",
+    "text": "Sprinkles magic sparkles"
+  },
+  {
+    "id": "engine.fireball",
+    "text": "Fireball Express"
+  },
+  {
+    "id": "engine.fireball.desc",
+    "text": "Shoots fireballs"
+  },
+  {
+    "id": "engine.frost",
+    "text": "Frost Flyer"
+  },
+  {
+    "id": "engine.frost.desc",
+    "text": "Freezes the track"
+  },
+  {
+    "id": "engine.duck",
+    "text": "Thunder Duck"
+  },
+  {
+    "id": "engine.duck.desc",
+    "text": "Crackles with lightning"
+  },
+  {
+    "id": "engine.sonic",
+    "text": "Sonic Boom"
+  },
+  {
+    "id": "engine.sonic.desc",
+    "text": "Breaks the sound barrier"
+  },
+  {
+    "id": "engine.clockwork",
+    "text": "Clockwork Comet"
+  },
+  {
+    "id": "engine.clockwork.desc",
+    "text": "Ticks with glowing gears"
+  },
+  {
+    "id": "engine.shadow",
+    "text": "Shadow Thunder"
+  },
+  {
+    "id": "engine.shadow.desc",
+    "text": "Purple thunder smoke"
+  },
+  {
+    "id": "engine.blaze",
+    "text": "Blaze Bolt"
+  },
+  {
+    "id": "engine.blaze.desc",
+    "text": "Lightning and fire"
+  },
+  {
+    "id": "engine.lava",
+    "text": "Lava Giant"
+  },
+  {
+    "id": "engine.lava.desc",
+    "text": "Hot as a volcano"
+  },
+  {
+    "id": "car.box",
+    "text": "Boxcar"
+  },
+  {
+    "id": "car.hopper",
+    "text": "Coal Car"
+  },
+  {
+    "id": "car.tank",
+    "text": "Tank Car"
+  },
+  {
+    "id": "car.coach",
+    "text": "Passenger Car"
+  },
+  {
+    "id": "car.log",
+    "text": "Log Car"
+  },
+  {
+    "id": "car.stock",
+    "text": "Animal Car"
+  },
+  {
+    "id": "car.mail",
+    "text": "Mail Car"
+  },
+  {
+    "id": "car.flat",
+    "text": "Tractor Car"
+  },
+  {
+    "id": "car.fruit",
+    "text": "Fruit Car"
+  },
+  {
+    "id": "car.icecream",
+    "text": "Ice Cream Car"
+  },
+  {
+    "id": "car.circus",
+    "text": "Circus Wagon"
+  },
+  {
+    "id": "car.crane",
+    "text": "Crane Car"
+  },
+  {
+    "id": "car.dino",
+    "text": "Dinosaur Car"
+  },
+  {
+    "id": "car.rocket",
+    "text": "Rocket Car"
+  },
+  {
+    "id": "car.fire",
+    "text": "Fire Truck Car"
+  },
+  {
+    "id": "car.balloon",
+    "text": "Balloon Car"
+  },
+  {
+    "id": "car.candy",
+    "text": "Candy Car"
+  },
+  {
+    "id": "car.treasure",
+    "text": "Treasure Car"
+  },
+  {
+    "id": "car.caboose",
+    "text": "Caboose"
+  },
+  {
+    "id": "horn.auto",
+    "text": "Engine's own"
+  },
+  {
+    "id": "horn.classic",
+    "text": "Classic Whistle"
+  },
+  {
+    "id": "horn.deep",
+    "text": "Big Deep Whistle"
+  },
+  {
+    "id": "horn.tootoot",
+    "text": "Toot Toot"
+  },
+  {
+    "id": "horn.airhorn",
+    "text": "Air Horn"
+  },
+  {
+    "id": "horn.bell",
+    "text": "Station Bell"
+  },
+  {
+    "id": "horn.duck",
+    "text": "Duck Quack"
+  },
+  {
+    "id": "horn.elephant",
+    "text": "Elephant Trumpet"
+  },
+  {
+    "id": "horn.siren",
+    "text": "Fire Siren"
+  },
+  {
+    "id": "horn.cow",
+    "text": "Cow Moo"
+  },
+  {
+    "id": "horn.spaceship",
+    "text": "Space Zap"
+  },
+  {
+    "id": "horn.fanfare",
+    "text": "Royal Fanfare"
+  },
+  {
+    "id": "horn.dino",
+    "text": "Dinosaur Roar"
+  },
+  {
+    "id": "horn.party",
+    "text": "Party Horn"
+  },
+  {
+    "id": "horn.thunder",
+    "text": "Thunder Horn"
+  },
+  {
+    "id": "smoke.plain",
+    "text": "Puffy Smoke"
+  },
+  {
+    "id": "smoke.rainbow",
+    "text": "Rainbow Smoke"
+  },
+  {
+    "id": "smoke.bubbles",
+    "text": "Bubble Smoke"
+  },
+  {
+    "id": "smoke.hearts",
+    "text": "Heart Smoke"
+  },
+  {
+    "id": "smoke.pickle",
+    "text": "Pickle Smoke"
+  },
+  {
+    "id": "smoke.butter",
+    "text": "Butter Smoke"
+  },
+  {
+    "id": "smoke.stars",
+    "text": "Star Smoke"
+  },
+  {
+    "id": "smoke.llama",
+    "text": "Llama Smoke"
+  },
+  {
+    "id": "smoke.water",
+    "text": "Water Splash"
+  },
+  {
+    "id": "smoke.confetti",
+    "text": "Confetti Smoke"
+  },
+  {
+    "id": "smoke.fire",
+    "text": "Fire Smoke"
+  },
+  {
+    "id": "smoke.snow",
+    "text": "Snowflake Smoke"
+  },
+  {
+    "id": "smoke.unicorn",
+    "text": "Unicorn Smoke"
+  },
+  {
+    "id": "smoke.dino",
+    "text": "Dino Smoke"
+  },
+  {
+    "id": "color.red",
+    "text": "Red"
+  },
+  {
+    "id": "color.orange",
+    "text": "Orange"
+  },
+  {
+    "id": "color.yellow",
+    "text": "Yellow"
+  },
+  {
+    "id": "color.green",
+    "text": "Green"
+  },
+  {
+    "id": "color.blue",
+    "text": "Blue"
+  },
+  {
+    "id": "color.purple",
+    "text": "Purple"
+  },
+  {
+    "id": "color.pink",
+    "text": "Pink"
+  },
+  {
+    "id": "color.brown",
+    "text": "Brown"
+  },
+  {
+    "id": "color.black",
+    "text": "Black"
+  },
+  {
+    "id": "color.white",
+    "text": "White"
+  },
+  {
+    "id": "color.gray",
+    "text": "Gray"
+  },
+  {
+    "id": "wheel.red",
+    "text": "red wheels"
+  },
+  {
+    "id": "wheel.blue",
+    "text": "blue wheels"
+  },
+  {
+    "id": "wheel.green",
+    "text": "green wheels"
+  },
+  {
+    "id": "wheel.gold",
+    "text": "gold wheels"
+  },
+  {
+    "id": "wheel.purple",
+    "text": "purple wheels"
+  },
+  {
+    "id": "wheel.silver",
+    "text": "silver wheels"
+  },
+  {
+    "id": "world.spring",
+    "text": "Spring Meadow"
+  },
+  {
+    "id": "world.summer",
+    "text": "Summer Sunshine"
+  },
+  {
+    "id": "world.fall",
+    "text": "Fall Forest"
+  },
+  {
+    "id": "world.winter",
+    "text": "Winter Mountain"
+  },
+  {
+    "id": "world.spring.night",
+    "text": "Starry Night"
+  },
+  {
+    "id": "station.apple-junction",
+    "text": "Apple Junction"
+  },
+  {
+    "id": "station.bunny-hill",
+    "text": "Bunny Hill"
+  },
+  {
+    "id": "station.cocoa-creek",
+    "text": "Cocoa Creek"
+  },
+  {
+    "id": "station.daisy-depot",
+    "text": "Daisy Depot"
+  },
+  {
+    "id": "station.elm-grove",
+    "text": "Elm Grove"
+  },
+  {
+    "id": "station.frog-pond",
+    "text": "Frog Pond"
+  },
+  {
+    "id": "station.goose-gap",
+    "text": "Goose Gap"
+  },
+  {
+    "id": "station.honey-hollow",
+    "text": "Honey Hollow"
+  },
+  {
+    "id": "station.ivy-bridge",
+    "text": "Ivy Bridge"
+  },
+  {
+    "id": "station.jelly-bean-junction",
+    "text": "Jelly Bean Junction"
+  },
+  {
+    "id": "station.kite-corner",
+    "text": "Kite Corner"
+  },
+  {
+    "id": "station.lemon-lake",
+    "text": "Lemon Lake"
+  },
+  {
+    "id": "station.maple-station",
+    "text": "Maple Station"
+  },
+  {
+    "id": "station.noodle-knoll",
+    "text": "Noodle Knoll"
+  },
+  {
+    "id": "station.oak-valley",
+    "text": "Oak Valley"
+  },
+  {
+    "id": "station.pumpkin-patch",
+    "text": "Pumpkin Patch"
+  },
+  {
+    "id": "station.rainbow-ridge",
+    "text": "Rainbow Ridge"
+  },
+  {
+    "id": "station.sunny-side",
+    "text": "Sunny Side"
+  },
+  {
+    "id": "station.teddy-town",
+    "text": "Teddy Town"
+  },
+  {
+    "id": "station.violet-vale",
+    "text": "Violet Vale"
+  },
+  {
+    "id": "station.willow-way",
+    "text": "Willow Way"
+  },
+  {
+    "id": "station.yarn-yard",
+    "text": "Yarn Yard"
+  },
+  {
+    "id": "station.zebra-zone",
+    "text": "Zebra Zone"
+  },
+  {
+    "id": "station.polar-point",
+    "text": "Polar Point"
+  },
+  {
+    "id": "station.snowy-summit",
+    "text": "Snowy Summit"
+  },
+  {
+    "id": "station.pinecone-peak",
+    "text": "Pinecone Peak"
+  },
+  {
+    "id": "station.starlight-station",
+    "text": "Starlight Station"
+  },
+  {
+    "id": "station.moonbeam-depot",
+    "text": "Moonbeam Depot"
+  },
+  {
+    "id": "station.cozy-cabin",
+    "text": "Cozy Cabin"
+  },
+  {
+    "id": "station.firefly-field",
+    "text": "Firefly Field"
+  },
+  {
+    "id": "station.acorn-alley",
+    "text": "Acorn Alley"
+  },
+  {
+    "id": "station.berry-bend",
+    "text": "Berry Bend"
+  },
+  {
+    "id": "animal.spring.bunny",
+    "text": "B is for bunny."
+  },
+  {
+    "id": "animal.spring.sheep",
+    "text": "S is for sheep."
+  },
+  {
+    "id": "animal.spring.cow",
+    "text": "C is for cow."
+  },
+  {
+    "id": "animal.spring.chick",
+    "text": "C is for chick."
+  },
+  {
+    "id": "animal.spring.duck",
+    "text": "D is for duck."
+  },
+  {
+    "id": "animal.summer.horse",
+    "text": "H is for horse."
+  },
+  {
+    "id": "animal.summer.pig",
+    "text": "P is for pig."
+  },
+  {
+    "id": "animal.summer.frog",
+    "text": "F is for frog."
+  },
+  {
+    "id": "animal.summer.turtle",
+    "text": "T is for turtle."
+  },
+  {
+    "id": "animal.summer.dog",
+    "text": "D is for dog."
+  },
+  {
+    "id": "animal.fall.fox",
+    "text": "F is for fox."
+  },
+  {
+    "id": "animal.fall.deer",
+    "text": "D is for deer."
+  },
+  {
+    "id": "animal.fall.owl",
+    "text": "O is for owl."
+  },
+  {
+    "id": "animal.fall.squirrel",
+    "text": "S is for squirrel."
+  },
+  {
+    "id": "animal.fall.turkey",
+    "text": "T is for turkey."
+  },
+  {
+    "id": "animal.winter.penguin",
+    "text": "P is for penguin."
+  },
+  {
+    "id": "animal.winter.snowman",
+    "text": "S is for snowman."
+  },
+  {
+    "id": "animal.winter.rabbit",
+    "text": "R is for rabbit."
+  },
+  {
+    "id": "animal.winter.deer",
+    "text": "D is for deer."
+  },
+  {
+    "id": "animal.winter.bear",
+    "text": "B is for bear."
+  },
+  {
+    "id": "animal.night.owl",
+    "text": "O is for owl."
+  },
+  {
+    "id": "animal.night.bat",
+    "text": "B is for bat."
+  },
+  {
+    "id": "animal.night.raccoon",
+    "text": "R is for raccoon."
+  },
+  {
+    "id": "animal.night.cat",
+    "text": "C is for cat."
+  },
+  {
+    "id": "animal.night.hedgehog",
+    "text": "H is for hedgehog."
+  },
+  {
+    "id": "letter.A",
+    "text": "ay"
+  },
+  {
+    "id": "letter.find.A",
+    "text": "Can you find the letter A?"
+  },
+  {
+    "id": "letter.B",
+    "text": "bee"
+  },
+  {
+    "id": "letter.find.B",
+    "text": "Can you find the letter B?"
+  },
+  {
+    "id": "letter.C",
+    "text": "see"
+  },
+  {
+    "id": "letter.find.C",
+    "text": "Can you find the letter C?"
+  },
+  {
+    "id": "letter.D",
+    "text": "dee"
+  },
+  {
+    "id": "letter.find.D",
+    "text": "Can you find the letter D?"
+  },
+  {
+    "id": "letter.E",
+    "text": "ee"
+  },
+  {
+    "id": "letter.find.E",
+    "text": "Can you find the letter E?"
+  },
+  {
+    "id": "letter.F",
+    "text": "eff"
+  },
+  {
+    "id": "letter.find.F",
+    "text": "Can you find the letter F?"
+  },
+  {
+    "id": "letter.G",
+    "text": "gee"
+  },
+  {
+    "id": "letter.find.G",
+    "text": "Can you find the letter G?"
+  },
+  {
+    "id": "letter.H",
+    "text": "aitch"
+  },
+  {
+    "id": "letter.find.H",
+    "text": "Can you find the letter H?"
+  },
+  {
+    "id": "letter.I",
+    "text": "eye"
+  },
+  {
+    "id": "letter.find.I",
+    "text": "Can you find the letter I?"
+  },
+  {
+    "id": "letter.J",
+    "text": "jay"
+  },
+  {
+    "id": "letter.find.J",
+    "text": "Can you find the letter J?"
+  },
+  {
+    "id": "letter.K",
+    "text": "kay"
+  },
+  {
+    "id": "letter.find.K",
+    "text": "Can you find the letter K?"
+  },
+  {
+    "id": "letter.L",
+    "text": "ell"
+  },
+  {
+    "id": "letter.find.L",
+    "text": "Can you find the letter L?"
+  },
+  {
+    "id": "letter.M",
+    "text": "em"
+  },
+  {
+    "id": "letter.find.M",
+    "text": "Can you find the letter M?"
+  },
+  {
+    "id": "letter.N",
+    "text": "en"
+  },
+  {
+    "id": "letter.find.N",
+    "text": "Can you find the letter N?"
+  },
+  {
+    "id": "letter.O",
+    "text": "oh"
+  },
+  {
+    "id": "letter.find.O",
+    "text": "Can you find the letter O?"
+  },
+  {
+    "id": "letter.P",
+    "text": "pee"
+  },
+  {
+    "id": "letter.find.P",
+    "text": "Can you find the letter P?"
+  },
+  {
+    "id": "letter.Q",
+    "text": "cue"
+  },
+  {
+    "id": "letter.find.Q",
+    "text": "Can you find the letter Q?"
+  },
+  {
+    "id": "letter.R",
+    "text": "are"
+  },
+  {
+    "id": "letter.find.R",
+    "text": "Can you find the letter R?"
+  },
+  {
+    "id": "letter.S",
+    "text": "ess"
+  },
+  {
+    "id": "letter.find.S",
+    "text": "Can you find the letter S?"
+  },
+  {
+    "id": "letter.T",
+    "text": "tee"
+  },
+  {
+    "id": "letter.find.T",
+    "text": "Can you find the letter T?"
+  },
+  {
+    "id": "letter.U",
+    "text": "you"
+  },
+  {
+    "id": "letter.find.U",
+    "text": "Can you find the letter U?"
+  },
+  {
+    "id": "letter.V",
+    "text": "vee"
+  },
+  {
+    "id": "letter.find.V",
+    "text": "Can you find the letter V?"
+  },
+  {
+    "id": "letter.W",
+    "text": "double you"
+  },
+  {
+    "id": "letter.find.W",
+    "text": "Can you find the letter W?"
+  },
+  {
+    "id": "letter.X",
+    "text": "ex"
+  },
+  {
+    "id": "letter.find.X",
+    "text": "Can you find the letter X?"
+  },
+  {
+    "id": "letter.Y",
+    "text": "why"
+  },
+  {
+    "id": "letter.find.Y",
+    "text": "Can you find the letter Y?"
+  },
+  {
+    "id": "letter.Z",
+    "text": "zee"
+  },
+  {
+    "id": "letter.find.Z",
+    "text": "Can you find the letter Z?"
+  }
+]

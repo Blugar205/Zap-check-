@@ -1,0 +1,166 @@
+import { sfx } from "../audio.js";
+import { flyCoins } from "../coins.js";
+import { paintedCar } from "../recolor.js";
+import { el } from "../dom.js";
+import { replaceQuestion, solveQuestion } from "../ride.js";
+import { speak } from "../speech.js";
+
+export function mountQuestion(root, game) {
+  const station = el("span", { id: "qStation" });
+  const text = el("p", { id: "qText", class: "qtext" });
+  const visual = el("div", { id: "qVisual", class: "qvisual" });
+  const choices = el("div", { id: "qChoices", class: "qchoices" });
+  const again = el("button", {
+    class: "again",
+    type: "button",
+    "aria-label": "Say it again",
+  });
+  again.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20h8l10-8v24L16 28H8z" fill="#1b2747"/><path d="M32 16c5 4 5 12 0 16M36 12c8 6 8 18 0 24" fill="none" stroke="#1b2747" stroke-width="3" stroke-linecap="round"/></svg>`;
+  const screen = el("section", { id: "question", class: "screen qscreen", hidden: "hidden" }, [
+    el("div", { class: "qcard", id: "qCard" }, [
+      el("div", { class: "sign" }, [station]),
+      el("div", { class: "qhead" }, [text, again]),
+      visual,
+      choices,
+    ]),
+  ]);
+  root.append(screen);
+  let busy = false;
+
+  again.addEventListener("click", () => {
+    const question = game.ride && game.ride.question;
+    if (!question) return;
+    sfx.pop(game.save);
+    speak(question.say, game.save);
+  });
+
+  function paint(question, stationName) {
+    station.textContent = stationName || "";
+    text.textContent = question.text;
+    visual.innerHTML = question.visual || "";
+    visual.hidden = !question.visual;
+    choices.innerHTML = "";
+    const wide = window.innerWidth > window.innerHeight;
+    const cols = question.cols || (question.choices.length <= 2 ? question.choices.length : wide ? Math.min(4, question.choices.length) : 2);
+    choices.style.setProperty("--cols", String(Math.max(1, cols)));
+    choices.hidden = !question.choices.length;
+    question.choices.forEach((choice, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "choice";
+      button.dataset.ok = choice.ok ? "1" : "0";
+      if (choice.car) {
+        const canvas = document.createElement("canvas");
+        canvas.className = "car-art";
+        canvas.width = 220;
+        canvas.height = 120;
+        button.append(canvas);
+        const drawCar = () => {
+          const painted = paintedCar(choice.car.type, choice.car.color);
+          if (!painted) {
+            window.requestAnimationFrame(drawCar);
+            return;
+          }
+          const g = canvas.getContext("2d");
+          g.clearRect(0, 0, canvas.width, canvas.height);
+          const scale = Math.min(canvas.width / painted.width, canvas.height / painted.height);
+          const w = painted.width * scale;
+          const h = painted.height * scale;
+          g.drawImage(painted, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+        };
+        drawCar();
+      } else button.innerHTML = choice.html;
+      button.addEventListener("click", () => choose(index, button));
+      choices.append(button);
+    });
+    if (question.cargo) paintCargo(question);
+    screen.hidden = false;
+  }
+
+  function paintCargo(question) {
+    const { emoji, need, pile } = question.cargo;
+    visual.hidden = false;
+    visual.innerHTML = "";
+    const count = el("b", { class: "cargo-count", text: "0" });
+    const tray = el("div", { class: "tray" });
+    const heap = el("div", { class: "pile" });
+    let n = 0;
+    visual.append(count, tray, heap);
+    for (let i = 0; i < pile; i++) {
+      const button = el("button", { class: "cargo-item", type: "button", text: emoji });
+      button.addEventListener("click", () => {
+        if (busy || !game.ride || game.ride.state !== "question") return;
+        sfx.pop(game.save);
+        if (button.parentElement === heap) tray.append(button);
+        else heap.append(button);
+        n = tray.children.length;
+        count.textContent = String(n);
+        speak(String(n), game.save);
+        if (n === need) {
+          busy = true;
+          window.setTimeout(() => right(`Yes! ${need} ${question.cargo.name}!`), 350);
+        }
+      });
+      heap.append(button);
+    }
+  }
+
+  function choose(index, button) {
+    const ride = game.ride;
+    const question = ride && ride.question;
+    if (!question || busy || ride.state !== "question") return;
+    const choice = question.choices[index];
+    if (choice.ok) {
+      busy = true;
+      button.classList.add("yes");
+      const box = button.getBoundingClientRect();
+      flyCoins(box.left + box.width / 2, box.top + box.height / 2, 3);
+      right(choice.say);
+      return;
+    }
+    ride.tries += 1;
+    button.classList.remove("shake");
+    void button.offsetWidth;
+    button.classList.add("shake");
+    speak(`${choice.say} Let's try a new one!`, game.save);
+    busy = true;
+    window.setTimeout(() => {
+      if (!game.ride || game.ride.state !== "question") {
+        busy = false;
+        return;
+      }
+      game.ride.save = game.save;
+      const next = replaceQuestion(game.ride);
+      busy = false;
+      if (next) {
+        paint(next, station.textContent);
+        speak(next.say, game.save);
+      }
+    }, 1400);
+  }
+
+  function right(line) {
+    const ride = game.ride;
+    const firstTry = ride.tries === 0;
+    const result = solveQuestion(ride, game.save, { firstTry });
+    sfx.yes(game.save);
+    const powerLine = firstTry ? " Power makes your train go faster!" : "";
+    speak(`${line}${powerLine}`, game.save);
+    game.syncCab && game.syncCab();
+    window.setTimeout(() => {
+      screen.hidden = true;
+      busy = false;
+    }, firstTry ? 1600 : 1100);
+    return result;
+  }
+
+  game.showQuestion = (question, stationName) => {
+    busy = false;
+    paint(question, stationName);
+    speak(question.say, game.save);
+  };
+  game.hideQuestion = () => {
+    screen.hidden = true;
+    busy = false;
+  };
+}
