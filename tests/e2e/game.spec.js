@@ -321,3 +321,107 @@ test("the train yard shows engines, a legendary effect, and a shined train", asy
   expect(ms).toBeLessThan(12);
   expect(errors, errors.join("\n")).toEqual([]);
 });
+
+async function beginSpringRide(page) {
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.goto("/");
+  await ready(page);
+  await page.getByRole("button", { name: "Ride", exact: true }).click();
+  await page.getByRole("button", { name: /Spring Meadow, ride 1/ }).click();
+  await expect(page.locator("#cGo")).toBeVisible();
+  await page.locator("#cGo").click();
+}
+
+async function rideToResults(page, mode) {
+  const start = Date.now();
+  let sawCoal = false;
+  while (Date.now() - start < 170000) {
+    if (await page.locator("#results").isVisible()) return sawCoal;
+    if (mode === "answer") {
+      if (await page.locator("#halt").isVisible()) {
+        if (!sawCoal) {
+          await expect(page.locator("#halt")).toHaveAttribute("aria-label", "Coal! Tap the coal!");
+          sawCoal = true;
+        }
+        await page.locator("#halt").click();
+      } else if (await page.locator("#question").isVisible()) {
+        const ok = page.locator('#qChoices [data-ok="1"]');
+        if (await ok.count()) await ok.first().click();
+        else if (await page.locator(".pile .cargo-item").count()) await page.locator(".pile .cargo-item").first().click();
+      }
+    }
+    await page.waitForTimeout(mode === "idle" ? 400 : 200);
+  }
+  await expect(page.locator("#results")).toBeVisible();
+  return sawCoal;
+}
+
+test("a full ride finishes when each stop is answered and nothing else is touched", async ({ page }) => {
+  test.setTimeout(200000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  await beginSpringRide(page);
+  const sawCoal = await rideToResults(page, "answer");
+  expect(sawCoal).toBe(true);
+  await expect(page.locator("#results")).toBeVisible();
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("a full ride finishes when every stop is left idle", async ({ page }) => {
+  test.setTimeout(200000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  await beginSpringRide(page);
+  await rideToResults(page, "idle");
+  await expect(page.locator("#results")).toBeVisible();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("whistle-stop-academy-v1")));
+  expect(stored.stars["0"]).toBeGreaterThan(0);
+  expect(errors, errors.join("\n")).toEqual([]);
+});
+
+test("still water and the crossing road stay pixel-steady on a phone and a tablet", async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  const shots = [
+    [390, 844, "bridge"],
+    [1180, 820, "bridge"],
+    [390, 844, "crossing"],
+    [1180, 820, "crossing"],
+  ];
+  for (const [width, height, feature] of shots) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/?feature=${feature}&still=1`);
+    await ready(page, { plate: false });
+    await page.waitForTimeout(600);
+    const hash = () => page.evaluate(() => {
+      const canvas = document.getElementById("world");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let n = 2166136261;
+      for (let i = 0; i < data.length; i += 4) {
+        n ^= data[i];
+        n = Math.imul(n, 16777619);
+        n ^= data[i + 1];
+        n = Math.imul(n, 16777619);
+        n ^= data[i + 2];
+        n = Math.imul(n, 16777619);
+      }
+      return n >>> 0;
+    });
+    const first = await hash();
+    await page.waitForTimeout(300);
+    const second = await hash();
+    expect(second, `${feature} ${width}x${height}`).toBe(first);
+  }
+  expect(errors, errors.join("\n")).toEqual([]);
+});

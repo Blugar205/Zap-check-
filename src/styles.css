@@ -366,8 +366,8 @@ button { font: inherit; color: inherit; }
   left: 50%;
   top: 12px;
   transform: translateX(-50%);
-  width: min(240px, 64vw);
-  min-height: 140px;
+  width: min(280px, 72vw);
+  min-height: 168px;
   background: var(--paper);
   border: 5px solid var(--ink);
   border-radius: 28px;
@@ -376,10 +376,19 @@ button { font: inherit; color: inherit; }
   place-items: center;
   padding: 10px;
   z-index: 6;
-  pointer-events: none;
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+  color: inherit;
+  animation: halt-glow 1.15s ease-in-out infinite;
 }
+.halt.hint { animation-duration: 0.5s; }
 .halt[hidden] { display: none; }
-.halt svg { width: 120px; height: 120px; display: block; }
+.halt svg { width: 132px; height: 132px; display: block; pointer-events: none; }
+@keyframes halt-glow {
+  0%, 100% { box-shadow: 0 8px 0 var(--ink), 0 0 0 0 rgba(246, 211, 42, 0); }
+  50% { box-shadow: 0 8px 0 var(--ink), 0 0 0 14px rgba(246, 211, 42, 0.95); }
+}
 .throttle { grid-area: throttle; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; width: 220px; min-width: 64px; min-height: 64px; }
 .throttle .ends { display: flex; justify-content: space-between; align-items: center; }
 .critter { font-size: 40px; line-height: 40px; width: 40px; height: 40px; display: block; text-align: center; }
@@ -496,7 +505,8 @@ button { font: inherit; color: inherit; }
   flex: none;
 }
 .choice .car-art { width: 100%; max-width: 168px; height: auto; aspect-ratio: 14 / 9; display: block; pointer-events: none; }
-.choice.nudge { animation: shake 0.45s; }
+.choice.nudge, .cargo-item.nudge { animation: shake 0.45s; }
+.choice.showme, .cargo-item.showme { animation: halt-glow 0.7s ease-in-out infinite; }
 .qvisual { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 8px 0; }
 .qchoices { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); gap: 10px; }
 .choice {

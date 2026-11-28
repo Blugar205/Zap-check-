@@ -4,7 +4,7 @@ import { burst, createSmoke, emitPuff, stepBits, stepSmoke } from "./effects.js"
 import { emitLegend, stepLegend } from "./legend.js";
 import { HOME_FILES, paintFrame, resizeCanvas } from "./renderer.js";
 import { CREATURE_FILES } from "./scenery.js";
-import { collectStar, finishRide, noteCollected, openQuestion, stepWorld, updateRide } from "./ride.js";
+import { collectStar, finishRide, MAX_STEP, noteCollected, openQuestion, stepWorld, updateRide } from "./ride.js";
 import { loadSave } from "./save.js";
 import { holdButton, mountGrownups } from "./screens/grownups.js";
 import { mountHome } from "./screens/home.js";
@@ -211,7 +211,7 @@ const ctx = canvas.getContext("2d", { alpha: false });
 const paintSamples = [];
 function frame(now) {
   try {
-  const dt = Math.min(0.05, (now - last) / 1000);
+  const dt = Math.min(MAX_STEP, Math.max(0, (now - last) / 1000));
   last = now;
   const riding = game.screen === "ride" && game.ride;
   if (!still) game.t += dt;
