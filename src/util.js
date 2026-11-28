@@ -1,0 +1,35 @@
+export const INK = "#1b2747";
+
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export function hash(n) {
+  const x = Math.sin(n * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+export function roundRect(ctx, x, y, w, h, r) {
+  const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+/** Emoji pick up the current fill's transparency. Paint an opaque patch first. */
+export function drawEmoji(ctx, glyph, x, y, size) {
+  const s = Math.max(8, size);
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(x, y, s * 0.62, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = `${Math.round(s)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#111111";
+  ctx.fillText(glyph, x, y + s * 0.06);
+  ctx.restore();
+}
