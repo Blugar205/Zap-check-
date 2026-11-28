@@ -77,11 +77,18 @@ export function mountHome(root, game) {
     [el("img", { class: "face", src: assetUrl("ui/coin.webp"), alt: "" }), el("img", { class: "ticket", src: assetUrl("ui/ticket.webp"), alt: "" }), count]
   );
 
-  const full = el("button", { class: "dock-btn", type: "button", "aria-label": "Full screen", text: "Full screen" });
+  const fullLabel = el("span", { class: "dock-label", text: "Full screen" });
+  const full = el("button", { class: "dock-btn", type: "button", "aria-label": "Full screen" }, [
+    el("span", { class: "dock-ico" }),
+    fullLabel,
+  ]);
+  full.querySelector(".dock-ico").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18V8h10M30 8h10v10M40 30v10H30M18 40H8V30" fill="none" stroke="#1b2747" stroke-width="4" stroke-linecap="round"/></svg>`;
   const grown = el("button", { class: "dock-btn hold", type: "button", "aria-label": "Grown-ups. Press and hold." }, [
     el("span", { class: "fillbar" }),
-    el("span", { text: "Grown-ups" }),
+    el("span", { class: "dock-ico" }),
+    el("span", { class: "dock-label", text: "Grown-ups" }),
   ]);
+  grown.querySelector(".dock-ico").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="16" r="8" fill="none" stroke="#1b2747" stroke-width="4"/><path d="M8 40c2-8 8-12 16-12s14 4 16 12" fill="none" stroke="#1b2747" stroke-width="4" stroke-linecap="round"/></svg>`;
 
   const screen = el("section", { id: "home", class: "screen" }, [
     el("div", { class: "home-wrap" }, [el("h1", { class: "logo" }, [whistle]), el("div", { class: "plate" }, [el("img", { src: assetUrl("ui/plate.webp"), alt: "" }), plateText]), el("div", { class: "home-btns" }, [ride, yard, coin])]),
@@ -129,14 +136,18 @@ function wireFullscreen(button, game) {
   const fallback = "Full screen needs the Home Screen icon on this iPad. Add the page, then open it from the icon.";
   const sync = () => {
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    button.textContent = on ? "Exit full screen" : "Full screen";
-    button.setAttribute("aria-label", button.textContent);
+    const label = button.querySelector(".dock-label");
+    const words = on ? "Exit full screen" : "Full screen";
+    if (label) label.textContent = on ? "Exit" : "Full screen";
+    button.setAttribute("aria-label", words);
   };
   button.addEventListener("click", async () => {
     sfx.pop(game.save);
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
     if (!request && !on) {
-      button.textContent = "Add to Home Screen";
+      const label = button.querySelector(".dock-label");
+      if (label) label.textContent = "Home Screen";
+      button.setAttribute("aria-label", fallback);
       speak(fallback, game.save);
       return;
     }
@@ -149,9 +160,11 @@ function wireFullscreen(button, game) {
         if (result && result.catch) await result;
       }
       sync();
-      speak(button.textContent === "Exit full screen" ? "Full screen!" : "Back to the window.", game.save);
+      speak(button.getAttribute("aria-label") === "Exit full screen" ? "Full screen!" : "Back to the window.", game.save);
     } catch {
-      button.textContent = "Add to Home Screen";
+      const label = button.querySelector(".dock-label");
+      if (label) label.textContent = "Home Screen";
+      button.setAttribute("aria-label", fallback);
       speak(fallback, game.save);
     }
   });

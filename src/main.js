@@ -297,9 +297,10 @@ if (yardShot) {
 
 if (params.get("grown") === "1") game.go("grown");
 if (params.get("celebrate") === "1") {
-  requestAnimationFrame(() => {
-    game.showResults({ stars: 3, earned: 8, starCount: 4, firstTry: 2, asked: 2 });
-  });
+  game.shotEnd = true;
+  game.shotQuestion = false;
+  game.rideIndex = 0;
+  game.go("ride");
 }
 
 if (params.has("bench")) {

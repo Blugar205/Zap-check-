@@ -21,6 +21,19 @@ export function consist(save) {
   return { engine, cars };
 }
 
+/** Screen x of the last car's left edge when the nose is at fx. */
+export function trainTail(save, fx, scale) {
+  const { engine, cars } = consist(save);
+  const spec = manifest.engines[engine] || manifest.engines.puffer;
+  const unit = scale * (spec.size || 1);
+  let cursor = fx - spec.len * unit - 6 * scale;
+  for (const car of cars) {
+    const art = manifest.carArt[car.type];
+    cursor -= ((art && art.len) || 100) * scale + 8 * scale;
+  }
+  return cursor + 8 * scale;
+}
+
 function fallbackBody(ctx, x, y, w, h, color) {
   ctx.fillStyle = color || "#e53935";
   roundRect(ctx, x, y, Math.max(8, w), Math.max(8, h), 10);

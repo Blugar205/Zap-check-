@@ -176,13 +176,19 @@ export function buildWorld(index) {
     },
     bridge() {
       bridges.push({ a: x + 20, b: x + 300 });
-      x += 360;
+      x += 560;
     },
     crossing() {
       const cars = [["🚗", "red car"], ["🚙", "blue car"], ["🚕", "yellow taxi"], ["🚜", "tractor"]];
       const car = cars[Math.floor(rand() * cars.length)];
-      crossings.push({ x: x + 70, emoji: car[0], name: car[1] });
-      x += 150;
+      let place = x + 80;
+      const tooClose = (p) =>
+        tunnels.some((t) => p > t.a - 260 && p < t.b + 260) ||
+        bridges.some((b) => p > b.a - 260 && p < b.b + 260) ||
+        stations.some((s) => Math.abs(p - s.x) < 240);
+      while (tooClose(place)) place += 40;
+      crossings.push({ x: place, emoji: car[0], name: car[1] });
+      x = place + 300;
     },
     farm() {
       houses.push({ x: x + 50, kind: "barn", key: variant("barn") });

@@ -671,8 +671,32 @@ button { font: inherit; color: inherit; }
 .hornbig { font-size: 32px; background: var(--brass); }
 .yard-sheet .big-back { align-self: flex-start; }
 
-#results.qscreen { align-items: center; background: rgba(27, 39, 71, 0.45); pointer-events: auto; }
-#results .qcard { max-height: none; }
+#results.qscreen { align-items: flex-start; background: transparent; pointer-events: none; }
+#results .qcard, #results button { pointer-events: auto; }
+#results .qcard { max-height: 42vh; }
+.res-stars { display: flex; justify-content: center; gap: 8px; }
+.res-stars svg { width: 56px; height: 56px; }
+.res-tickets { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0; }
+.res-tickets img { width: 56px; height: 56px; }
+.res-tickets b { font-family: var(--display); font-weight: 400; font-size: 56px; line-height: 1; }
+.res-map, .res-next {
+  width: 88px;
+  height: 88px;
+  min-width: 88px;
+  min-height: 88px;
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.res-map svg, .res-next svg { width: 52px; height: 52px; }
+.res-next { background: var(--go); border-radius: 50%; }
+.dock-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 13px; line-height: 1.1; }
+.dock-btn svg { width: 28px; height: 28px; display: block; }
 
 .choice.yes { animation: answer-bounce 0.4s ease; }
 @keyframes answer-bounce {
@@ -687,7 +711,7 @@ button { font: inherit; color: inherit; }
   pointer-events: none;
   transition: transform 0.8s ease-in, opacity 0.8s ease-in;
 }
-.fly-coin.go { transform: translateY(-70vh) scale(0.4); opacity: 0; }
+.fly-coin.go { transform: translateY(-14vh) scale(0.55); opacity: 0; }
 #iris {
   position: fixed;
   inset: 0;

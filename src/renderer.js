@@ -2,9 +2,9 @@ import manifest from "../assets/manifest.json" with { type: "json" };
 import { blit, imageReady, loadImage } from "./assets.js";
 import { drawBits, drawSmoke } from "./effects.js";
 import { drawLegend } from "./legend.js";
-import { drawTrain } from "./train.js";
+import { drawTrain, trainTail } from "./train.js";
 import { INK } from "./util.js";
-import { bridgeSpans, clipSlice, paintCrossingDeck, paintLevelBack, paintLevelFront, paintRivers, paintTrestles, riverClip, seasonSlices } from "./scenery.js";
+import { arrivalStationBox, bridgeSpans, clipSlice, paintArrivalStation, paintCrossingDeck, paintLevelBack, paintLevelFront, paintRivers, paintTrestles, riverClip, seasonSlices } from "./scenery.js";
 import { landmarksNear, layGeom, layoutViewport, sceneryNear } from "./world.js";
 
 function layerFile(kind, season, night) {
@@ -385,6 +385,8 @@ export function paintFrame(ctx, view, game) {
   const level = riding ? game.ride : null;
   const fx = Math.round(width * (height > width ? 0.78 : 0.68));
   const cam = riding ? game.ride.x - fx : game.cam;
+  const drawSave = game.benchSave || game.save;
+  const arrival = level && level.state === "done" ? arrivalStationBox(level, cam, trainTail(drawSave, fx, scale), scale) : null;
   ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   ctx.fillStyle = night ? "#1a2848" : "#6ea344";
   ctx.fillRect(-4, -4, width + 8, height + 8);
@@ -394,11 +396,11 @@ export function paintFrame(ctx, view, game) {
   if (!night) paintClouds(ctx, width, sky.top, sky.kS, scale, cam, game.t);
   paintLandmarks(ctx, cam, width, gy, scale, season, night);
   paintHills(ctx, width, geom, cam, season, level);
-  const levelHits = level ? paintLevelBack(ctx, level, cam, geom, scale, width, height, game.t) : [];
+  const levelHits = level ? paintLevelBack(ctx, level, cam, geom, scale, width, height, game.t, null, arrival) : [];
   if (!level) paintTreesAndHouses(ctx, cam, width, gy - 18 * scale, scale, season, night);
   paintTrackAndGround(ctx, width, height, geom, cam, season, level, scale, game.t);
 
-  const drawSave = game.benchSave || game.save;
+  if (arrival) paintArrivalStation(ctx, arrival, geom, scale);
   const dist = riding ? game.ride.dist : game.dist;
   const hop = game.hopUntil && game.t < game.hopUntil ? Math.sin(((game.hopUntil - game.t) / 0.45) * Math.PI) * 12 * scale : 0;
   const train = drawTrain(ctx, drawSave, fx, gy, scale, dist, hop, game.t);
@@ -407,7 +409,7 @@ export function paintFrame(ctx, view, game) {
     ctx.fillStyle = "rgba(8,14,48,0.42)";
     ctx.fillRect(0, 0, width, height);
   }
-  const frontHits = level ? paintLevelFront(ctx, level, cam, geom, scale, width, game.t, train.hits) : [];
+  const frontHits = level ? paintLevelFront(ctx, level, cam, geom, scale, width, game.t, train.hits, arrival) : [];
   if (night && train.hits) {
     const engine = train.hits.find((hit) => hit.kind === "engine");
     if (engine) {

@@ -107,6 +107,14 @@ export function mountRide(root, game) {
     if (game.shotFeature) {
       ride.x = featureFocus(ride, game.shotFeature);
       ride.state = "ready";
+    } else if (game.shotEnd) {
+      const end = ride.stations.find((station) => station.end);
+      ride.x = end.x;
+      ride.state = "done";
+      end.done = true;
+      requestAnimationFrame(() => {
+        game.showResults({ stars: 3, earned: 8, starCount: 4, firstTry: 2, asked: 2 });
+      });
     } else if (game.shotQuestion) {
       const first = ride.stations.find((station) => !station.end);
       ride.x = first.x;

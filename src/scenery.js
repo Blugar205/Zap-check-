@@ -86,18 +86,25 @@ function drawBuilding(ctx, house, cam, base, scale, lights) {
   return hit;
 }
 
-export function paintLevelBack(ctx, level, cam, geom, scale, width, height, time, seasonPaint) {
+function overlapsSpan(sx, span) {
+  if (!span) return false;
+  return sx > span.left - 24 && sx < span.right + 24;
+}
+
+export function paintLevelBack(ctx, level, cam, geom, scale, width, height, time, seasonPaint, cover) {
   const hits = [];
   if (!level) return hits;
   const base = geom.trY + 8 * scale;
   for (const house of level.houses) {
     const sx = house.x - cam;
+    if (overlapsSpan(sx, cover)) continue;
     if (sx < -280 || sx > width + 280) continue;
     const hit = drawBuilding(ctx, house, cam, base, scale * 0.9, null);
     if (hit) hits.push(hit);
   }
   for (const tree of level.trees) {
     const sx = tree.x - cam;
+    if (overlapsSpan(sx, cover)) continue;
     if (sx < -160 || sx > width + 160) continue;
     const size = manifest.trees.art[tree.key];
     const kind = tree.key.split("_")[0];
@@ -509,15 +516,16 @@ function paintRailsOver(ctx, x, geom, scale) {
 }
 
 function paintCrossbuck(ctx, x, geom, scale) {
-  const postX = x - 220 * scale;
   const rail = railLine(geom);
+  const postX = x - 48 * scale;
+  const top = rail + 10 * scale;
   ctx.fillStyle = "#f7f4ee";
-  ctx.fillRect(postX - 3 * scale, rail - 86 * scale, 6 * scale, 96 * scale);
+  ctx.fillRect(postX - 3 * scale, top, 6 * scale, 70 * scale);
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2;
-  ctx.strokeRect(postX - 3 * scale, rail - 86 * scale, 6 * scale, 96 * scale);
+  ctx.strokeRect(postX - 3 * scale, top, 6 * scale, 70 * scale);
   ctx.save();
-  ctx.translate(postX, rail - 78 * scale);
+  ctx.translate(postX, top + 6 * scale);
   for (const angle of [0.75, -0.75]) {
     ctx.save();
     ctx.rotate(angle);
@@ -528,6 +536,37 @@ function paintCrossbuck(ctx, x, geom, scale) {
     ctx.restore();
   }
   ctx.restore();
+}
+
+/**
+ * The end station can sit off the left edge on a phone, because the train
+ * grows with scale and the stop does not. Park a station in the gap beside
+ * the stopped train so the arrival still reads as a station.
+ */
+export function arrivalStationBox(level, cam, trainLeft, scale) {
+  if (!level || level.state !== "done") return null;
+  const art = manifest.buildings.art.station;
+  if (!art) return null;
+  const drawScale = scale * 0.9;
+  const naturalH = (manifest.buildings.height.station || 135) * drawScale;
+  const naturalW = (naturalH * art.w) / art.h;
+  const onScreen = (level.houses || []).some((house) => {
+    if (house.kind !== "station") return false;
+    const sx = house.x - cam;
+    return sx + naturalW * 0.35 > 16 && sx < trainLeft;
+  });
+  if (onScreen) return null;
+  const room = trainLeft - 12 * scale;
+  const ww = Math.min(naturalW, room - 8);
+  if (ww < 72 * scale) return null;
+  const cx = Math.max(ww * 0.5 + 6, room - ww * 0.5);
+  return { cx, fit: ww / naturalW, drawScale, left: cx - ww / 2, right: cx + ww / 2 };
+}
+
+export function paintArrivalStation(ctx, box, geom, scale) {
+  if (!box) return;
+  const base = geom.trY + 8 * scale;
+  drawBuilding(ctx, { x: box.cx, key: "station", kind: "station" }, 0, base, box.drawScale * box.fit, null);
 }
 
 export function paintCrossingDeck(ctx, level, cam, geom, scale, width) {
@@ -596,7 +635,7 @@ function paintSeasonGate(ctx, gate, cam, geom, scale, width) {
   ctx.strokeRect(x - 70 * scale, base - 8 * scale, 140 * scale, 10 * scale);
 }
 
-export function paintLevelFront(ctx, level, cam, geom, scale, width, time, trainHits) {
+export function paintLevelFront(ctx, level, cam, geom, scale, width, time, trainHits, cover) {
   const hits = [];
   if (!level) return hits;
   for (const tunnel of level.tunnels) paintMountain(ctx, tunnel, cam, geom, scale, width, level.night, true);
@@ -606,6 +645,7 @@ export function paintLevelFront(ctx, level, cam, geom, scale, width, time, train
   }
   for (const animal of level.animals) {
     const x = animal.x - cam;
+    if (overlapsSpan(x, cover)) continue;
     if (x < -40 || x > width + 40) continue;
     const y = geom.gTop + 8 * scale;
     const size = 40 * scale;
