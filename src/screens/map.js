@@ -4,6 +4,13 @@ import { el } from "../dom.js";
 import { speak } from "../speech.js";
 import { rideInfo } from "../world.js";
 
+function lockFace() {
+  const node = document.createElement("span");
+  node.className = "lock";
+  node.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="#1b2747" stroke-width="4" stroke-linecap="round"/><rect x="10" y="20" width="28" height="20" rx="5" fill="#f6b93b" stroke="#1b2747" stroke-width="3.5"/><circle cx="24" cy="29" r="2.6" fill="#1b2747"/><path d="M24 31.2v4" stroke="#1b2747" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  return node;
+}
+
 export function mountMap(root, game) {
   const worlds = el("div", { class: "worlds" });
   const back = el("button", {
@@ -64,8 +71,7 @@ export function mountMap(root, game) {
               button.classList.remove("shake");
               void button.offsetWidth;
               button.classList.add("shake");
-              const need = manifest.worlds[Math.max(0, wi - 1)].name;
-              speak(lockedWorld ? `Finish ${need} to open ${world.name}.` : `This ride is still locked.`, game.save);
+              speak("Finish the ride before to open this one!", game.save);
               return;
             }
             game.rideIndex = index;
@@ -73,10 +79,12 @@ export function mountMap(root, game) {
             speak(`${info.spoken}!`, game.save);
           },
         }, [
-          el("b", {}, [
-            el("span", { class: "num", text: open ? String(i + 1) : "" }),
-            el("span", { class: "stars", text: open ? "★".repeat(stars) + "☆".repeat(3 - stars) : "" }),
-          ]),
+          el("b", {}, open
+            ? [
+              el("span", { class: "num", text: String(i + 1) }),
+              el("span", { class: "stars", text: "★".repeat(stars) + "☆".repeat(3 - stars) }),
+            ]
+            : [lockFace()]),
         ]);
         stops.append(button);
       }

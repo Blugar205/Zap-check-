@@ -302,7 +302,12 @@ button { font: inherit; color: inherit; }
 .stop.next .stars { color: #fff6c8; text-shadow: 0 1px 0 #146034; }
 .stop.next b { background: var(--go); color: white; animation: pulse 1.2s ease-in-out infinite; }
 .stop.done b { background: var(--brass); }
-.stop.locked b { background: #d5dbe6; color: #5c677c; box-shadow: 0 4px 0 #8b93a3; }
+.stop.locked b {
+  background: radial-gradient(circle at 35% 30%, #f4f1ea, #d5dbe6 62%, #b7c0ce);
+  box-shadow: 0 5px 0 #1b2747, inset 0 -6px 0 rgba(27, 39, 71, 0.08);
+}
+.stop .lock { width: 34px; height: 34px; display: block; }
+.stop .lock svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 0 rgba(27, 39, 71, 0.25)); }
 .stop:active b { transform: translateY(3px); }
 .stop.shake b { animation: shake 0.35s; }
 @keyframes pulse { 50% { transform: scale(1.06); } }
