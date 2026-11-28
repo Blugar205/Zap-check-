@@ -333,13 +333,43 @@ function paintSkyStars(ctx, stars, cam, gy, scale, time) {
     const x = star.x - cam;
     const y = gy - star.h * scale + Math.sin(time * 2.5 + star.id) * 6 * scale;
     if (x < -40 || x > 4000) continue;
-    starPath(ctx, x, y, 16 * scale, 7 * scale);
+    starPath(ctx, x, y, 26 * scale, 11 * scale);
     ctx.fillStyle = "#ffd740";
     ctx.fill();
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.strokeStyle = INK;
     ctx.stroke();
-    hits.push({ x, y, r: 22 * scale, star });
+    hits.push({ x, y, r: Math.max(32, 34 * scale), star });
+  }
+  return hits;
+}
+
+function paintBirds(ctx, birds, cam, gy, scale, time) {
+  const hits = [];
+  if (!birds) return hits;
+  const rec = loadImage("animals/bird.webp");
+  for (const bird of birds) {
+    if (bird.got) continue;
+    const x = bird.x - cam;
+    const y = gy - bird.h * scale + Math.sin(time * 1.6 + bird.id) * 8 * scale;
+    if (x < -80 || x > 4000) continue;
+    const hh = 54 * scale;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(time * 7 + bird.id) * 0.18);
+    if (imageReady(rec)) {
+      const ww = hh * (rec.img.naturalWidth / Math.max(1, rec.img.naturalHeight));
+      ctx.drawImage(rec.img, -ww / 2, -hh / 2, ww, hh);
+    } else {
+      ctx.fillStyle = "#3d7ec4";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18 * scale, 10 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    }
+    ctx.restore();
+    hits.push({ x, y, r: Math.max(32, 30 * scale), star: bird });
   }
   return hits;
 }
@@ -429,7 +459,9 @@ export function paintFrame(ctx, view, game) {
       ctx.restore();
     }
   }
-  const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t);
+  const starHits = paintSkyStars(ctx, riding ? game.ride.stars : null, cam, gy, scale, game.t).concat(
+    paintBirds(ctx, riding ? game.ride.birds : null, cam, gy, scale, game.t)
+  );
   if (game.legendFx && game.legendFx.length) drawLegend(ctx, game.legendFx, scale);
   if (game.fest && game.fest.length) drawBits(ctx, game.fest);
   game.legend = train.legend;

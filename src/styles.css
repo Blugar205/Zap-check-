@@ -362,7 +362,26 @@ button { font: inherit; color: inherit; }
 }
 .plabel { display: block; text-align: center; color: var(--brass); font-family: var(--display); font-size: 14px; letter-spacing: 0.06em; }
 .dial { grid-area: gauge; width: 96px; min-width: 96px; overflow: visible; padding-bottom: 2px; }
-.dial svg { width: 96px; height: 72px; display: block; overflow: visible; }
+.dial svg { width: 96px; height: 76px; display: block; overflow: visible; filter: drop-shadow(0 3px 0 #1b2747); }
+.halt {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  width: min(240px, 64vw);
+  min-height: 140px;
+  background: var(--paper);
+  border: 5px solid var(--ink);
+  border-radius: 28px;
+  box-shadow: 0 8px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  z-index: 6;
+  pointer-events: none;
+}
+.halt[hidden] { display: none; }
+.halt svg { width: 120px; height: 120px; display: block; }
 .throttle { grid-area: throttle; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; width: 220px; min-width: 64px; min-height: 64px; }
 .throttle .ends { display: flex; justify-content: space-between; align-items: center; }
 .critter { font-size: 40px; line-height: 40px; width: 40px; height: 40px; display: block; text-align: center; }
@@ -603,7 +622,7 @@ button { font: inherit; color: inherit; }
   }
   .throttle { width: 100%; }
   .dial, .dial svg { width: 88px; min-width: 88px; }
-  .dial svg { height: 66px; }
+  .dial svg { height: 70px; }
   .golever {
     width: 64px;
     height: 64px;

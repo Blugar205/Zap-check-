@@ -3,6 +3,19 @@ import { imageReady, loadImage } from "./assets.js";
 import { INK, clamp, drawSceneEmoji, hash, roundRect } from "./util.js";
 
 const LAY = manifest.layers;
+const CREATURES = {
+  bunny: "animals/bunny.webp",
+  rabbit: "animals/bunny.webp",
+  sheep: "animals/sheep.webp",
+  cow: "animals/cow.webp",
+  chick: "animals/chick.webp",
+  duck: "animals/duck.webp",
+  horse: "animals/horse.webp",
+  pig: "animals/pig.webp",
+  fox: "animals/fox.webp",
+};
+
+export const CREATURE_FILES = [...new Set(Object.values(CREATURES)), "animals/bird.webp"];
 const TUNNEL = manifest.mountains.tunnel;
 
 function artFor(key) {
@@ -647,10 +660,19 @@ export function paintLevelFront(ctx, level, cam, geom, scale, width, time, train
     const x = animal.x - cam;
     if (overlapsSpan(x, cover)) continue;
     if (x < -40 || x > width + 40) continue;
-    const y = geom.gTop + 8 * scale;
-    const size = 40 * scale;
-    drawSceneEmoji(ctx, animal.emoji, x, y, size);
-    hits.push({ kind: "animal", x0: x - size * 0.55, x1: x + size * 0.55, y0: y - size * 0.55, y1: y + size * 0.55, animal });
+    const y = geom.gTop + 6 * scale;
+    const file = CREATURES[animal.name];
+    const rec = file ? loadImage(file) : null;
+    const size = 78 * scale;
+    if (rec && imageReady(rec)) {
+      const hh = size;
+      const ww = hh * (rec.img.naturalWidth / Math.max(1, rec.img.naturalHeight));
+      ctx.drawImage(rec.img, x - ww / 2, y - hh * 0.92, ww, hh);
+      hits.push({ kind: "animal", x0: x - ww * 0.42, x1: x + ww * 0.42, y0: y - hh * 0.9, y1: y + hh * 0.08, animal });
+    } else {
+      drawSceneEmoji(ctx, animal.emoji, x, y - size * 0.35, 46 * scale);
+      hits.push({ kind: "animal", x0: x - size * 0.4, x1: x + size * 0.4, y0: y - size, y1: y, animal });
+    }
   }
   for (const gate of level.gates || []) paintSeasonGate(ctx, gate, cam, geom, scale, width);
   for (const bit of level.bits || []) {

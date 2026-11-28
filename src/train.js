@@ -116,13 +116,125 @@ function drawEngine(ctx, id, conf, fx, gy, unit, dist, time) {
   const dh = (dw * art.h) / art.w;
   const dx = fx - dw;
   const dy = gy + unit - dh;
+  const bob = Math.sin(dist / 22) * 1.7 * unit;
+  ctx.save();
+  ctx.translate(0, bob);
   const rec = loadImage(spec.file);
   if (imageReady(rec)) {
     ctx.drawImage(rec.img, dx, dy, dw, dh);
     paintShine(ctx, rec.img, dx, dy, dw, dh, art.roof, conf.shine || 0, time, unit, id);
   } else fallbackBody(ctx, dx, dy, dw, dh, manifest.colors[conf.color] || "#e53935");
-  const stack = art.pts && art.pts.stack ? [dx + art.pts.stack[0] * dw, dy + art.pts.stack[1] * dh] : [dx + dw * 0.7, dy];
-  return { x0: dx, x1: fx, y0: dy, y1: gy + 4, name: spec.name, color: conf.color, stack, dist };
+  paintGear(ctx, id, art, dx, dy, dw, dh, dist);
+  ctx.restore();
+  const stack = art.pts && art.pts.stack ? [dx + art.pts.stack[0] * dw, dy + bob + art.pts.stack[1] * dh] : [dx + dw * 0.7, dy + bob];
+  return { x0: dx, x1: fx, y0: dy + bob, y1: gy + 4, name: spec.name, color: conf.color, stack, dist };
+}
+
+function gearRig(id, art) {
+  if (id === "puffer") {
+    return {
+      wheels: [[0.2, 0.875, 0.078], [0.385, 0.875, 0.078]],
+      cyl: [0.47, 0.84],
+    };
+  }
+  if (!art || !art.pts || !art.pts.cyl) return null;
+  return { wheels: [[0.28, 0.86, 0.07], [0.44, 0.86, 0.07]], cyl: [art.pts.cyl[0] - 0.08, art.pts.cyl[1]] };
+}
+
+function drawDriver(ctx, x, y, r, spin) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fillStyle = "#241c16";
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, r * 0.08);
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.76, 0, Math.PI * 2);
+  ctx.fillStyle = "#c0392b";
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.rotate(spin);
+  ctx.strokeStyle = "#f4e4c4";
+  ctx.lineWidth = Math.max(2, r * 0.11);
+  ctx.lineCap = "round";
+  for (let i = 0; i < 6; i += 1) {
+    ctx.rotate(Math.PI / 6);
+    ctx.beginPath();
+    ctx.moveTo(r * 0.2, 0);
+    ctx.lineTo(r * 0.68, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+  ctx.fillStyle = "#f6d48a";
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Cover the painted drivers with wheels that turn, plus a rod and a sliding piston. */
+function paintGear(ctx, id, art, dx, dy, dw, dh, dist) {
+  const rig = gearRig(id, art);
+  if (!rig) return;
+  const wheels = rig.wheels.map(([fx, fy, rf]) => ({ x: dx + fx * dw, y: dy + fy * dh, r: rf * dw }));
+  const spin = dist / Math.max(10, wheels[0].r * 2.4);
+  for (const wheel of wheels) drawDriver(ctx, wheel.x, wheel.y, wheel.r, spin);
+  for (const [fx, fy, rf] of rig.trail || []) drawDriver(ctx, dx + fx * dw, dy + fy * dh, rf * dw, spin);
+  const pin = (wheel) => ({
+    x: wheel.x + Math.cos(spin) * wheel.r * 0.52,
+    y: wheel.y + Math.sin(spin) * wheel.r * 0.52,
+  });
+  if (wheels.length >= 2) {
+    const a = pin(wheels[0]);
+    const b = pin(wheels[1]);
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#6d7682";
+    ctx.lineWidth = Math.max(4, wheels[0].r * 0.28);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#d7dde6";
+    for (const p of [a, b]) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(3, wheels[0].r * 0.16), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
+  if (!rig.cyl) return;
+  const cylx = dx + rig.cyl[0] * dw;
+  const cyly = dy + rig.cyl[1] * dh;
+  const reach = wheels[0].r * 0.7;
+  const head = cylx + Math.cos(spin) * reach;
+  ctx.fillStyle = "#c48955";
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  roundRect(ctx, cylx - reach * 0.15, cyly - wheels[0].r * 0.28, reach * 1.15, wheels[0].r * 0.56, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = "#8d939c";
+  ctx.lineWidth = Math.max(3, wheels[0].r * 0.16);
+  ctx.beginPath();
+  ctx.moveTo(head, cyly);
+  ctx.lineTo(cylx + reach * 0.85, cyly);
+  ctx.stroke();
+  ctx.fillStyle = "#e7edf4";
+  ctx.beginPath();
+  ctx.arc(head, cyly, Math.max(3.5, wheels[0].r * 0.18), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.stroke();
 }
 
 /**

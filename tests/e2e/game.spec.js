@@ -92,8 +92,22 @@ test("an old save loads, migrates, and shows Sam's tickets", async ({ page }) =>
   expect(errors, errors.join("\n")).toEqual([]);
 });
 
+async function rollToQuestion(page) {
+  await expect.poll(async () => {
+    if (await page.locator("#question").isVisible()) return "question";
+    if (await page.locator("#halt").isVisible()) return "halt";
+    return "";
+  }, { timeout: 50000 }).not.toBe("");
+  for (let i = 0; i < 8; i += 1) {
+    if (await page.locator("#question").isVisible()) return;
+    if (await page.locator("#halt").isVisible()) await page.locator("#cGo").click();
+    await page.waitForTimeout(500);
+  }
+  await expect(page.locator("#question")).toBeVisible({ timeout: 30000 });
+}
+
 test("a ride opens a question, a miss changes it, a hit adds power, and the ride pays out", async ({ page }) => {
-  test.setTimeout(90000);
+  test.setTimeout(150000);
   const errors = [];
   page.on("pageerror", (err) => errors.push(String(err)));
   page.on("console", (msg) => {
@@ -107,17 +121,21 @@ test("a ride opens a question, a miss changes it, a hit adds power, and the ride
   await page.getByRole("button", { name: /Spring Meadow, ride 1/ }).click();
   await expect(page.locator("#cGo")).toBeVisible();
   await page.locator("#cGo").click();
-  await expect(page.locator("#question")).toBeVisible({ timeout: 15000 });
+  await page.waitForTimeout(800);
+  const needle = await page.locator("#needle").getAttribute("transform");
+  expect(needle).not.toContain("rotate(-78.0");
+  await rollToQuestion(page);
   const before = await page.locator("#qText").innerText();
   await page.locator('#qChoices [data-ok="0"]').first().click();
   await expect(page.locator("#qText")).not.toHaveText(before, { timeout: 4000 });
   await expect(page.locator(".lamps i.on")).toHaveCount(0);
   await page.locator('#qChoices [data-ok="1"]').first().click();
   await expect(page.locator("#question")).toBeHidden({ timeout: 4000 });
-  await page.locator('#qChoices [data-ok="1"]').first().click({ timeout: 20000 });
+  await rollToQuestion(page);
+  await page.locator('#qChoices [data-ok="1"]').first().click();
   await expect(page.locator(".lamps i.on")).toHaveCount(1);
   await expect(page.locator("#question")).toBeHidden({ timeout: 4000 });
-  await expect(page.locator("#results")).toBeVisible({ timeout: 25000 });
+  await expect(page.locator("#results")).toBeVisible({ timeout: 70000 });
   await expect(page.locator("#resTickets")).toBeVisible();
   await expect(page.locator(".res-map")).toHaveAttribute("aria-label", "Back to the map");
   await expect(page.locator("#home")).toBeHidden();

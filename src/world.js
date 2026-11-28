@@ -214,6 +214,11 @@ export function buildWorld(index) {
       seasons.push({ x, season: SEQ[sIdx] });
       x += 340;
     }
+    const cargo = ["coal", "people", "mail", "milk"][(index + i) % 4];
+    const cargoName = { coal: "Coal!", people: "Passengers!", mail: "Mail!", milk: "Milk!" }[cargo];
+    stations.push({ x, name: cargoName, done: false, end: false, pickup: cargo, type: null });
+    houses.push({ x: x - 40, kind: "station", key: variant("station") });
+    x += 420;
     stations.push({
       x,
       name: manifest.stations[(index * 3 + i) % manifest.stations.length],
@@ -233,8 +238,12 @@ export function buildWorld(index) {
     const season = seasonOf(seasons, p);
     trees.push({ x: p, key: treeKey(p, season, false), scale: 0.8 + rand() * 0.35, shake: 0 });
   }
-  for (let s = 240; s < endX; s += 420) {
-    stars.push({ x: s + Math.floor(rand() * 40), h: 100 + Math.floor(rand() * 40), got: false, id: s });
+  const birds = [];
+  for (let s = 240; s < endX; s += 380) {
+    stars.push({ x: s + Math.floor(rand() * 30), h: 86 + Math.floor(rand() * 28), got: false, id: s });
+  }
+  for (let b = 460; b < endX; b += 640) {
+    birds.push({ x: b + Math.floor(rand() * 50), h: 150 + Math.floor(rand() * 36), got: false, id: b + 3 });
   }
   return {
     ...info,
@@ -250,6 +259,7 @@ export function buildWorld(index) {
     trees,
     stations,
     stars,
+    birds,
     length: endX + 360,
   };
 }
