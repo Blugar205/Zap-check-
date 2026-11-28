@@ -31,7 +31,7 @@ export function mountRide(root, game) {
   const horn = el("button", { class: "cord", type: "button", "aria-label": "Horn" }, [
     el("span", { class: "knob" }),
   ]);
-  horn.querySelector(".knob").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8c8 2 10 10 8 16" fill="none" stroke="#8a5a2a" stroke-width="3" stroke-linecap="round"/><path d="M14 22c8 2 14 0 20-6 4 6 2 14-4 18-8 6-18 4-22-2 2-4 4-8 6-10z" fill="#e0b15a" stroke="#1b2747" stroke-width="2"/><ellipse cx="34" cy="16" rx="8" ry="6" fill="#f6d48a" stroke="#1b2747" stroke-width="2"/><circle cx="16" cy="30" r="3" fill="#8a5a2a"/></svg>`;
+  horn.querySelector(".knob").innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 4v14" fill="none" stroke="#6d4b33" stroke-width="3" stroke-linecap="round"/><rect x="14" y="2" width="16" height="8" rx="4" fill="#f6d48a" stroke="#1b2747" stroke-width="2"/><path d="M16 22h10l12-7v18l-12-7H16z" fill="#e0b15a" stroke="#1b2747" stroke-width="2"/><path d="M38 13c6 2 8 8 8 11s-2 9-8 11" fill="#f4d48a" stroke="#1b2747" stroke-width="2"/></svg>`;
   const cab = el("div", { class: "cab" }, [
     el("div", { class: "dial" }, [gauge, el("span", { class: "plabel", text: "Speed" })]),
     el("label", { class: "throttle" }, [
@@ -111,7 +111,7 @@ export function mountRide(root, game) {
       const first = ride.stations.find((station) => !station.end);
       ride.x = first.x;
       ride.state = "question";
-      const question = openQuestion(ride);
+      const question = openQuestion(ride, game.save);
       game.showQuestion(question, first.name);
     } else {
       speak(`${ride.spoken}! Press the green GO button.`, game.save);

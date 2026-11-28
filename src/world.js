@@ -169,10 +169,10 @@ export function buildWorld(index) {
     },
     tunnel() {
       const a = x + 40;
-      const b = x + 300;
+      const b = x + 520;
       tunnels.push({ a, b, season: now() });
       houses.push({ x: b + 70, kind: "signal", key: "signal" });
-      x += 380;
+      x += 620;
     },
     bridge() {
       bridges.push({ a: x + 20, b: x + 300 });
@@ -249,9 +249,9 @@ export function buildWorld(index) {
 }
 
 export function featureFocus(level, feature) {
-  if (feature === "tunnel" && level.tunnels[0]) return level.tunnels[0].a + 170;
+  if (feature === "tunnel" && level.tunnels[0]) return level.tunnels[0].b - 36;
   if (feature === "bridge" && level.bridges[0]) return (level.bridges[0].a + level.bridges[0].b) / 2;
-  if (feature === "crossing" && level.crossings[0]) return level.crossings[0].x + 110;
+  if (feature === "crossing" && level.crossings[0]) return level.crossings[0].x + 260;
   if (feature === "gate" && level.gates[0]) return level.gates[0].x;
   return level.stations[0] ? level.stations[0].x : 400;
 }
