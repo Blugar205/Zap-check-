@@ -1,0 +1,20 @@
+{
+  "name": "steel-city-time-clock",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Employee time clock and overtime tracker for Steel City Creative LLC.",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "build": "node scripts/migrate.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "pg": "^8.23.1"
+  }
+}
