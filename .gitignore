@@ -27,6 +27,10 @@ pnpm-debug.log*
 
 # generated site
 publish/
+# time clock local database and dependencies
+time-clock/node_modules/
+time-clock/.pglite/
+
 # python art pipeline
 tools/.venv/
 # tests
